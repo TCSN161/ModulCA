@@ -1245,7 +1245,7 @@
     "wallUpgrades": "Wandupgrades",
     "designFee": "Ontwerpkosten (8%)",
     "totalEstimate": "Totale schatting",
-    "estimateNote": "Geschatte productie- en montagekosten. Exclusief terreinvoorbereiding en grondbelasting.",
+    "estimateNote": "Geschatte productiekosten van de modules. Exclusief montage, transport, werk op het terrein, aansluitingen, papierwerk, meubels en btw.",
     "selectedModule": "Geselecteerde module",
     "typeLine": "Type: {type} · 3,0 × 3,0 m · 9,0 m²",
     "wallHint": "Klik op de wandranden in de plattegrond om het type te wijzigen",
