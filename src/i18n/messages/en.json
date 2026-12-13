@@ -1245,7 +1245,7 @@
     "wallUpgrades": "Wall upgrades",
     "designFee": "Design fee (8%)",
     "totalEstimate": "Total Estimate",
-    "estimateNote": "Estimated manufacturing and assembly costs. Excludes site prep and land taxes.",
+    "estimateNote": "Estimated manufacturing costs for the modules. Excludes assembly, transport, site works, utility connections, paperwork, furniture and VAT.",
     "selectedModule": "Selected Module",
     "typeLine": "Type: {type} · 3.0 × 3.0m · 9.0m²",
     "wallHint": "Click wall edges on the floor plan to change type",

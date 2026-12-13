@@ -1245,7 +1245,7 @@
     "wallUpgrades": "Îmbunătățiri pereți",
     "designFee": "Onorariu de proiectare (8%)",
     "totalEstimate": "Total estimat",
-    "estimateNote": "Costuri estimate de fabricație și montaj. Nu includ pregătirea terenului și taxele pe teren.",
+    "estimateNote": "Costuri estimate de fabricație a modulelor. Nu includ montajul, transportul, lucrările la teren, racordurile, actele, mobila și TVA-ul.",
     "selectedModule": "Modul selectat",
     "typeLine": "Tip: {type} · 3,0 × 3,0 m · 9,0 m²",
     "wallHint": "Apasă pe marginile pereților din plan ca să schimbi tipul",
