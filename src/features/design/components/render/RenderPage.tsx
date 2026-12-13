@@ -26,6 +26,7 @@ import RenderEngineBadge from "./RenderEngineBadge";
 import RenderStatusBar from "./RenderStatusBar";
 import CameraControls from "./CameraControls";
 import { PRESET_FOCAL_MM, type CameraPreset } from "./cameraPresets";
+import { moduleWithHouseDoors } from "../../houseDoors";
 import { buildViewPrompt, type RenderView } from "./viewPrompt";
 import type { SceneCapture } from "./ViewportRig";
 import { useAuthStore } from "@/features/auth/store";
@@ -180,7 +181,7 @@ export default function RenderPage() {
   );
 
   const previewModules = useMemo(
-    () => (viewMode === "all" ? modules : currentMod ? [currentMod] : []),
+    () => (viewMode === "all" ? modules : currentMod ? [moduleWithHouseDoors(modules, currentMod)] : []),
     [viewMode, modules, currentMod],
   );
 

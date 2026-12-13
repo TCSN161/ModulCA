@@ -232,6 +232,7 @@ export default function DrawingPresentation({
         >
           <TechnicalDrawing
             module={slide.module}
+            allModules={modules}
             drawingType={slide.drawingType}
             projectName="ModulCA Project"
           />

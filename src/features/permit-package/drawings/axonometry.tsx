@@ -12,6 +12,7 @@ import { MODULE_EXT_M as M } from "../projectData";
 import { heightSpec } from "@/features/design/annex/moduleHeight";
 import { buildUp, entranceSteps, footprintM, gridBox, moduleXY } from "./geometry";
 import { moduleOpenings } from "./planFloor";
+import { withHouseDoors } from "@/features/design/houseDoors";
 
 export type AxoView = "se" | "nw";
 
@@ -51,7 +52,7 @@ export function Axonometry({ modules, project, view, x, y, w, h }: {
   const visible: WallSide[] = view === "se" ? ["south", "east"] : ["north", "west"];
   const nb: Record<WallSide, [number, number]> = { north: [-1, 0], south: [1, 0], east: [0, 1], west: [0, -1] };
   const depth = (m: ModuleConfig) => { const o = moduleXY(m, b); const [X, Y] = rot([o.x + M / 2, o.y + M / 2, 0]); return X + Y; };
-  const sorted = [...modules].sort((a, c) => depth(a) - depth(c));
+  const sorted = [...withHouseDoors(modules)].sort((a, c) => depth(a) - depth(c));
   const steps = entranceSteps(bu);
 
   /** World point on a face: s along the wall from its west / north end, z height above ground. */

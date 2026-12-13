@@ -8,7 +8,8 @@ import type { TierId } from "../../specs/tierBuildUps";
 import { DRAWING_LABELS, DRAWING_SCALES } from "./drawingConstants";
 import CombinedFloorPlanDrawing from "./drawings/CombinedFloorPlanDrawing";
 import FloorPlanDrawing from "./drawings/FloorPlanDrawing";
-import { moduleDoors } from "../../rules/adapt";
+import { moduleWithHouseDoors } from "../../houseDoors";
+import { applyOverride, moduleDoors } from "../../rules/adapt";
 import SectionAADrawing from "./drawings/SectionDrawing";
 import FrontElevationDrawing from "./drawings/ElevationDrawing";
 import WallDetailDrawing from "./drawings/WallDetailDrawing";
@@ -31,7 +32,10 @@ export default function TechnicalDrawing({
   projectName = "ModulCA Project",
   wallTier,
 }: Props) {
-  const { preset } = getModuleLayout(module);
+  const { preset: base, furniture, overrides } = getModuleLayout(module);
+  // furniture where the user left it
+  const preset = base && { ...base, furniture: furniture.map((f) => applyOverride(f, overrides[f.id])) };
+  const doors = moduleDoors(moduleWithHouseDoors(allModules ?? [module], module));
   const moduleType = MODULE_TYPES.find((mt) => mt.id === module.moduleType);
   const floorMat = FLOOR_MATERIALS.find((f) => f.id === module.floorFinish);
   const wallMat = WALL_MATERIALS.find((w) => w.id === module.wallColor);
@@ -92,7 +96,7 @@ export default function TechnicalDrawing({
           wallMat={wallMat}
           preset={preset}
           wallConfigs={module.wallConfigs}
-          doors={moduleDoors(module)}
+          doors={doors}
           moduleTypeLabel={moduleType?.label}
           moduleLabel={module.label}
         />
@@ -106,7 +110,7 @@ export default function TechnicalDrawing({
         />
       )}
       {drawingType === "front-elevation" && (
-        <FrontElevationDrawing wallColor={wallColor} wallMat={wallMat} wallConfigs={module.wallConfigs} />
+        <FrontElevationDrawing wallColor={wallColor} wallMat={wallMat} wallConfigs={module.wallConfigs} door={doors.south} />
       )}
       {drawingType === "wall-detail" && (
         <WallDetailDrawing wallColor={wallColor} tier={wallTier} />

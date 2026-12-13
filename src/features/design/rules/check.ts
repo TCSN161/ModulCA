@@ -91,7 +91,8 @@ const CHECKS: { [K in CheckSpec["type"]]: (c: Ctx, s: Extract<CheckSpec, { type:
       if (d.o.swing !== "in") continue;
       const zone = zoneFromSide(d.side, d.lo, d.hi, 0, d.hi - d.lo);
       for (const it of c.targets) {
-        if (isFlat(it, FLAT_HEIGHT) || it.base >= s.clearHeight) continue;
+        // a level shower tray still carries its riser and screen
+        if ((isFlat(it, FLAT_HEIGHT) && !it.tags.includes("shower")) || it.base >= s.clearHeight) continue;
         const { dx, dz } = rectOverlap(it, zone);
         if (dx > s.tolerance && dz > s.tolerance) push(c, "block", [it.id], `in the swing zone of the door on side ${d.side.index}`);
       }

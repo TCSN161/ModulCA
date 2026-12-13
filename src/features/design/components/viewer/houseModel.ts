@@ -6,7 +6,8 @@
  */
 import { heightSpec, FLAT_ROOF_M, FLOOR_CASSETTE_M, type HeightSpec } from "../../annex/moduleHeight";
 import { DOOR_WIDTH_M, doorPlan, resolveDoor } from "../../door";
-import { getEffectiveThickness, type ModuleConfig, type WallType } from "../../store";
+import { withHouseDoors } from "../../houseDoors";
+import { getEffectiveThickness, type ModuleConfig, type WallConfigs, type WallThicknessConfigs, type WallType } from "../../store";
 import { HIGH_WINDOW_M } from "../shared/highWindow3d";
 import { WALL_M, deriveWalls, moduleOrigin, type WallRole } from "../../sharedWalls";
 import type { Side, SectionAxis } from "../../viewerPrefs";
@@ -90,8 +91,10 @@ const NEIGHBOUR: Record<Side, [number, number]> = { north: [-1, 0], south: [1, 0
  * 5.33: modules on the 2.75 m pitch (sharedWalls.ts). Each keeps its 3 × 3 m
  * box, so neighbours overlap by one wall: a shared wall is built once, by its
  * owner, symmetric and 25 cm; the other module has no pieces on that side.
+ * Its door is the one door of the house (houseDoors.ts).
  */
-export function buildHouse(modules: ModuleConfig[]): ModuleInfo[] {
+export function buildHouse(rawModules: ModuleConfig[]): ModuleInfo[] {
+  const modules = withHouseDoors(rawModules);
   const byKey = new Map(modules.map((m) => [`${m.row},${m.col}`, m]));
   const walls = deriveWalls(modules);
   return modules.map((module) => {
@@ -118,13 +121,28 @@ export function buildHouse(modules: ModuleConfig[]): ModuleInfo[] {
   });
 }
 
+/** 5.33: what this module builds itself: shared walls it does not own → none; shared walls 25 cm. */
+export function builtWalls(h: ModuleInfo): { walls: WallConfigs; thick: WallThicknessConfigs } {
+  const walls = {} as WallConfigs, thick = { ...getEffectiveThickness(h.module) };
+  for (const s of h.sides) {
+    walls[s.side] = s.draws || s.role === "open" ? s.type : "none";
+    if (s.role !== "exterior") thick[s.side] = 25;
+  }
+  return { walls, thick };
+}
+
 /**
  * 5.33: floor / ceiling / deck of a module in its own coordinates, stopping on
- * the axis of shared and open sides (the neighbour covers the other half), so
- * overlapping modules never draw the same strip twice. One module: 0..3.
+ * the axis of shared and open sides (the neighbour covers the other half) and,
+ * for a terrace, at the face of the room's wall, so overlapping modules never
+ * draw the same strip twice (no band across a door). One module: 0..3.
  */
 export function slabRect(info: ModuleInfo): { x0: number; x1: number; z0: number; z1: number } {
-  const cut = (side: Side) => (info.sides.find((s) => s.side === side)!.role === "exterior" ? 0 : WALL_M / 2);
+  const cut = (side: Side) => {
+    const s = info.sides.find((x) => x.side === side)!;
+    if (s.role !== "exterior") return WALL_M / 2;
+    return s.draws ? 0 : WALL_M;
+  };
   return { x0: cut("west"), x1: M - cut("east"), z0: cut("north"), z1: M - cut("south") };
 }
 

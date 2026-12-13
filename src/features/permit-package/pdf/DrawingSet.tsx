@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { Document, Page, Svg, View } from "@react-pdf/renderer";
 import type { ModuleConfig } from "@/features/design/store";
+import { withHouseDoors } from "@/features/design/houseDoors";
 import { setScale } from "../drawings/geometry";
 import { translateRo } from "../drawings/roLabels";
 import { FoundationSheet, PlanSheet, RoofSheet } from "../drawings/planSheets";
@@ -27,7 +28,8 @@ import { Watermark } from "./Watermark";
 export interface Sheet { info: SheetInfo; tree: ReactNode }
 
 /** The drawing sheets of a package, in borderou order. */
-export function drawingSheets(inp: PackageInputs, modules: ModuleConfig[]): Sheet[] {
+export function drawingSheets(inp: PackageInputs, rawModules: ModuleConfig[]): Sheet[] {
+  const modules = withHouseDoors(rawModules); // every sheet shows the same doors
   const denom = setScale(inp.project, inp.level);
   const props = { modules, project: inp.project, denom, level: inp.level };
   const trees: Record<string, ReactNode> = {
