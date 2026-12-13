@@ -15,12 +15,12 @@ describe("A2 rooms of 2+ modules in the checker", () => {
     mod(0, 1, "living", "dining", { north: "window", east: "window", south: "solid", west: "shared" }),
   ];
 
-  it("outline of two joined modules is one 550 × 250 rectangle", () => {
+  it("outline of two joined modules is one 525 × 250 rectangle (one shared wall of 25, 5.33)", () => {
     const input = houseRoomCheckInput(pair, 0, 0)!;
     expect(input.room.modules).toBe(2);
     const xs = input.room.polygon.map((p) => p.x), zs = input.room.polygon.map((p) => p.z);
     expect(input.room.polygon).toHaveLength(4);
-    expect([Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]).toEqual([0, 550, 0, 250]);
+    expect([Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]).toEqual([0, 525, 0, 250]);
   });
 
   it("openings land on the right outline side; items of both modules, ids of the other prefixed", () => {
@@ -34,7 +34,7 @@ describe("A2 rooms of 2+ modules in the checker", () => {
     expect(input.room.openings.some((o) => o.kind === "open")).toBe(false); // nothing open inside
     expect(input.items.some((it) => it.id.startsWith("0,1:"))).toBe(true);
     const other = input.items.find((it) => it.id.startsWith("0,1:"))!;
-    expect(other.x0).toBeGreaterThanOrEqual(300);
+    expect(other.x0).toBeGreaterThanOrEqual(275);
     expect(input.labels[other.id]).toContain("living01");
     // the checker runs on it
     expect(() => checkLayout(input.room, input.items)).not.toThrow();
@@ -58,7 +58,7 @@ describe("A2 rooms of 2+ modules in the checker", () => {
     const p = input.room.polygon;
     let area = 0;
     for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; area += a.x * b.z - b.x * a.z; }
-    expect(Math.abs(area) / 2).toBe(3 * 250 * 250 + 2 * 50 * 250);
+    expect(Math.abs(area) / 2).toBe(3 * 250 * 250 + 2 * 25 * 250);
     expect(input.items[0].id).not.toContain(":"); // own items first, plain ids
   });
 

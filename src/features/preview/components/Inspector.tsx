@@ -4,7 +4,7 @@ import { useState } from "react";
 import { formatNumber } from "@/shared/lib/format";
 import { useDesignStore, useDesignStats } from "@/features/design/store";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
-import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, getPresetsForType } from "@/features/design/layouts";
+import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, fallbackPreset } from "@/features/design/layouts";
 
 type InspectorTab = "geometry" | "material" | "metadata";
 
@@ -33,7 +33,7 @@ export default function Inspector() {
 
   const preset = selectedMod
     ? getPreset(selectedMod.moduleType, selectedMod.layoutPreset)
-      || getPresetsForType(selectedMod.moduleType)[0]
+      || fallbackPreset(selectedMod.moduleType)
     : null;
 
   const wc = selectedMod?.wallConfigs;

@@ -5,15 +5,18 @@ import {
   TOTAL_H,
   type WallMat,
 } from "../drawingConstants";
+import { defaultDoor, doorCentreM, type Door } from "../../../door";
 import type { WallConfigs } from "../../../store";
 
 interface FrontElevationProps {
   wallColor: string;
   wallMat: WallMat;
   wallConfigs?: WallConfigs;
+  /** The south door as built in the house; missing = centred. */
+  door?: Door;
 }
 
-export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs }: FrontElevationProps) {
+export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs, door = defaultDoor("south") }: FrontElevationProps) {
   const elvS = 550 / 3000;
   const elvX = (800 - EXT * elvS) / 2;
   const ew = EXT * elvS;
@@ -35,7 +38,7 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs 
 
   const doorW = 900 * elvS;
   const doorH = 2100 * hScale;
-  const doorX = elvX + (ew - doorW) / 2;
+  const doorX = elvX + doorCentreM("south", door.position) * 1000 * elvS - doorW / 2;
   const doorY = baseElv - slabH - doorH;
 
   const showDoor = southWall === "door";
@@ -130,7 +133,7 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs 
                 fill="none" stroke="#000" strokeWidth="0.3"
               />
               {/* Door handle */}
-              <circle cx={doorX + doorW - 10} cy={doorY + doorH / 2} r="3" fill="none" stroke="#000" strokeWidth="0.6" />
+              <circle cx={door.hinge === "left" ? doorX + doorW - 10 : doorX + 10} cy={doorY + doorH / 2} r="3" fill="none" stroke="#000" strokeWidth="0.6" />
               {/* Threshold */}
               <line x1={doorX - 3} y1={doorY + doorH} x2={doorX + doorW + 3} y2={doorY + doorH} stroke="#000" strokeWidth="1" />
               {/* Door dimension */}

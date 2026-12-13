@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Script from "next/script";
+import { useLocale } from "next-intl";
+import type { Locale } from "@/i18n/config";
+import { trackFunnel } from "@/features/funnel/client";
+import { COOKIE_BANNER } from "@/shared/i18n/cookieBanner";
+import { getStoredConsent, storeConsent, type Consent } from "@/shared/lib/analyticsConsent";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -10,26 +15,16 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
 const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "";
 const PLAUSIBLE_DOMAIN = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || "";
 
-/* ─── Cookie consent key ────────────────────────────────── */
-const CONSENT_KEY = "modulca-analytics-consent";
-
-type Consent = "granted" | "denied" | null;
-
-function getStoredConsent(): Consent {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(CONSENT_KEY) as Consent;
-}
-
 /* ─── Cookie Consent Banner ─────────────────────────────── */
 function CookieConsent({ onConsent }: { onConsent: (c: "granted" | "denied") => void }) {
+  const lang = useLocale() as Locale;
   return (
-    <div className="fixed bottom-0 inset-x-0 z-[9999] p-4 bg-white/95 backdrop-blur border-t border-gray-200 shadow-lg">
+    <div role="region" aria-label={COOKIE_BANNER.label[lang]} className="fixed bottom-0 inset-x-0 z-[9999] p-4 bg-white/95 backdrop-blur border-t border-gray-200 shadow-lg">
       <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center gap-4">
         <p className="text-sm text-gray-600 flex-1">
-          We use cookies and analytics to understand how you use ModulCA and improve your experience.
-          No personal data is sold.{" "}
+          {COOKIE_BANNER.text[lang]}{" "}
           <a href="/privacy" className="underline text-brand-teal-700 hover:text-brand-teal-800">
-            Privacy Policy
+            {COOKIE_BANNER.policy[lang]}
           </a>
         </p>
         <div className="flex gap-2 shrink-0">
@@ -37,13 +32,13 @@ function CookieConsent({ onConsent }: { onConsent: (c: "granted" | "denied") => 
             onClick={() => onConsent("denied")}
             className="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
           >
-            Decline
+            {COOKIE_BANNER.decline[lang]}
           </button>
           <button
             onClick={() => onConsent("granted")}
             className="px-4 py-2 text-sm font-medium text-white bg-brand-teal-700 hover:bg-brand-teal-800 rounded-lg transition-colors"
           >
-            Accept
+            {COOKIE_BANNER.accept[lang]}
           </button>
         </div>
       </div>
@@ -61,8 +56,13 @@ export function Analytics() {
     setConsent(getStoredConsent());
   }, []);
 
+  // 6.05 funnel: one visit per browser session, only after "Accept"
+  useEffect(() => {
+    if (consent === "granted") trackFunnel("visit");
+  }, [consent]);
+
   const handleConsent = (c: "granted" | "denied") => {
-    localStorage.setItem(CONSENT_KEY, c);
+    storeConsent(c);
     setConsent(c);
 
     // Update GA consent mode if GA is loaded

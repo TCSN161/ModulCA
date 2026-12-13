@@ -8,6 +8,8 @@ import Inspector from "./Inspector";
 import StepNav from "@/features/design/components/shared/StepNav";
 import MobileStepFooter from "@/features/design/components/shared/MobileStepFooter";
 import { useProjectId } from "@/shared/hooks/useProjectId";
+import GardenPicker from "@/features/site-layout/components/GardenPicker";
+import { useDesignStore } from "@/features/design/store";
 import { useLandDesignSync } from "@/features/design/hooks/useLandDesignSync";
 
 const Scene3D = dynamic(() => import("./Scene3D"), {
@@ -24,6 +26,7 @@ export default function PreviewPage() {
   // Ensure design store is hydrated from localStorage before rendering 3D,
   // then fall back to grid if nothing was persisted.
   useLandDesignSync();
+  const hasModules = useDesignStore((s) => s.modules.length > 0);
 
   const dispatchZoom = useCallback((delta: number) => {
     window.dispatchEvent(new CustomEvent("modulca-zoom", { detail: { delta } }));
@@ -63,6 +66,11 @@ export default function PreviewPage() {
         {/* Center — 3D scene */}
         <main className="flex-1 relative">
           <Scene3D />
+
+          {/* 5.38: garden sketch around the modules */}
+          <div className="absolute left-2 right-2 top-2 flex md:left-4 md:right-auto md:top-4">
+            {hasModules && <GardenPicker />}
+          </div>
 
           {/* Keyboard shortcuts hint (desktop only) */}
           <div className="hidden md:flex absolute bottom-4 left-4 items-center gap-3 rounded-lg bg-white/90 px-4 py-2 shadow-sm backdrop-blur-sm">

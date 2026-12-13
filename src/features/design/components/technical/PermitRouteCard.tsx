@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { trackFunnel } from "@/features/funnel/client";
 import { useDesignStats, useDesignStore } from "../../store";
 import { ANNEX_TYPES, SOON_TEXT, annexKindForRoomType } from "../../annex/annexTypes";
 import { heightSpec, tallestVariant, type HeightVariant } from "../../annex/moduleHeight";
@@ -90,7 +91,16 @@ export default function PermitRouteCard({
   const lang = uiLocale(useLocale());
   const [editing, setEditing] = useState(false);
   const { effective, result, designVariant, totalArea } = useRouteResult(inputs);
-  const set = (patch: Partial<RouteInputs>) => onChange({ ...inputs, ...patch });
+  const answered = useRef(false);
+  const set = (patch: Partial<RouteInputs>) => {
+    answered.current = true;
+    onChange({ ...inputs, ...patch });
+  };
+
+  // 6.05 funnel: the visitor answered something here and got a route (a mere page view does not count)
+  useEffect(() => {
+    if (answered.current && result.route !== "unknown") trackFunnel("permit_checked");
+  }, [inputs, result.route]);
 
   const selectCls =
     "w-full rounded-md border border-gray-200 bg-white px-2 py-1 text-[11px] focus:border-brand-amber-500 focus:outline-none";

@@ -31,6 +31,8 @@ describe("rules data", () => {
       // 5.13, R1b §4.2
       "SAU-02", "SAU-03", "SAU-05", "SUM-01", "SUM-02", "WSH-01", "OFF-05", "BTH-10", "BTH-11",
       "GAR-01", "GAR-02", "SHP-01", "SHP-02", "SHP-03",
+      // 2.23, R14 §11 B
+      "BED-01", "KIT-08", "KIT-06", "KIT-07", "PRG-01", "PRG-02",
     ]);
   });
   it("gradeMin", () => {
@@ -129,14 +131,16 @@ describe("A1: real walls, user moves, defaults (5.10)", () => {
   });
 });
 
-const cases = ROOM_LAYOUTS.flatMap((r) => r.presets.map((p) => ({ name: `${r.moduleType}/${p.id}`, type: r.moduleType, furniture: p.furniture })));
+const cases = ROOM_LAYOUTS.flatMap((r) => r.presets.map((p) => ({ name: `${r.moduleType}/${p.id}`, type: r.moduleType, furniture: p.furniture, door: p.door, companion: p.companion })));
 
-describe("58 presets (26 rooms incl. rest-120 5.10b + passage A2 + 12 annex 5.12/5.27 + 8 small-space 5.16 + 5 module renders + 5 E1 5.19 + 2 open day 8.05) against the rules", () => {
-  it("has 58 presets", () => expect(cases.length).toBe(58));
+describe("67 presets (26 rooms incl. rest-120 5.10b + passage A2 + 12 annex 5.12/5.27 + 8 small-space 5.16 + 5 module renders + 5 E1 5.19 + 2 open day 8.05) against the rules", () => {
+  it("has 67 presets (2.23: + 5 kitchens, 3 bedrooms, 1 living)", () => expect(cases.length).toBe(67));
 
-  it.each(cases)("$name: GEN-01/02/03 clean", ({ type, furniture }) => {
+  it.each(cases)("$name: GEN-01/02/03 clean", ({ type, furniture, door, companion }) => {
     const { room, items } = presetToCheckInput(type, furniture);
-    expect(checkLayout(room, items).filter((v) => ["GEN-01", "GEN-02", "GEN-03"].includes(v.ruleId))).toEqual([]);
+    // a preset with its own door position is checked in layouts.overlap.test.ts; half of a 2-module room has its door in the other half
+    const rules = door?.position || companion ? ["GEN-01", "GEN-02"] : ["GEN-01", "GEN-02", "GEN-03"];
+    expect(checkLayout(room, items).filter((v) => rules.includes(v.ruleId))).toEqual([]);
   });
 
   it("violation list (snapshot = open questions for Costin)", () => {

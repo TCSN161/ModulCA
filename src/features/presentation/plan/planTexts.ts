@@ -1,5 +1,6 @@
 /** 8.05: the words on the plans, in the presentation's language. */
 import type { PresentationT } from "../i18n";
+import { GARDEN_TEXT } from "@/features/site-layout/text";
 import type { PlanText } from "./floorPlan";
 import type { SiteText } from "./sitePlan";
 
@@ -11,5 +12,6 @@ export const planText = (t: PresentationT): PlanText => ({
 });
 
 export const siteText = (t: PresentationT): SiteText => ({
+  examplePlot: GARDEN_TEXT.examplePlot[t.locale], annex: GARDEN_TEXT.annex[t.locale],
   plot: t("site.plot"), house: t("site.house"), metres: (m) => `${t.num(Math.round(m * 10) / 10)} m`, north: "N",
 });

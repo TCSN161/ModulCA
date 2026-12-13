@@ -31,8 +31,9 @@ export function Base({ house }: { house: ModuleInfo[] }) {
         gravel.push({ p: [h.x + M / 2, 0.004, h.z + M / 2], s: [M + 0.7, 0.008, M + 0.7] });
       }
       if (h.open) {
-        for (let u = 0; u < M - 0.01; u += BOARD_PITCH) {
-          deck.push({ p: [h.x + u + BOARD_W / 2, floor + 0.008, h.z + M / 2], s: [BOARD_W, 0.016, M - 0.04] });
+        for (let u = sl.x0; u < sl.x1 - 0.01; u += BOARD_PITCH) {
+          const w = Math.min(BOARD_W, sl.x1 - u);
+          deck.push({ p: [h.x + u + w / 2, floor + 0.008, h.z + (sl.z0 + sl.z1) / 2], s: [w, 0.016, sl.z1 - sl.z0 - 0.04] });
         }
       }
     }

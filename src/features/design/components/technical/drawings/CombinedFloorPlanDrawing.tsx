@@ -2,6 +2,8 @@ import { MODULE_TYPES } from "@/shared/types";
 import { FLOOR_MATERIALS } from "../../../layouts";
 import { getModuleLayout } from "../../../layoutRotation";
 import { resolveDoor } from "../../../door";
+import { withHouseDoors } from "../../../houseDoors";
+import { applyOverride } from "../../../rules/adapt";
 import type { ModuleConfig, WallSide } from "../../../store";
 import { cellKey } from "../../../houseWalls";
 import { deriveWalls, drawnWallType, footprint, moduleOrigin, ROOM_INTERIOR_M } from "../../../sharedWalls";
@@ -19,7 +21,8 @@ interface CombinedFloorPlanProps {
  * Uses proper architectural conventions: cut-line walls, insulation patterns,
  * dimension chains, grid references, and standard symbols.
  */
-export default function CombinedFloorPlanDrawing({ modules }: CombinedFloorPlanProps) {
+export default function CombinedFloorPlanDrawing({ modules: rawModules }: CombinedFloorPlanProps) {
+  const modules = withHouseDoors(rawModules);
   if (modules.length === 0) {
     return (
       <text x={400} y={400} textAnchor="middle" fontSize="14" fill="#999">
@@ -199,12 +202,12 @@ export default function CombinedFloorPlanDrawing({ modules }: CombinedFloorPlanP
         const moduleType = MODULE_TYPES.find((mt) => mt.id === mod.moduleType);
         const mtColor = moduleType?.color || "#888";
 
-        const { furniture } = getModuleLayout(mod);
+        const { furniture, overrides } = getModuleLayout(mod);
 
         // 5.36: one wall per joint — the type this module draws on each side
         const w = walls.get(cellKey(mod.row, mod.col))!;
         const wt = (s: WallSide) => drawnWallType(w[s], s);
-        const door = (s: WallSide) => (w[s].role === "exterior" ? resolveDoor(mod, s) : undefined);
+        const door = (s: WallSide) => resolveDoor(mod, s);
 
         return (
           <g key={`mod-${mod.row}-${mod.col}`}>
@@ -221,25 +224,27 @@ export default function CombinedFloorPlanDrawing({ modules }: CombinedFloorPlanP
             {/* ─── WALLS ─── */}
             {/* NORTH */}
             <CombinedWall wt={wt("north")}
-              x={mx} y={my} len={modW} thick={WT} orient="h" S={S} swingDir="down"
+              x={mx} y={my} len={modW} thick={WT} orient="h" S={S}
               side="north" door={door("north")} />
             {/* SOUTH */}
             <CombinedWall wt={wt("south")}
-              x={mx} y={my + modW - WT} len={modW} thick={WT} orient="h" S={S} swingDir="up"
+              x={mx} y={my + modW - WT} len={modW} thick={WT} orient="h" S={S}
               side="south" door={door("south")} />
             {/* WEST */}
             <CombinedWall wt={wt("west")}
-              x={mx} y={my} len={modW} thick={WT} orient="v" S={S} swingDir="right"
+              x={mx} y={my} len={modW} thick={WT} orient="v" S={S}
               side="west" door={door("west")} />
             {/* EAST */}
             <CombinedWall wt={wt("east")}
-              x={mx + modW - WT} y={my} len={modW} thick={WT} orient="v" S={S} swingDir="left"
+              x={mx + modW - WT} y={my} len={modW} thick={WT} orient="v" S={S}
               side="east" door={door("east")} />
 
             {/* Furniture */}
-            {furniture.map((item) => {
-              const fx = mx + WT + item.x * 1000 * S;
-              const fy = my + WT + item.z * 1000 * S;
+            {furniture.map((raw) => {
+              // x / z count from the module's outer corner, the wall included
+              const item = applyOverride(raw, overrides[raw.id]);
+              const fx = mx + item.x * 1000 * S;
+              const fy = my + item.z * 1000 * S;
               const fw = item.width * 1000 * S;
               const fd = item.depth * 1000 * S;
               const patId = `ch-${mod.row}-${mod.col}-${item.id}`;

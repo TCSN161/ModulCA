@@ -6,6 +6,7 @@ import {
   depthProfile, faceOf, getSides, isFlat, longSides, maxSide, minSide, opposite,
   openingSpan, outsideRects, overlap1D, rectInPolygon, rectOverlap, zoneFromSide, type Rect, type Side,
 } from "./geometry";
+import { bedroomSet, headWall, hobSides, hobSink, notUnderWindow, oneSet, type Finding } from "./furnishingChecks";
 import { FLAT_HEIGHT, FLOOR_OBSTACLE_MAX_BASE, LAYOUT_RULES } from "./rules";
 import type {
   CheckSpec, Dir, LayoutRule, MinGrade, Opening, RoomInput, RuleItem, Severity, Violation,
@@ -44,6 +45,8 @@ function push(c: Ctx, g: Exclude<Graded, null>, items: string[], detail: string,
     ...(required !== undefined ? { required } : {}),
   });
 }
+
+const report = (c: Ctx, f: Finding | null) => { if (f) push(c, f.grade, f.items, f.detail, f.measured, f.required); };
 
 /** Floor obstacles: not flat and low enough to stand in the way. */
 function obstacles(items: RuleItem[], self?: RuleItem, ignoreTags: string[] = []): Rect[] {
@@ -91,7 +94,8 @@ const CHECKS: { [K in CheckSpec["type"]]: (c: Ctx, s: Extract<CheckSpec, { type:
       if (d.o.swing !== "in") continue;
       const zone = zoneFromSide(d.side, d.lo, d.hi, 0, d.hi - d.lo);
       for (const it of c.targets) {
-        if (isFlat(it, FLAT_HEIGHT) || it.base >= s.clearHeight) continue;
+        // a level shower tray still carries its riser and screen
+        if ((isFlat(it, FLAT_HEIGHT) && !it.tags.includes("shower")) || it.base >= s.clearHeight) continue;
         const { dx, dz } = rectOverlap(it, zone);
         if (dx > s.tolerance && dz > s.tolerance) push(c, "block", [it.id], `in the swing zone of the door on side ${d.side.index}`);
       }
@@ -262,6 +266,14 @@ const CHECKS: { [K in CheckSpec["type"]]: (c: Ctx, s: Extract<CheckSpec, { type:
       if (area < s.min) push(c, "block", [it.id], `free area in front ${r1(area / 10000)} m²`, area, s.min);
     }
   },
+
+  // ── 2.23, R14 §11 B ──
+  headWall(c, s) { for (const it of c.targets) report(c, headWall(c.room, c.sides, it, s)); },
+  hobSink(c, s) { for (const it of c.targets) report(c, hobSink(it, c.items, s)); },
+  hobSides(c, s) { for (const it of c.targets) report(c, hobSides(it, c.items, s)); },
+  notUnderWindow(c, s) { for (const it of c.targets) report(c, notUnderWindow(c.room, c.sides, it, s)); },
+  oneSet(c) { for (const f of oneSet(c.items)) report(c, f); },
+  bedroomSet(c, s) { for (const f of bedroomSet(c.items, s)) report(c, f); },
 
   doorWidth(c, s) {
     for (const d of doors(c)) {

@@ -18,6 +18,7 @@ import { fitScale, isRealModelPath, realGlbPath } from "./realModels";
 import { highWindowBoxes } from "./highWindow3d";
 import { doorWall3D } from "./door3d";
 import { DoorLeaf } from "./DoorLeaf";
+import { skirtingBoxes } from "./skirting";
 import { defaultDoor, resolveDoor, type Door, type DoorModule } from "../../door";
 import type { WallSide } from "../../store";
 
@@ -272,7 +273,7 @@ export function buildWall(
  *  When wallThickness is provided, each wall uses its real thickness (meters).
  *  Otherwise falls back to the WALL_THICKNESS constant. */
 export function ModuleWalls({
-  wallConfigs, wallColor, offsetX = 0, offsetZ = 0, wallThickness, module, showSwing = true,
+  wallConfigs, wallColor, offsetX = 0, offsetZ = 0, wallThickness, module, showSwing = true, bothFaces,
 }: {
   wallConfigs: WallConfigs;
   wallColor: string;
@@ -283,6 +284,8 @@ export function ModuleWalls({
   module?: DoorModule;
   /** 5.29: draw the floor swing arc of the doors (off for picture views). */
   showSwing?: boolean;
+  /** Walls shared with the next room: skirting on that face too. */
+  bothFaces?: Partial<Record<WallSide, boolean>>;
 }) {
   const wc = wallConfigs;
   const walls: ReactElement[] = [];
@@ -299,25 +302,14 @@ export function ModuleWalls({
   walls.push(...buildWall("west",  [offsetX + tW / 2,                      HALF_HEIGHT, offsetZ + MODULE_SIZE / 2],  [tW, WALL_HEIGHT, MODULE_SIZE], wc.west,  wallColor, false, doorOf("west"), showSwing));
   walls.push(...buildWall("east",  [offsetX + MODULE_SIZE - tE / 2,        HALF_HEIGHT, offsetZ + MODULE_SIZE / 2],  [tE, WALL_HEIGHT, MODULE_SIZE], wc.east,  wallColor, false, doorOf("east"), showSwing));
 
-  // Baseboards (skirting boards) — thin dark strip at bottom of visible walls
-  const baseH = 0.06;
+  // Skirting boards: a thin dark strip at the bottom of the walls, never across a door
   const baseColor = darken(wallColor, 30);
-  const baseOffset = 0.005; // slight protrusion from wall
-  if (wc.north !== "none" && wc.north !== "shared") {
-    const bd = tN + 0.01;
-    walls.push(<WallSegment key="base-n" position={[offsetX + MODULE_SIZE / 2, baseH / 2, offsetZ + tN / 2 + baseOffset]} size={[MODULE_SIZE, baseH, bd]} color={baseColor} />);
-  }
-  if (wc.south !== "none" && wc.south !== "shared") {
-    const bd = tS + 0.01;
-    walls.push(<WallSegment key="base-s" position={[offsetX + MODULE_SIZE / 2, baseH / 2, offsetZ + MODULE_SIZE - tS / 2 - baseOffset]} size={[MODULE_SIZE, baseH, bd]} color={baseColor} />);
-  }
-  if (wc.west !== "none" && wc.west !== "shared") {
-    const bd = tW + 0.01;
-    walls.push(<WallSegment key="base-w" position={[offsetX + tW / 2 + baseOffset, baseH / 2, offsetZ + MODULE_SIZE / 2]} size={[bd, baseH, MODULE_SIZE]} color={baseColor} />);
-  }
-  if (wc.east !== "none" && wc.east !== "shared") {
-    const bd = tE + 0.01;
-    walls.push(<WallSegment key="base-e" position={[offsetX + MODULE_SIZE - tE / 2 - baseOffset, baseH / 2, offsetZ + MODULE_SIZE / 2]} size={[bd, baseH, MODULE_SIZE]} color={baseColor} />);
+  const thick: Record<WallSide, number> = { north: tN, south: tS, west: tW, east: tE };
+  for (const side of ["north", "south", "west", "east"] as WallSide[]) {
+    if (wc[side] === "none" || wc[side] === "shared") continue;
+    for (const b of skirtingBoxes(side, thick[side], wc[side] === "door" ? doorOf(side) : null, bothFaces?.[side])) {
+      walls.push(<WallSegment key={b.key} position={[offsetX + b.position[0], b.position[1], offsetZ + b.position[2]]} size={b.size} color={baseColor} />);
+    }
   }
 
   return <group>{walls}</group>;

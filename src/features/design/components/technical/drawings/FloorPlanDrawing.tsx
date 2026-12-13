@@ -131,8 +131,9 @@ export default function FloorPlanDrawing({
 
       {/* Furniture from layout preset */}
       {preset?.furniture.map((item) => {
-        const fx = fpX + wt + item.x * 1000 * S;
-        const fy = fpY + wt + item.z * 1000 * S;
+        // x / z count from the module's outer corner, the wall included
+        const fx = fpX + item.x * 1000 * S;
+        const fy = fpY + item.z * 1000 * S;
         const fw = item.width * 1000 * S;
         const fd = item.depth * 1000 * S;
         const patternId = `hatch-${item.id}`;

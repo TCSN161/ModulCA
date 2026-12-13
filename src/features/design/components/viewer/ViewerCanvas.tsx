@@ -11,6 +11,8 @@ import { orbitPropsFor } from "../render/ViewportRig";
 import { cameraFor, ISO_POLAR, savedCamera, zoomFor, type CameraSpec } from "./cameras";
 import { houseBounds, sectionAt, sectionCaps, type HouseBounds, type ModuleInfo } from "./houseModel";
 import { InstancedBoxes } from "./InstancedBoxes";
+import Garden3D from "@/features/site-layout/components/Garden3D";
+import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
 import { Base, Envelope } from "./layers/Envelope";
 import { Rooms } from "./layers/Rooms";
 import { Structure } from "./layers/Structure";
@@ -152,20 +154,26 @@ function SectionCut({ house, axis }: { house: ModuleInfo[]; axis: SectionAxis })
   return <InstancedBoxes boxes={caps} color="#3f3c38" />;
 }
 
+const grow = (b: HouseBounds, m: number): HouseBounds => ({ ...b, minX: b.minX - m, maxX: b.maxX + m, minZ: b.minZ - m, maxZ: b.maxZ + m });
+
 function Scene(props: ViewerCanvasProps) {
   const { house, view, side, axis, roomKey, fullHeight, panels, boards, facade, resetNonce, saved, pad, onRoom, onReady } = props;
   const size = useThree((s) => s.size);
   const bounds = useMemo(() => houseBounds(house), [house]);
+  // 5.38: garden sketch, in the views that look outside; its camera stands further back
+  const garden = useSiteLayout();
+  const gardenShown = !!garden && (view === "exterior" || view === "axo" || view === "rooms");
+  const around = gardenShown && view !== "rooms" ? 3 : 0;
   const room = house.find((h) => h.key === roomKey) ?? house[0];
   const portrait = size.width < size.height;
   const spec = useMemo(
     () => {
-      const base = cameraFor(view, bounds, { side, axis, room, portrait });
+      const base = cameraFor(view, grow(bounds, around), { side, axis, room, portrait });
       return saved ? savedCamera(base, saved) : base;
     },
     // the camera moves on view changes only, not on every design edit
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [view, side, axis, room?.key, portrait, resetNonce, saved?.id, bounds.minX, bounds.maxX, bounds.minZ, bounds.maxZ],
+    [view, side, axis, room?.key, portrait, resetNonce, saved?.id, around, bounds.minX, bounds.maxX, bounds.minZ, bounds.maxZ],
   );
   const cut = view === "plan" || (view === "interior" && !fullHeight);
   const outside = view === "exterior" || view === "facade" || view === "axo" || view === "section";
@@ -175,8 +183,8 @@ function Scene(props: ViewerCanvasProps) {
   return (
     <>
       <color attach="background" args={[BACKGROUND]} />
-      <Lights b={bounds} shadows={view !== "rooms" && view !== "section" && view !== "plan"} />
-      <Rig key={`${view}-${side}-${axis}-${room?.key}-${resetNonce}-${portrait}-${saved?.id}`} spec={spec} onReady={onReady} />
+      <Lights b={grow(bounds, gardenShown ? 8 : 0)} shadows={view !== "rooms" && view !== "section" && view !== "plan"} />
+      <Rig key={`${view}-${side}-${axis}-${room?.key}-${resetNonce}-${portrait}-${saved?.id}-${around}`} spec={spec} onReady={onReady} />
 
       {view === "rooms" && !saved && pad && onRoom && <WalkControls house={house} pad={pad} onRoom={onRoom} />}
 
@@ -200,6 +208,7 @@ function Scene(props: ViewerCanvasProps) {
         <>
           <Base house={house} />
           <Rooms house={house} cut={cut} furniture ceilings={view === "rooms"} swing={view === "plan" || view === "interior"} />
+          {gardenShown && <Garden3D layout={garden} />}
           {(outside || view === "rooms") && <Envelope house={house} facade={facade} />}
           {view === "section" && <SectionCut house={house} axis={axis} />}
         </>

@@ -8,20 +8,18 @@ import type { Door } from "../../../door";
  * sharedWalls.drawnWallType, so a shared wall reaches here once (its owner).
  */
 export default function CombinedWall({
-  wt, x, y, len, thick, orient, S, swingDir, side, door,
+  wt, x, y, len, thick, orient, S, side, door,
 }: {
   wt: WallType;
   x: number; y: number;
   len: number; thick: number;
   orient: "h" | "v";
   S: number;
-  swingDir: "up" | "down" | "left" | "right";
   side: WallSide;
-  /** 5.29: exterior door data (door.ts); undefined between two modules. */
-  door?: Door;
+  /** The door of this wall, as built in the house (houseDoors.ts). */
+  door: Door;
 }) {
   const isH = orient === "h";
-  const doorW = 900 * S;
   const winW = (wt === "window-high" ? 600 : 1200) * S; // A2: small high window 60 cm
 
   // None: no rendering
@@ -49,50 +47,8 @@ export default function CombinedWall({
     );
   }
 
-  // 5.29: exterior door from the door data
-  if (wt === "door" && door) {
-    return <DoorTechSvg side={side} door={door} x={x} y={y} len={len} thick={thick} />;
-  }
-
-  // Door (between two modules)
   if (wt === "door") {
-    const gap = (len - doorW) / 2;
-    return isH ? (
-      <g>
-        <rect x={x} y={y} width={gap} height={thick} fill="#000" />
-        <rect x={x + gap + doorW} y={y} width={len - gap - doorW} height={thick} fill="#000" />
-        {/* Door swing arc */}
-        {swingDir === "up" && (
-          <g>
-            <line x1={x + gap} y1={y} x2={x + gap} y2={y - doorW} stroke="#000" strokeWidth="0.5" />
-            <path d={`M ${x + gap} ${y - doorW} A ${doorW} ${doorW} 0 0 1 ${x + gap + doorW} ${y}`} fill="none" stroke="#000" strokeWidth="0.3" />
-          </g>
-        )}
-        {swingDir === "down" && (
-          <g>
-            <line x1={x + gap} y1={y + thick} x2={x + gap} y2={y + thick + doorW} stroke="#000" strokeWidth="0.5" />
-            <path d={`M ${x + gap} ${y + thick + doorW} A ${doorW} ${doorW} 0 0 0 ${x + gap + doorW} ${y + thick}`} fill="none" stroke="#000" strokeWidth="0.3" />
-          </g>
-        )}
-      </g>
-    ) : (
-      <g>
-        <rect x={x} y={y} width={thick} height={gap} fill="#000" />
-        <rect x={x} y={y + gap + doorW} width={thick} height={len - gap - doorW} fill="#000" />
-        {swingDir === "right" && (
-          <g>
-            <line x1={x + thick} y1={y + gap} x2={x + thick + doorW} y2={y + gap} stroke="#000" strokeWidth="0.5" />
-            <path d={`M ${x + thick + doorW} ${y + gap} A ${doorW} ${doorW} 0 0 1 ${x + thick} ${y + gap + doorW}`} fill="none" stroke="#000" strokeWidth="0.3" />
-          </g>
-        )}
-        {swingDir === "left" && (
-          <g>
-            <line x1={x} y1={y + gap} x2={x - doorW} y2={y + gap} stroke="#000" strokeWidth="0.5" />
-            <path d={`M ${x - doorW} ${y + gap} A ${doorW} ${doorW} 0 0 0 ${x} ${y + gap + doorW}`} fill="none" stroke="#000" strokeWidth="0.3" />
-          </g>
-        )}
-      </g>
-    );
+    return <DoorTechSvg side={side} door={door} x={x} y={y} len={len} thick={thick} />;
   }
 
   // Window

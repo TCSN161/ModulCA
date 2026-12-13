@@ -6,6 +6,7 @@
 import { heightSpec, isSunk } from "@/features/design/annex/moduleHeight";
 import type { ModuleConfig, WallSide, WallType } from "@/features/design/store";
 import { doorCentreM, resolveDoor } from "@/features/design/door";
+import { withHouseDoors } from "@/features/design/houseDoors";
 import type { FoundationVariant, PackageLevel, ProjectData } from "../types";
 import { MODULE_EXT_M } from "../projectData";
 import { FLAT_ROOF_M, FLOOR_CASSETTE_M, GROUND_GAP_M, MODULE_WALL_M } from "@/features/design/specs/moduleSpec";
@@ -192,7 +193,7 @@ export function openings(modules: ModuleConfig[], side: WallSide, p: Pick<Projec
   const b = gridBox(modules);
   const out: Opening[] = [];
   const horizontal = side === "north" || side === "south";
-  for (const m of facadeModules(modules, side)) {
+  for (const m of facadeModules(withHouseDoors(modules), side)) {
     const wt: WallType = m.wallConfigs?.[side] ?? "solid";
     if (wt !== "door" && wt !== "window") continue;
     const idx = horizontal ? m.col - b.minCol : m.row - b.minRow;
@@ -242,7 +243,7 @@ export function entranceSteps(bu: Pick<BuildUp, "groundLevel"> & { sunk?: boolea
  */
 export function sectionCut(modules: ModuleConfig[]): { col: number; x: number } {
   const b = gridBox(modules);
-  const door = modules.find((m) => m.row === b.maxRow && m.wallConfigs?.south === "door");
+  const door = withHouseDoors(modules).find((m) => m.row === b.maxRow && m.wallConfigs?.south === "door");
   if (door) {
     const col = door.col - b.minCol;
     return { col, x: Math.round((col * PITCH_M + MODULE_EXT_M / 2 + doorOffset(door, "south")) * 100) / 100 };

@@ -7,7 +7,7 @@
 
 import { SlideCard, SlideHeader } from "./shared";
 import { MODULE_TYPES } from "@/shared/types";
-import { getPreset, getPresetsForType, FLOOR_MATERIALS, WALL_MATERIALS } from "@/features/design/layouts";
+import { getPreset, fallbackPreset, FLOOR_MATERIALS, WALL_MATERIALS } from "@/features/design/layouts";
 import type { SlideContext } from "./types";
 
 export interface ModulesSlideModule {
@@ -60,7 +60,7 @@ export default function ModulesSlide(props: ModulesSlideProps) {
               const mt = MODULE_TYPES.find((m) => m.id === mod.moduleType);
               const preset =
                 getPreset(mod.moduleType, mod.layoutPreset) ||
-                getPresetsForType(mod.moduleType)[0];
+                fallbackPreset(mod.moduleType);
               const floor = FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish);
               const wall = WALL_MATERIALS.find((w) => w.id === mod.wallColor);
 

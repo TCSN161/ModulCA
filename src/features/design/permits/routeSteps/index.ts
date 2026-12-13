@@ -26,9 +26,9 @@ export const ROUTE_STEPS: Record<StepRouteKey, RouteStep[]> = {
 };
 
 export const ROUTE_STEPS_DISCLAIMER: StepText = t(
-  "Ciornă informativă, nu consultanță juridică; nu este verificată de un arhitect. Decid certificatul de urbanism și primăria.",
-  "Draft information, not legal advice; not reviewed by an architect. The urbanism certificate and the town hall decide.",
-  "Informatief concept, geen juridisch advies; niet door een architect gecontroleerd. Het stedenbouwkundig attest en het gemeentehuis beslissen.",
+  "Informații orientative, care nu înlocuiesc consultanța de specialitate. Decid certificatul de urbanism și primăria. Pentru detalii sau adaptări, poți vorbi cu un specialist din echipa noastră sau dintre colaboratorii noștri.",
+  "Indicative information; it does not replace specialist advice. The urbanism certificate and the town hall decide. For details or changes, you can talk to a specialist from our team or one of our collaborators.",
+  "Indicatieve informatie; deze vervangt geen deskundig advies. Het stedenbouwkundig attest en het gemeentehuis beslissen. Voor details of aanpassingen kun je praten met een specialist uit ons team of een externe specialist met wie we samenwerken.",
 );
 
 /** Which step list belongs to a route result; null when the route is still unknown. */

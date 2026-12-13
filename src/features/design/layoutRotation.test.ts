@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { ROOM_LAYOUTS, INTERIOR_MIN, INTERIOR_MAX, getPreset, type FurnitureItem } from "./layouts";
 import {
-  LAYOUT_ROTATIONS, getModuleLayout, normalizeRotation, rotateItem, rotatePreset, rotateSide,
+  LAYOUT_ROTATIONS, getModuleLayout, mirrorPreset, normalizeRotation, placePreset, rotateItem, rotatePreset, rotateSide,
 } from "./layoutRotation";
 import { presetFitsWalls, moduleCheckInput } from "./rules/adapt";
 import { layoutPenalty, suggestRotation } from "./rules/suggestRotation";
@@ -112,6 +112,49 @@ describe("user overrides", () => {
     useDesignStore.setState({ modules: [mod({ layoutRotation: 90 })] });
     useDesignStore.getState().updateFurnitureOverride(0, 0, "bed", { color: "#222" });
     expect(stored()).toEqual({ color: "#222" });
+  });
+});
+
+describe("mirrored layouts (2.23)", () => {
+  it("mirroring twice gives every preset back; nothing leaves the room", () => {
+    for (const room of ROOM_LAYOUTS) for (const p of room.presets) {
+      const twice = mirrorPreset(mirrorPreset(p));
+      twice.furniture.forEach((f, i) => {
+        expect(f.x, `${room.moduleType}/${p.id}/${f.id}`).toBeCloseTo(p.furniture[i].x);
+        expect([f.z, f.width, f.depth, f.facing ?? "south"]).toEqual([p.furniture[i].z, p.furniture[i].width, p.furniture[i].depth, p.furniture[i].facing ?? "south"]);
+      });
+      expect(twice.door).toEqual(p.door);
+      for (const f of mirrorPreset(p).furniture.filter((i) => !i.outside)) {
+        expect(f.x).toBeGreaterThanOrEqual(INTERIOR_MIN - 1e-9);
+        expect(f.x + f.width).toBeLessThanOrEqual(INTERIOR_MAX + 1e-9);
+      }
+    }
+  });
+
+  it("the door goes to the other corner, solid walls to the other side", () => {
+    const couple = mirrorPreset(getPreset("bedroom", "couple")!);
+    expect(couple.door?.position).toBe("left");
+    expect([...(couple.needsSolidWall ?? [])].sort()).toEqual(["north", "west"]);
+    expect(placePreset(getPreset("bedroom", "couple")!, 0, false).furniture).toEqual(getPreset("bedroom", "couple")!.furniture);
+  });
+
+  it("a piece moved in a mirrored, turned room shows where it was dropped", () => {
+    for (const layoutRotation of LAYOUT_ROTATIONS) {
+      useDesignStore.setState({ modules: [mod({ layoutRotation, layoutMirrored: true })] });
+      useDesignStore.getState().updateFurnitureOverride(0, 0, "bed", { x: 0.5, z: 0.6 });
+      const { overrides } = getModuleLayout(useDesignStore.getState().modules[0]);
+      expect(overrides.bed.x).toBeCloseTo(0.5);
+      expect(overrides.bed.z).toBeCloseTo(0.6);
+    }
+  });
+
+  it("a project without the field is not mirrored, and the field is saved and loaded", () => {
+    writeScoped("modulca-design", JSON.stringify({ _v: 2, modules: [mod(), mod({ col: 1, layoutMirrored: true })] }));
+    useDesignStore.setState({ modules: [] });
+    useDesignStore.getState().loadFromLocalStorage();
+    const [a, b] = useDesignStore.getState().modules;
+    expect(a.layoutMirrored ?? false).toBe(false);
+    expect(b.layoutMirrored).toBe(true);
   });
 });
 

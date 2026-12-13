@@ -12,12 +12,14 @@ import {
   computeWallThicknessDefaults,
   computeWallConfigs,
 } from "./moduleDefaults";
+import { withDoorChoice } from "./houseDoors";
 import { syncDesignWithLand, buildModules, landMap, type LandBaseline } from "./landSync";
 import { readScoped, writeScoped, removeScoped } from "@/shared/lib/projectScope";
 import type { HeightVariant } from "./annex/moduleHeight";
 import { normalizeRotation, toPresetFrame, type LayoutRotation } from "./layoutRotation";
 import { addSavedView, removeSavedView, cleanViewerPrefs, type SavedView, type ViewerPrefs } from "./viewerPrefs";
 import { cleanDoorSpec, type DoorSpec } from "./door";
+import type { GardenStyle } from "@/features/site-layout/types";
 
 /** 5.29: stored door choices, invalid values dropped (non-destructive load). */
 function cleanDoors(v: unknown): ModuleConfig["doors"] {
@@ -29,7 +31,7 @@ function cleanDoors(v: unknown): ModuleConfig["doors"] {
   }
   return out;
 }
-import { getPreset, getPresetsForType } from "./layouts";
+import { getPreset, fallbackPreset } from "./layouts";
 import { withInteriorWall, joinModules as joinRooms, separateModules as separateRooms } from "./rooms";
 import { upgradeAutomaticWalls } from "./defaultLayout";
 import { footprint, pricedSides } from "./sharedWalls";
@@ -188,6 +190,8 @@ export interface ModuleConfig {
    * above stay in the preset's own frame.
    */
   layoutRotation?: LayoutRotation;
+  /** 2.23: the layout is mirrored west–east before it is turned. Missing = no (saved projects unchanged). */
+  layoutMirrored?: boolean;
   /**
    * 5.29: the user's door choices per wall (door.ts: position / swing / hinge).
    * Missing = the layout's automatic door (default centred, swinging in).
@@ -238,6 +242,8 @@ interface DesignStore {
   /** 5.20: facade colour + views saved for the Render step (viewerPrefs.ts) */
   viewerPrefs: ViewerPrefs;
   setFacadeColor: (id: string) => void;
+  /** 5.38: garden sketch; null = none */
+  setGarden: (style: GardenStyle | null) => void;
   saveViewForRender: (view: SavedView) => void;
   removeViewForRender: (id: string) => void;
   setModuleFixtures: (row: number, col: number, fixtures: string[]) => void;
@@ -248,7 +254,7 @@ interface DesignStore {
   updateModuleConfig: (row: number, col: number, config: Partial<ModuleConfig>) => void;
   updateWallConfig: (row: number, col: number, side: WallSide, wallType: WallType) => void;
   /** 5.29: change the door on one wall (merged into ModuleConfig.doors). */
-  setDoor: (row: number, col: number, side: WallSide, patch: DoorSpec) => void;
+  setDoor: (row: number, col: number, side: WallSide, patch: DoorSpec | null) => void;
   /** A2: the wall between two modules, set on BOTH (shared = same room, door, solid). */
   setInteriorWall: (row: number, col: number, side: WallSide, wallType: WallType) => void;
   /** A2: "Unește în cameră" / "Separă" for the selected modules ("row,col" keys). */
@@ -412,6 +418,14 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
     set((s) => ({ viewerPrefs: { ...s.viewerPrefs, facade: id } }));
     get().saveToLocalStorage();
   },
+  setGarden: (style) => {
+    set((s) => {
+      const { garden: _old, ...rest } = s.viewerPrefs;
+      void _old;
+      return { viewerPrefs: style ? { ...rest, garden: style } : rest };
+    });
+    get().saveToLocalStorage();
+  },
   saveViewForRender: (view) => {
     set((s) => ({ viewerPrefs: addSavedView(s.viewerPrefs, view) }));
     get().saveToLocalStorage();
@@ -509,12 +523,7 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
     })),
 
   setDoor: (row, col, side, patch) =>
-    set((state) => ({
-      modules: state.modules.map((m) =>
-        m.row === row && m.col === col
-          ? { ...m, doors: { ...m.doors, [side]: cleanDoorSpec({ ...m.doors?.[side], ...patch }) } }
-          : m),
-    })),
+    set((state) => ({ modules: withDoorChoice(state.modules, row, col, side, patch) })),
 
   setInteriorWall: (row, col, side, wallType) =>
     set((state) => ({ modules: withInteriorWall(state.modules, row, col, side, wallType) })),
@@ -540,10 +549,10 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
         const presetKey = m.layoutPreset;
         const existingPreset = m.furnitureOverrides[presetKey] ?? {};
         // Callers pass what the user sees; store it in the preset's own frame
-        const presetItem = (getPreset(m.moduleType, presetKey) ?? getPresetsForType(m.moduleType)[0])
+        const presetItem = (getPreset(m.moduleType, presetKey) ?? fallbackPreset(m.moduleType))
           ?.furniture.find((f) => f.id === furnitureId);
         const move = presetItem
-          ? toPresetFrame(override, presetItem, normalizeRotation(m.layoutRotation), existingPreset[furnitureId])
+          ? toPresetFrame(override, presetItem, normalizeRotation(m.layoutRotation), existingPreset[furnitureId], m.layoutMirrored === true)
           : override;
         return {
           ...m,
@@ -578,10 +587,10 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
         modules: state.modules.map((m) => {
           if (m.row === a.row && m.col === a.col) {
             // Swap content (type, layout, materials, overrides) but keep position
-            return { ...m, moduleType: modB.moduleType, label: modB.label, layoutPreset: modB.layoutPreset, floorFinish: modB.floorFinish, wallColor: modB.wallColor, furnitureOverrides: modB.furnitureOverrides, layoutRotation: modB.layoutRotation };
+            return { ...m, moduleType: modB.moduleType, label: modB.label, layoutPreset: modB.layoutPreset, floorFinish: modB.floorFinish, wallColor: modB.wallColor, furnitureOverrides: modB.furnitureOverrides, layoutRotation: modB.layoutRotation, layoutMirrored: modB.layoutMirrored };
           }
           if (m.row === b.row && m.col === b.col) {
-            return { ...m, moduleType: modA.moduleType, label: modA.label, layoutPreset: modA.layoutPreset, floorFinish: modA.floorFinish, wallColor: modA.wallColor, furnitureOverrides: modA.furnitureOverrides, layoutRotation: modA.layoutRotation };
+            return { ...m, moduleType: modA.moduleType, label: modA.label, layoutPreset: modA.layoutPreset, floorFinish: modA.floorFinish, wallColor: modA.wallColor, furnitureOverrides: modA.furnitureOverrides, layoutRotation: modA.layoutRotation, layoutMirrored: modA.layoutMirrored };
           }
           return m;
         }),

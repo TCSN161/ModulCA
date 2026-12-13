@@ -18,11 +18,14 @@
  * - Bathroom: closed, one small high window ("window-high") on an exterior wall.
  * - Living / office / bedroom / kitchen: windows on the free exterior walls,
  *   but enough of them stay solid for the furniture (checker again).
+ * - "Fits" is asked of the presets and rules from before 2.23: how a room is
+ *   furnished (furnish.ts) does not change its walls, so nor its price.
  * - A terrace (or gazebo) next to a room counts as outside for that room; the
  *   living room (else the kitchen) gets a door onto the terrace (8.05).
  */
 import { ANNEX_DEFAULT_WALLS } from "./annex/annexTypes";
-import { getPresetsForType } from "./layouts";
+import { getWallPresets } from "./layouts";
+import { ROOM_RULES } from "./rules/rules";
 import { bestLayout, layoutPenalty } from "./rules/suggestRotation";
 import { LAYOUT_ROTATIONS } from "./layoutRotation";
 import type { WallConfigs, WallSide, WallType } from "./store";
@@ -90,9 +93,9 @@ function memo(kind: string, type: string, walls: WallConfigs, run: () => number)
 
 /** Best layout penalty of a module type with these walls (0 = some preset fits clean). */
 function fitPenalty(type: string, walls: WallConfigs): number {
-  const first = getPresetsForType(type)[0];
-  if (!first) return 0;
-  return memo("fit", type, walls, () => bestLayout({ moduleType: type, layoutPreset: first.id, wallConfigs: walls }).penalty);
+  const presets = getWallPresets(type);
+  if (!presets[0]) return 0;
+  return memo("fit", type, walls, () => bestLayout({ moduleType: type, layoutPreset: presets[0].id, wallConfigs: walls }, presets, ROOM_RULES).penalty);
 }
 
 interface Door { k: string; s: WallSide; nk: string; room: string }
@@ -318,10 +321,10 @@ const KEEP_SOLID = ["bedroom", "kitchen", "living"];
 
 /** Penalty of the type's default preset at its best quarter turn. */
 function firstPresetPenalty(type: string, walls: WallConfigs): number {
-  const first = getPresetsForType(type)[0];
+  const first = getWallPresets(type)[0];
   if (!first) return 0;
   return memo("first", type, walls, () => Math.min(...LAYOUT_ROTATIONS.map((layoutRotation) =>
-    layoutPenalty({ moduleType: type, layoutPreset: first.id, wallConfigs: walls, layoutRotation }))));
+    layoutPenalty({ moduleType: type, layoutPreset: first.id, wallConfigs: walls, layoutRotation }, ROOM_RULES))));
 }
 
 /** Windows on the module's free exterior walls (mutates cfg). */

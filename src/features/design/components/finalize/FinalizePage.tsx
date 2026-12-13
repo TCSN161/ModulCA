@@ -18,6 +18,7 @@ import DesignHeader from "../shared/DesignHeader";
 import MobileStepFooter from "../shared/MobileStepFooter";
 import { useProjectId } from "@/shared/hooks/useProjectId";
 import FeatureGate from "@/shared/components/FeatureGate";
+import QuoteRequest from "@/features/leads/components/QuoteRequest";
 import P2PackageEntry from "@/features/permit-package/components/P2PackageEntry";
 
 type ContactMode = null | "quote" | "consultation";
@@ -45,8 +46,6 @@ export default function FinalizePage() {
   const [projectCount, setProjectCount] = useState<number | null>(null);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [contactMode, setContactMode] = useState<ContactMode>(null);
-  const [contactForm, setContactForm] = useState({ name: "", email: "", phone: "", message: "" });
-  const [contactSent, setContactSent] = useState(false);
 
   const finish = FINISH_LEVELS.find((f) => f.id === finishLevel) || FINISH_LEVELS[1];
 
@@ -345,15 +344,15 @@ export default function FinalizePage() {
                   <div className="text-[10px] text-gray-400">Generate a professional PDF deck</div>
                 </Link>
               </FeatureGate>
-              <button onClick={() => { setContactMode("quote"); setContactSent(false); }} className="text-center p-4 rounded-lg bg-brand-teal-50 border border-brand-teal-200 hover:bg-brand-teal-100 transition-colors">
+              <button onClick={() => setContactMode("quote")} className="text-center p-4 rounded-lg bg-brand-teal-50 border border-brand-teal-200 hover:bg-brand-teal-100 transition-colors">
                 <div className="text-2xl mb-2">📋</div>
                 <div className="text-xs font-semibold text-brand-teal-700 mb-1">Request a Quote</div>
                 <div className="text-[10px] text-gray-400">Get a detailed cost breakdown</div>
               </button>
-              <button onClick={() => { setContactMode("consultation"); setContactSent(false); }} className="text-center p-4 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors">
+              <button onClick={() => setContactMode("consultation")} className="text-center p-4 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors">
                 <div className="text-2xl mb-2">📞</div>
-                <div className="text-xs font-semibold text-blue-700 mb-1">Book Consultation</div>
-                <div className="text-[10px] text-gray-400">Speak with an architect</div>
+                <div className="text-xs font-semibold text-blue-700 mb-1">Ask for a Call</div>
+                <div className="text-[10px] text-gray-400">Talk to the ModulCA team</div>
               </button>
               <Link href={`/project/${projectId}/design`} className="text-center p-4 rounded-lg bg-gray-50 border border-gray-200 hover:bg-gray-100 transition-colors">
                 <div className="text-2xl mb-2">🔄</div>
@@ -364,88 +363,9 @@ export default function FinalizePage() {
 
             {/* Contact Form Modal */}
             {contactMode && (
-              <div className="mt-6 rounded-xl border border-gray-200 bg-white shadow-sm p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-semibold text-brand-teal-800">
-                    {contactMode === "quote" ? "Request a Quote" : "Book a Consultation"}
-                  </h3>
-                  <button onClick={() => setContactMode(null)} className="text-gray-400 hover:text-gray-600">
-                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-                {contactSent ? (
-                  <div className="text-center py-6">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-100 mb-3">
-                      <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
-                    <p className="text-sm font-semibold text-gray-700">
-                      {contactMode === "quote" ? "Quote request sent!" : "Consultation request sent!"}
-                    </p>
-                    <p className="text-xs text-gray-400 mt-1">We&apos;ll get back to you within 24 hours.</p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <p className="text-xs text-gray-500">
-                      {contactMode === "quote"
-                        ? `Your project details (${stats.totalModules} modules, ${stats.totalArea}m², ~€${formatNumber(Math.round(cost.grandTotal))}) will be included automatically.`
-                        : "Schedule a free 30-minute call with one of our modular construction architects."}
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        value={contactForm.name}
-                        onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                        placeholder="Your name"
-                        className="px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-amber-400"
-                      />
-                      <input
-                        type="email"
-                        value={contactForm.email}
-                        onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                        placeholder="Email address"
-                        className="px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-amber-400"
-                      />
-                    </div>
-                    <input
-                      type="tel"
-                      value={contactForm.phone}
-                      onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })}
-                      placeholder="Phone number (optional)"
-                      className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-amber-400"
-                    />
-                    <textarea
-                      value={contactForm.message}
-                      onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                      rows={3}
-                      placeholder={contactMode === "quote" ? "Any specific requirements or questions..." : "Preferred date/time and topics to discuss..."}
-                      className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-amber-400 resize-none"
-                    />
-                    <button
-                      onClick={() => {
-                        // Save to localStorage for demo (in production: send to API/email)
-                        try {
-                          const requests = JSON.parse(localStorage.getItem("modulca-contact-requests") || "[]");
-                          requests.push({
-                            type: contactMode,
-                            ...contactForm,
-                            project: { modules: stats.totalModules, area: stats.totalArea, estimate: cost.grandTotal, style: styleDirection },
-                            date: new Date().toISOString(),
-                          });
-                          localStorage.setItem("modulca-contact-requests", JSON.stringify(requests));
-                        } catch { /* ignore */ }
-                        setContactSent(true);
-                      }}
-                      disabled={!contactForm.name.trim() || !contactForm.email.trim()}
-                      className="w-full rounded-lg bg-brand-amber-500 px-4 py-3 text-sm font-bold text-white hover:bg-brand-amber-600 transition-colors disabled:opacity-50"
-                    >
-                      {contactMode === "quote" ? "Send Quote Request" : "Book Consultation"}
-                    </button>
-                  </div>
-                )}
+              <div className="mt-6">
+                {/* 6.05: really sent (POST /api/leads); key = a fresh form for each kind */}
+                <QuoteRequest key={contactMode} kind={contactMode} />
               </div>
             )}
           </div>

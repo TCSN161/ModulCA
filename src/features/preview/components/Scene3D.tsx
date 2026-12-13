@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import { formatNumber } from "@/shared/lib/format";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera, ContactShadows, Environment } from "@react-three/drei";
@@ -8,6 +8,8 @@ import { useDesignStore, type ModuleConfig } from "@/features/design/store";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
 import { FLOOR_MATERIALS, WALL_MATERIALS } from "@/features/design/layouts";
 import * as THREE from "three";
+import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
+import GardenScene from "./GardenScene";
 import { hasWebGL, WebGLBoundary } from "@/shared/lib/webgl";
 
 const MODULE_SIZE = 3;
@@ -135,9 +137,17 @@ function GrassGrid() {
   );
 }
 
-const DEFAULT_POS = new THREE.Vector3(12, 10, 12);
+const DEFAULT_POS: [number, number, number] = [12, 10, 12];
 
-function ZoomController() {
+/** 5.38: with a garden the view starts further back, so the garden shows too. */
+function gardenPos(modules: { row: number; col: number }[]): [number, number, number] {
+  const span = (v: number[]) => Math.max(...v) - Math.min(...v) + 1;
+  const half = (Math.max(span(modules.map((m) => m.row)), span(modules.map((m) => m.col))) * 3) / 2;
+  const k = (18 + 2.2 * half) / Math.hypot(...DEFAULT_POS);
+  return [DEFAULT_POS[0] * k, DEFAULT_POS[1] * k, DEFAULT_POS[2] * k];
+}
+
+function ZoomController({ home }: { home: [number, number, number] }) {
   const { camera } = useThree();
 
   useEffect(() => {
@@ -147,7 +157,7 @@ function ZoomController() {
       camera.position.addScaledVector(dir, delta);
     };
     const handleReset = () => {
-      camera.position.copy(DEFAULT_POS);
+      camera.position.set(...home);
     };
     window.addEventListener("modulca-zoom", handleZoom);
     window.addEventListener("modulca-reset-view", handleReset);
@@ -155,7 +165,7 @@ function ZoomController() {
       window.removeEventListener("modulca-zoom", handleZoom);
       window.removeEventListener("modulca-reset-view", handleReset);
     };
-  }, [camera]);
+  }, [camera, home]);
 
   return null;
 }
@@ -346,6 +356,8 @@ export default function Scene3D() {
   const [contextMenu, setContextMenu] = useState<ContextMenuState>(null);
   const [swapSource, setSwapSource] = useState<SwapState>(null);
   const [webgl, setWebgl] = useState<boolean | null>(null);
+  const garden = useSiteLayout(); // 5.38
+  const home = useMemo(() => (garden && modules.length > 0 ? gardenPos(modules) : DEFAULT_POS), [garden, modules]);
 
   useEffect(() => setWebgl(hasWebGL()), []);
 
@@ -390,6 +402,26 @@ export default function Scene3D() {
   const centerX = ((minCol + maxCol) / 2) * MODULE_SIZE;
   const centerZ = ((minRow + maxRow) / 2) * MODULE_SIZE;
 
+  const handlePick = (mod: ModuleConfig, nativeEvent: MouseEvent) => {
+    // If we're in swap mode, complete the swap
+    if (swapSource) {
+      if (swapSource.row !== mod.row || swapSource.col !== mod.col) {
+        swapModules(swapSource, { row: mod.row, col: mod.col });
+      }
+      setSwapSource(null);
+      return;
+    }
+    setSelectedModule({ row: mod.row, col: mod.col });
+    const canvas = (nativeEvent.target as HTMLElement)?.closest?.("canvas");
+    const rect = canvas?.getBoundingClientRect();
+    if (rect) {
+      setClickPos({
+        x: nativeEvent.clientX - rect.left,
+        y: nativeEvent.clientY - rect.top,
+      });
+    }
+  };
+
   const selectedMod = selectedModule
     ? modules.find((m) => m.row === selectedModule.row && m.col === selectedModule.col)
     : null;
@@ -421,8 +453,8 @@ export default function Scene3D() {
         shadows
         className="h-full w-full"
       >
-        <ZoomController />
-        <PerspectiveCamera makeDefault position={[12, 10, 12]} fov={45} />
+        <ZoomController home={home} />
+        <PerspectiveCamera makeDefault position={home} fov={45} />
         <OrbitControls
           enablePan
           enableZoom
@@ -435,11 +467,13 @@ export default function Scene3D() {
         {/* Lighting */}
         <ambientLight intensity={0.5} />
         <directionalLight
+          key={garden ? "garden" : "plain"}
           position={[10, 15, 10]}
           intensity={1.2}
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
+          {...(garden ? { "shadow-camera-left": -18, "shadow-camera-right": 18, "shadow-camera-top": 18, "shadow-camera-bottom": -18, "shadow-camera-far": 60, "shadow-normalBias": 0.04 } : {})}
         />
 
         {/* Sky / environment */}
@@ -448,23 +482,28 @@ export default function Scene3D() {
         <Environment preset="park" background={false} />
 
         {/* Grass ground */}
-        <GrassGround />
-        <GrassGrid />
+        {!garden && <GrassGround />}
+        {!garden && <GrassGrid />}
+        {garden && (
+          <GardenScene modules={modules} layout={garden} selected={selectedModule} onPick={handlePick} onMenu={(m, e) => handleContextMenu(m.row, m.col, e)} />
+        )}
 
         {/* Invisible click catcher for deselection */}
         <ClickCatcher onDeselect={handleDeselect} />
 
         {/* Contact shadows */}
-        <ContactShadows
-          position={[0, 0, 0]}
-          opacity={0.3}
-          scale={30}
-          blur={2}
-          far={10}
-        />
+        {!garden && (
+          <ContactShadows
+            position={[0, 0, 0]}
+            opacity={0.3}
+            scale={30}
+            blur={2}
+            far={10}
+          />
+        )}
 
         {/* Module boxes */}
-        {modules.map((mod) => {
+        {!garden && modules.map((mod) => {
           const mt = MODULE_TYPES.find((m) => m.id === mod.moduleType);
           const color = mt?.color || "#888";
           const x = mod.col * MODULE_SIZE - centerX;
@@ -478,25 +517,7 @@ export default function Scene3D() {
               position={[x, 0, z]}
               color={color}
               isSelected={isSelected}
-              onClick={(nativeEvent: MouseEvent) => {
-                // If we're in swap mode, complete the swap
-                if (swapSource) {
-                  if (swapSource.row !== mod.row || swapSource.col !== mod.col) {
-                    swapModules(swapSource, { row: mod.row, col: mod.col });
-                  }
-                  setSwapSource(null);
-                  return;
-                }
-                setSelectedModule({ row: mod.row, col: mod.col });
-                const canvas = (nativeEvent.target as HTMLElement)?.closest?.("canvas");
-                const rect = canvas?.getBoundingClientRect();
-                if (rect) {
-                  setClickPos({
-                    x: nativeEvent.clientX - rect.left,
-                    y: nativeEvent.clientY - rect.top,
-                  });
-                }
-              }}
+              onClick={(nativeEvent: MouseEvent) => handlePick(mod, nativeEvent)}
               onContextMenu={(nativeEvent: MouseEvent) => handleContextMenu(mod.row, mod.col, nativeEvent)}
             />
           );

@@ -7,6 +7,7 @@ import { heightSpec, tallestVariant, type HeightVariant } from "@/features/desig
 import type { ModuleConfig } from "@/features/design/store";
 import type { Facing } from "@/features/design/layouts";
 import { resolveDoor } from "@/features/design/door";
+import { withHouseDoors } from "@/features/design/houseDoors";
 import { livedInOnLow } from "./lowHeight";
 import { footprint } from "@/features/design/sharedWalls";
 import { isOutdoor } from "@/features/design/houseWalls";
@@ -40,7 +41,7 @@ const STEP: Record<Facing, [number, number]> = { north: [-1, 0], south: [1, 0], 
 export function entranceDoorsRo(modules: ModuleConfig[]): string[] {
   const at = new Set(modules.map((m) => `${m.row},${m.col}`));
   const out: string[] = [];
-  for (const m of modules) {
+  for (const m of withHouseDoors(modules)) {
     for (const side of ["south", "east", "west", "north"] as Facing[]) {
       if (m.wallConfigs?.[side] !== "door" || at.has(`${m.row + STEP[side][0]},${m.col + STEP[side][1]}`)) continue;
       const d = resolveDoor(m, side);
