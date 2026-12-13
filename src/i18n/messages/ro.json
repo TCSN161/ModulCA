@@ -128,6 +128,11 @@
       "metaTitle": "Politica de confidențialitate",
       "metaDescription": "Politica de confidențialitate ModulCA — cum colectăm, folosim și protejăm datele tale.",
       "title": "Politica de confidențialitate",
+      "messages": {
+        "title": "Mesaje, cereri de ofertă și noutăți.",
+        "p1": "Când ne scrii prin formularul de contact, cererea de ofertă sau butonul de feedback, păstrăm ce completezi (nume, e-mail, telefon dacă îl dai, mesajul), pagina sau rezumatul proiectului trimis și, dacă ești autentificat, contul tău. Le folosim doar ca să îți răspundem și să reparăm ce nu merge (pași făcuți la cererea ta înaintea unui contract; interesul nostru legitim pentru feedback). Nu le dăm producătorilor. Le ștergem din baza de date după cel mult 12 luni. Copia primită pe e-mail o ștergem în același termen.",
+        "p2": "Noutățile pe e-mail le trimitem doar cu acordul tău, după ce confirmi adresa. Păstrăm adresa, limba, data și textul acordului. Adresele neconfirmate se șterg după 30 de zile. Te poți dezabona oricând, iar atunci adresa se șterge din listă. Pentru stocare și trimitere folosim Supabase și Resend."
+      },
       "sections": {
         "controller": {
           "title": "1. Cine suntem (operator de date)"
@@ -163,7 +168,7 @@
           "title": "11. Modificări ale acestei politici"
         }
       },
-      "lastUpdatedDate": "9 decembrie 2026"
+      "lastUpdatedDate": "12 decembrie 2026"
     },
     "terms": {
       "metaTitle": "Termeni și condiții",
@@ -745,7 +750,7 @@
     "breadcrumbCurrent": "Presă",
     "hero": {
       "title": "Presă și relații cu investitorii",
-      "subtitle": "ModulCA este prima platformă digitală end-to-end pentru designul, vizualizarea și aprovizionarea caselor modulare din lemn — construită pentru piețele din România și Olanda, pregătită pentru tranziția energetică a UE."
+      "subtitle": "ModulCA este o platformă digitală pentru designul și vizualizarea caselor modulare din lemn — construită pentru piețele din România și Olanda, pregătită pentru tranziția energetică a UE."
     },
     "glance": {
       "title": "Pe scurt",
@@ -780,10 +785,10 @@
       },
       "moat": {
         "title": "Avantaj tehnologic",
-        "p1": "Singura platformă care combină: configurator 3D + randări AI + inginerie structurală + ghid de autorizații regional + marketplace de constructori",
-        "p2": "Bază de cunoștințe cu 212 articole care ancorează fiecare răspuns al consultantului AI în reglementări reale",
-        "p3": "Strategia AI multi-furnizor menține marja brută peste 80% la toate planurile",
-        "p4": "Găzduit în UE (Supabase UE, Resend UE, Sentry UE, Fireworks UE) — GDPR nativ"
+        "p1": "Reunește într-un singur loc: configurator 3D, randări AI, cost orientativ și ghid pentru traseul de autorizare",
+        "p2": "Bază de cunoștințe cu 212 articole, folosită ca sursă de consultantul AI",
+        "p3": "Mai mulți furnizori AI, ca să nu depindem de unul singur și să ținem costurile sub control",
+        "p4": "Baza de date, e-mailurile trimise și monitorizarea erorilor sunt în UE (Supabase, Resend, Sentry)"
       }
     },
     "founder": {
@@ -2117,8 +2122,8 @@
     },
     "contact": {
       "title": "Spune-ne ce vrei în grădină",
-      "text": "Scrie-ne utilizarea, localitatea și mărimea dorită. Poți atașa și o poză cu locul.",
-      "email": "Scrie-ne pe e-mail",
+      "text": "Scrie-ne utilizarea, localitatea și mărimea dorită. O poză cu locul ne ajută: o poți trimite pe e-mail.",
+      "email": "Scrie-ne",
       "subjectGeneral": "Întrebare despre un modul de grădină",
       "subjectUse": "Întrebare: {name}"
     },

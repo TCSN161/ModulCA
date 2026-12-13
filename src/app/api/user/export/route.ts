@@ -35,10 +35,14 @@ export async function GET(req: NextRequest) {
 
   try {
     // Parallel fetch all user-owned data
-    const [profileRes, projectsRes, rendersRes] = await Promise.all([
+    const verifiedEmail = user.emailConfirmedAt && user.email ? user.email.toLowerCase() : "";
+    const [profileRes, projectsRes, rendersRes, leadsRes, newsletterRes] = await Promise.all([
       sb.from("profiles").select("*").eq("id", user.id).maybeSingle(),
       sb.from("projects").select("*").eq("user_id", user.id),
       sb.from("public_renders").select("*").eq("user_id", user.id),
+      // 6.05 (migration 020; before it: an error result, exported as an empty list)
+      sb.from("leads").select("*").eq("user_id", user.id),
+      sb.from("newsletter_subscribers").select("email, status, locale, source, consent_version, consent_at, confirmed_at").eq("email", verifiedEmail),
     ]);
 
     if (profileRes.error) {
@@ -72,6 +76,8 @@ export async function GET(req: NextRequest) {
       profile: profile ?? null,
       projects: projectsRes.data ?? [],
       renders: rendersRes.data ?? [],
+      messages: leadsRes.data ?? [],
+      newsletter: newsletterRes.data ?? [],
       stats: {
         project_count: projectsRes.data?.length ?? 0,
         render_count: rendersRes.data?.length ?? 0,

@@ -128,6 +128,11 @@
       "metaTitle": "Privacybeleid",
       "metaDescription": "ModulCA-privacybeleid — hoe wij je gegevens verzamelen, gebruiken en beschermen.",
       "title": "Privacybeleid",
+      "messages": {
+        "title": "Berichten, offerteaanvragen en nieuws.",
+        "p1": "Als je ons schrijft via het contactformulier, de offerteaanvraag of de feedbackknop, bewaren we wat je invult (naam, e-mail, telefoon als je die geeft, het bericht), de pagina of de samenvatting van het verstuurde project en, als je bent ingelogd, je account. We gebruiken deze gegevens alleen om je te antwoorden en om te herstellen wat niet werkt (stappen op jouw verzoek vóór een overeenkomst; ons gerechtvaardigd belang bij feedback). We geven ze niet door aan producenten. We verwijderen ze na uiterlijk 12 maanden uit de database. De kopie die we per e-mail ontvangen, verwijderen we binnen dezelfde termijn.",
+        "p2": "We sturen alleen nieuws per e-mail met jouw toestemming, nadat je je adres hebt bevestigd. We bewaren het adres, de taal, en de datum en tekst van de toestemming. Niet-bevestigde adressen worden na 30 dagen verwijderd. Je kunt je altijd afmelden; het adres wordt dan van de lijst verwijderd. Voor opslag en verzending gebruiken we Supabase en Resend."
+      },
       "sections": {
         "controller": {
           "title": "1. Wie wij zijn (verwerkingsverantwoordelijke)"
@@ -163,7 +168,7 @@
           "title": "11. Wijzigingen in dit beleid"
         }
       },
-      "lastUpdatedDate": "9 december 2026"
+      "lastUpdatedDate": "12 december 2026"
     },
     "terms": {
       "metaTitle": "Algemene voorwaarden",
@@ -745,7 +750,7 @@
     "breadcrumbCurrent": "Pers",
     "hero": {
       "title": "Pers en investeerdersrelaties",
-      "subtitle": "ModulCA is het eerste end-to-end digitale platform voor het ontwerpen, visualiseren en inkopen van modulaire houten woningen — ontworpen voor de Roemeense en Nederlandse markt, klaar voor de EU-energietransitie."
+      "subtitle": "ModulCA is een digitaal platform voor het ontwerpen en visualiseren van modulaire houten woningen — ontworpen voor de Roemeense en Nederlandse markt, klaar voor de EU-energietransitie."
     },
     "glance": {
       "title": "In één oogopslag",
@@ -780,10 +785,10 @@
       },
       "moat": {
         "title": "Technologische voorsprong",
-        "p1": "Enige platform dat combineert: 3D-configurator + AI-renders + constructieve engineering + regionale vergunningsbegeleiding + bouwersmarktplaats",
-        "p2": "Kennisbank met 212 artikelen onderbouwt elk antwoord van de AI-consultant met echte regelgeving",
-        "p3": "Multi-provider AI-strategie houdt brutomarges boven 80% op alle abonnementen",
-        "p4": "EU-gehost (Supabase EU, Resend EU, Sentry EU, Fireworks EU) — AVG-native"
+        "p1": "Brengt samen op één plek: 3D-configurator, AI-renders, indicatieve kosten en een gids voor het vergunningstraject",
+        "p2": "Kennisbank met 212 artikelen, door de AI-consultant als bron gebruikt",
+        "p3": "Meerdere AI-aanbieders, zodat we niet van één afhankelijk zijn en de kosten beheersbaar blijven",
+        "p4": "Database, uitgaande e-mail en foutmonitoring staan in de EU (Supabase, Resend, Sentry)"
       }
     },
     "founder": {
@@ -2117,8 +2122,8 @@
     },
     "contact": {
       "title": "Vertel ons wat je in je tuin wilt",
-      "text": "Stuur ons het gebruik, de plaats en de gewenste maat. Een foto van de plek helpt.",
-      "email": "Mail ons",
+      "text": "Stuur ons het gebruik, de plaats en de gewenste maat. Een foto van de plek helpt: die kun je per e-mail sturen.",
+      "email": "Schrijf ons",
       "subjectGeneral": "Vraag over een tuinmodule",
       "subjectUse": "Vraag: {name}"
     },

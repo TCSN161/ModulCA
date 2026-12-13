@@ -86,6 +86,16 @@ export async function DELETE(req: NextRequest) {
       Sentry.captureException(projectsErr, { tags: { source: "user-delete", step: "projects" } });
     }
 
+    // 3b. Off the email list at once (6.05; only the caller's own verified address). Not part of the
+    // 30-day grace: coming back means subscribing again. Never blocks the account deletion.
+    if (user.email && user.emailConfirmedAt) {
+      const { error: newsErr } = await sb.from("newsletter_subscribers").delete().eq("email", user.email.toLowerCase());
+      // 42P01 / PGRST205 = migration 020 not applied yet: there is no list
+      if (newsErr && !["42P01", "PGRST205"].includes(newsErr.code)) {
+        Sentry.captureException(newsErr, { tags: { source: "user-delete", step: "newsletter" } });
+      }
+    }
+
     // 4. Cancel Stripe subscription if exists (don't block delete if this fails)
     if (stripeCustomerId) {
       const stripe = getStripe();

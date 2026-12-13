@@ -58,6 +58,8 @@ export default function PrivacyPage() {
               <li><strong>Technical data</strong> — browser type, device type, IP address (anonymized)</li>
               <li><strong>Referral programme</strong> — if you sign up with someone&apos;s link: who referred you, the referral&apos;s status and a fingerprint (keyed hash) of the IP address used at sign-up. For all accounts: a fingerprint of your normalised email address (dots and &quot;+tags&quot; removed), used only to prevent abuse. Fingerprints are pseudonymised personal data, not anonymous.</li>
             </ul>
+            <p className="mt-4"><strong>{t("messages.title")}</strong> {t("messages.p1")}</p>
+            <p className="mt-2">{t("messages.p2")}</p>
           </Section>
 
           <Section title={t("sections.dataUse.title")}>
