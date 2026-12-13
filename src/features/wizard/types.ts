@@ -29,6 +29,12 @@ export interface WizardInput {
    * (living + kitchen + 1 bedroom + 1 bathroom is the minimum).
    */
   targetModuleCount?: number;
+  /**
+   * Optional: limits of the house (Express). `counted` = the plan's module
+   * limit (moduleLimit.ts: one terrace free per 3 rooms), `total` = every
+   * module the plan and the plot allow. Used together with targetModuleCount.
+   */
+  limits?: { counted: number; total: number };
   /** Optional: exact number of bedrooms wanted (clamped to [1, 6]). */
   bedroomsRequested?: number;
   /** Optional: finish level chosen explicitly (Express); default = derived from budgetLevel. */

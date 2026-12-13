@@ -95,7 +95,10 @@ export function normalizeBrief(
   const plotAreaSqm = finite(a.plotAreaSqm) ? clamp(Math.round(a.plotAreaSqm), 100, 20_000) : DEFAULT_PLOT_SQM;
 
   // Module cap = min(tier, plot). The generator's own size is capped later in briefToWizardInput.
-  const tierCap = Math.max(MIN_MODULES, ctx.maxModules);
+  // 8.05: the terrace of a house that fills the plan is free (moduleLimit.ts); the plot still counts it.
+  const planModules = Math.max(MIN_MODULES, ctx.maxModules);
+  const terrace = a.terrace ?? true;
+  const tierCap = planModules + (terrace ? 1 : 0);
   const plotCap = plotModuleCap(plotAreaSqm);
   const moduleCap = Math.min(tierCap, plotCap);
   let targetModuleCount: number | null = null;
@@ -123,9 +126,10 @@ export function normalizeBrief(
     budgetEur: finite(a.budgetEur) ? Math.round(a.budgetEur) : null,
     styleId: a.styleId ?? "warm-contemporary",
     finishLevel,
-    terrace: a.terrace ?? true,
+    terrace,
     targetModuleCount,
     moduleCap,
+    planModules,
     ownLand,
     plotAreaSqm,
     county,

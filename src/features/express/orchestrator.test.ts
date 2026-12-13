@@ -51,7 +51,7 @@ const g1 = normalizeBrief(
 
 describe("runExpress", { timeout: 30_000 }, () => {
   it("says so when the terrace the client wanted does not fit", async () => {
-    const small = normalizeBrief({ county: "CJ", bedrooms: 3, terrace: true }, { locale: "ro", maxModules: 6, rendersPerDay: 5 });
+    const small = normalizeBrief({ county: "CJ", bedrooms: 3, terrace: true, plotAreaSqm: 150 }, { locale: "ro", maxModules: 6, rendersPerDay: 5 });
     const job = await runExpress(small, makeDeps().deps);
     expect(job.brief.warnings).toContain("terrace-dropped");
   });
@@ -63,7 +63,7 @@ describe("runExpress", { timeout: 30_000 }, () => {
     expect(job.stage).toBe("done");
     expect(job.error).toBeNull();
     expect(job.projectId).toBe("proj-1");
-    expect(job.modules).toBe(12);
+    expect(job.modules).toBe(13);
     expect(job.productCount).toBe(2);
     expect(job.estimateEur).toBe(123_000);
     expect(job.renders.map((r) => r.status)).toEqual(["ok", "ok", "ok"]);
@@ -83,7 +83,7 @@ describe("runExpress", { timeout: 30_000 }, () => {
       expect(b).not.toHaveProperty("tier");
       expect(b.width).toBe(1024);
     }
-    expect(bodies[0].prompt).toMatch(/^Turn this 3D eye-level exterior view of a modular house \(12 modules/);
+    expect(bodies[0].prompt).toMatch(/^Turn this 3D eye-level exterior view of a modular house \(13 modules/);
     expect(bodies[2].prompt).toMatch(/^Turn this 3D view of a living/i);
 
     // progress persisted at every stage
@@ -131,7 +131,7 @@ describe("runExpress", { timeout: 30_000 }, () => {
       expect(b.engine).toBeNull();
       expect(b.prompt).not.toMatch(/Turn this 3D/);
     }
-    expect(bodies[0].prompt).toMatch(/^Eye-level exterior photograph of a single-storey modular house \(12 modules/);
+    expect(bodies[0].prompt).toMatch(/^Eye-level exterior photograph of a single-storey modular house \(13 modules/);
     const saved = vi.mocked(deps.persistRender).mock.calls.map(([r]) => r);
     expect(saved.every((r) => r.mode === "text2img" && r.baseSource === undefined)).toBe(true);
   });

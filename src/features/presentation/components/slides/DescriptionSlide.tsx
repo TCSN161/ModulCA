@@ -10,8 +10,8 @@ import type { SlideContext } from "./types";
 
 export interface DescriptionSlideProps extends SlideContext {
   slideNumber: number;
-  /** Module types, one per module ("bedroom", "bedroom", "kitchen") */
-  moduleTypes: string[];
+  /** Room types, one per room (houseRooms): open living modules count as one */
+  roomTypes: string[];
   totalEstimateEur: number;
   styleTagline?: string;
 }
@@ -25,12 +25,12 @@ export default function DescriptionSlide(props: DescriptionSlideProps) {
     usableAreaSqm,
     styleName,
     finishName,
-    moduleTypes,
+    roomTypes,
     totalEstimateEur,
     styleTagline,
     t,
   } = props;
-  const rooms = t.rooms(moduleTypes);
+  const rooms = t.rooms(roomTypes);
 
   return (
     <SlideCard bg={tmpl.bg} text={tmpl.text}>
@@ -46,8 +46,8 @@ export default function DescriptionSlide(props: DescriptionSlideProps) {
           style={{ color: tmpl.text, opacity: 0.8 }}
         >
           {t("description.paragraph", {
-            style: styleName.toLowerCase(), count: moduleCount, area: totalAreaSqm,
-            usable: usableAreaSqm, rooms, finish: finishName.toLowerCase(),
+            style: styleName.toLowerCase(), count: moduleCount, area: t.num(totalAreaSqm),
+            usable: t.num(usableAreaSqm), rooms, finish: finishName.toLowerCase(),
           })}
         </p>
 
@@ -56,19 +56,19 @@ export default function DescriptionSlide(props: DescriptionSlideProps) {
             tmpl={tmpl}
             label={t("description.configuration")}
             value={t("common.modules", { count: moduleCount })}
-            subtext={t.rooms(moduleTypes, " + ")}
+            subtext={t.rooms(roomTypes, " + ")}
           />
           <StatTile
             tmpl={tmpl}
             label={t("description.totalArea")}
-            value={`${totalAreaSqm} m²`}
-            subtext={t("description.usableInterior", { usable: usableAreaSqm })}
+            value={`${t.num(totalAreaSqm)} m²`}
+            subtext={t("description.usableInterior", { usable: t.num(usableAreaSqm) })}
           />
           <StatTile
             tmpl={tmpl}
             label={t("description.designStyle")}
             value={styleName}
-            subtext={styleTagline || t("description.styleFallback")}
+            subtext={styleTagline ? t.data(styleTagline) : t("description.styleFallback")}
           />
           <StatTile
             tmpl={tmpl}

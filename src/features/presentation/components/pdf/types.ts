@@ -2,6 +2,7 @@ import type { ModuleConfig, SavedRender } from "@/features/design/store";
 import type { StyleDirection } from "@/features/design/styles";
 import type { ProjectCost } from "@/features/design/projectCost";
 import type { PresentationT } from "../../i18n";
+import type { DataText } from "../../i18n/dataText";
 import type { PdfStyles, PdfTheme } from "./theme";
 
 export type PdfTemplateId = "minimal" | "bold" | "classic" | "luxury" | "architect";
@@ -24,10 +25,14 @@ export interface PdfDocumentProps {
   finishLevel: string;
   polygon: { lat: number; lng: number }[];
   mapCenter: { lat: number; lng: number };
+  /** Rotation of the house on the plot, degrees (Land step) */
+  gridRotation?: number;
   savedRenders: SavedRender[];
   /** Edited "Next steps" from the slide; defaults to the translated ones */
   nextSteps?: NextStep[];
   isFreeUser?: boolean;
+  /** Catalogue texts of the locale (loadDataText); the download button fills it in */
+  dataText?: DataText;
 }
 
 /** What every page builder gets */

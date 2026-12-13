@@ -53,11 +53,10 @@ const MySlide = lazy(() => import("./slides/MySlide"));
 | Materials | ✅ Extracted + integrated | Floor + wall textures |
 | Products | ✅ Extracted + integrated | — |
 | Cost | ✅ Extracted + integrated | — |
-| Next Steps | ✅ Extracted (NOT integrated) | Inline version has editable `nextSteps` state — kept as-is |
+| Next Steps | ✅ `NextStepsEditSlide.tsx` | — |
 
 **All 10 slide types extracted.** PresentationPage.tsx reduced from 1064 → 720 lines.
 Next Steps slide kept inline because it exposes editable text inputs and uses local state.
-An alternative extracted version (`NextStepsSlide.tsx`) is available for future iterations.
 
 ## Extraction Plan (for future sessions)
 

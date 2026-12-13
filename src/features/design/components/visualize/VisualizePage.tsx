@@ -10,6 +10,7 @@ import { MODULE_TYPES } from "@/shared/types";
 import { FURNITURE_COLORS } from "../../styles";
 import ConfigPanel from "../configure/ConfigPanel";
 import RuleWarningsPanel from "./RuleWarningsPanel";
+import { moduleWithHouseDoors } from "../../houseDoors";
 import RotateLayoutControl from "../shared/RotateLayoutControl";
 import { getModuleLayout } from "../../layoutRotation";
 import StepNav from "../shared/StepNav";
@@ -317,7 +318,7 @@ export default function VisualizePage() {
             className="absolute inset-0"
             style={{ visibility: viewMode === "single" ? "visible" : "hidden" }}
           >
-            {currentMod && <ModuleScene3D module={currentMod} highlightIds={ruleHover ?? undefined} />}
+            {currentMod && <ModuleScene3D module={moduleWithHouseDoors(modules, currentMod)} highlightIds={ruleHover ?? undefined} />}
           </div>
           {currentMod && viewMode === "single" && (
             <div className="absolute top-3 left-1/2 z-10 w-max max-w-[95%] -translate-x-1/2">

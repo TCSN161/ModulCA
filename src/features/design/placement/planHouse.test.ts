@@ -79,7 +79,9 @@ describe("planHouse", () => {
   it("Costin's first real brief (13 modules, 3 bedrooms): furnished without rule findings, one sofa corner, one table", () => {
     const d = generateDesign({ ...base, bedroomsRequested: 3, targetModuleCount: 13, wantsTerrace: true, wantsOffice: false });
     expect(d.rooms).toMatchObject({ bedrooms: 3, bathrooms: 2, living: 2, kitchen: 1, hallway: 3, storage: 1, office: 0, terrace: 1 });
-    expect(d.modules.flatMap((m) => moduleViolations(m, d.modules).map((v) => `${m.label} ${v.ruleId}`))).toEqual([]);
+    // 2.23: a 140 bed in a 250 room leaves 110 in front of some doors (wish 120, limit 90)
+    const found = d.modules.flatMap((m) => moduleViolations(m, d.modules).map((v) => ({ type: m.moduleType, rule: v.ruleId, severity: v.severity })));
+    expect(found.filter((v) => !(v.type === "bedroom" && v.rule === "GEN-04" && v.severity === "warn"))).toEqual([]);
     const living = d.modules.filter((m) => m.moduleType === "living").map((m) => m.layoutPreset);
     expect(living.filter((p) => p.startsWith("lounge"))).toHaveLength(1);
     expect(living.filter((p) => p.startsWith("dining"))).toHaveLength(1);

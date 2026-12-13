@@ -12,11 +12,18 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { PresentationDocument, type PdfDocumentProps } from "./PdfGenerator";
 import { registerPdfFonts } from "./pdf/fonts";
 import { TMPL, makeStyles } from "./pdf/theme";
-import { costPages, productPages, renderPages } from "./pdf/detailPages";
-import { coverPages } from "./pdf/overviewPages";
+import { costPages, materialPages, nextPages, productPages, renderPages } from "./pdf/detailPages";
+import { coverPages, descriptionPages, floorplanPages, modulePages, sitePages, visionPages } from "./pdf/overviewPages";
 import type { PdfCtx } from "./pdf/types";
 import { presentationT } from "../i18n";
+import { loadDataText } from "../i18n/dataText";
 import { computeProjectCost } from "@/features/design/projectCost";
+import { getStyleDirection } from "@/features/design/styles";
+import { generateDesign } from "@/features/wizard/generator";
+import { briefToWizardInput } from "@/features/express/briefToWizardInput";
+import { EMPTY_ANSWERS, normalizeBrief } from "@/features/express/normalize";
+import { pickProducts } from "@/features/express/pickProducts";
+import { PRODUCT_CATALOG } from "@/assets";
 import type { ModuleConfig, SavedRender } from "@/features/design/store";
 
 // 1×1 white PNG
@@ -76,10 +83,10 @@ const pageCount = (buf: Buffer) => (buf.toString("latin1").match(/\/Type\s*\/Pag
 beforeAll(() => registerPdfFonts(resolve(process.cwd(), "public/fonts/pdf")));
 
 describe("PDF document (ST23–ST26)", () => {
-  it("renders; page count = slides + extra module page + render pages (curated)", async () => {
+  it("renders; page count = slides + floor plan table + extra module page + render pages (curated)", async () => {
     const buf = await renderToBuffer(<PresentationDocument {...docProps("en")} />);
-    // 11 slides, + 1 (Module Details 2/2, ST24), renders: identical images dedupe to 1 → 1 page
-    expect(pageCount(buf)).toBe(12);
+    // 11 slides, + 1 (floor plan: drawing + room table, 8.05), + 1 (Module Details 2/2, ST24), renders: identical images dedupe to 1 → 1 page
+    expect(pageCount(buf)).toBe(13);
     expect(buf.length).toBeLessThan(500_000);
   }, 30_000);
 });
@@ -88,7 +95,7 @@ describe("3.08 — RO PDF, costs, captions, fallback", () => {
   it("ST32: Romanian PDF with the Inter font embedded (no Helvetica)", async () => {
     const buf = await renderToBuffer(<PresentationDocument {...docProps("ro")} />);
     if (process.env.PDF_OUT) writeFileSync(join(process.env.PDF_OUT, "presentation-ro.pdf"), buf);
-    expect(pageCount(buf)).toBe(12);
+    expect(pageCount(buf)).toBe(13);
     const raw = buf.toString("latin1");
     expect(raw).toMatch(/\/BaseFont\s*\/[A-Z]{6}\+Inter/);
     expect(raw).not.toMatch(/\/BaseFont\s*\/Helvetica/);
@@ -128,5 +135,46 @@ describe("3.08 — RO PDF, costs, captions, fallback", () => {
     expect(LONG[kept.length]).toMatch(/[\s,]/);
     expect(text).toContain("(alternativă: FLUX.2 klein (Cloudflare) indisponibil)");
     expect(text.match(/alternativă/g)?.length).toBe(1);
+  });
+});
+
+describe("8.05: Costin's Express run (Cluj, 3 bedrooms, 110 m²) as a presentation", () => {
+  const brief = normalizeBrief(
+    { ...EMPTY_ANSWERS, householdSize: 4, bedrooms: 3, targetAreaSqm: 110, terrace: true, styleId: "warm-contemporary", finishLevel: "standard", county: "CJ", plotAreaSqm: 600 },
+    { locale: "ro", maxModules: 50, rendersPerDay: 10 },
+  );
+  const design = generateDesign(briefToWizardInput(brief));
+  const types13 = design.modules.map((m) => m.moduleType);
+  const picks = pickProducts(PRODUCT_CATALOG, design.styleDirection, types13, design.finishLevel);
+  const side = 24.5 / 111_320, k = Math.cos((46.77 * Math.PI) / 180);
+  const plot = [[0, 0], [0, 1], [-1, 1], [-1, 0]].map(([y, x]) => ({ lat: 46.77 + y * side, lng: 23.6 + (x * side) / k }));
+  const over = async (locale: string): Promise<Partial<PdfDocumentProps>> => ({
+    projectName: "Express Cluj", modules: design.modules, polygon: plot, mapCenter: plot[0], style: getStyleDirection("warm-contemporary") ?? null,
+    cost: computeProjectCost({ modules: design.modules, finishLevel: "standard", selectedProducts: picks }),
+    savedRenders: [], dataText: await loadDataText(locale as "ro"),
+  });
+  const ctxOf = async (locale: string): Promise<PdfCtx> => {
+    const o = await over(locale);
+    return { ...ctx(locale, o), t: presentationT(locale, o.dataText) };
+  };
+
+  it.each(["ro", "en", "nl"])("renders in %s", async (locale) => {
+    const buf = await renderToBuffer(<PresentationDocument {...docProps(locale)} {...await over(locale)} />);
+    if (process.env.PDF_OUT) writeFileSync(join(process.env.PDF_OUT, `express-${locale}.pdf`), buf);
+    expect(pageCount(buf)).toBe(14); // 14 modules: materials take 2 pages
+  }, 30_000);
+
+  it("no English names or ids on the Romanian pages", async () => {
+    const c = await ctxOf("ro");
+    const all = [descriptionPages, sitePages, floorplanPages, visionPages, modulePages, materialPages, productPages, costPages, nextPages]
+      .map((f) => textOf(f(c))).join(" ");
+    expect(all).toContain("Dormitor 2");
+    expect(all).toContain("contemporan cald");
+    expect(all).toContain("1 living, 1 bucătărie"); // open living modules = one room
+    for (const word of ["BEDROOM", "LIVINGROOM", "Warm", "Walnut", "walnut", "sage", "rest-120", "l-shape", "lounge", "certificați", "noștri"]) {
+      expect(all, word).not.toContain(word);
+    }
+    expect(all).toMatch(/Uși, ferestre și deschideri \(\d+/);
+    expect(all).toContain("în curs de selectare");
   });
 });

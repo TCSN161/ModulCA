@@ -1,20 +1,22 @@
 /**
  * A2 (R1 §10, Costin 8 Dec 2026): a room of 2+ modules = modules joined by
  * open walls ("shared" / "none" on BOTH sides). The checker gets ONE room:
- * the union of the module interiors plus the 50 cm wall gap between joined
- * modules (no wall is drawn there), the openings of every outer side, and
+ * the union of the module interiors plus the 25 cm of the (missing) shared
+ * wall between joined modules (no wall is drawn there), the openings of every outer side, and
  * the items of every module in it. One module alone = `moduleCheckInput`.
  *
  * Room coordinates: cm, origin at the interior north-west corner of the
- * room's first column / row; module (r, c) starts at ((c - c0) · 300, (r - r0) · 300).
+ * room's first column / row; module (r, c) starts at ((c - c0) · 275, (r - r0) · 275): shared walls, 5.33.
  */
 import { DIRS, MODULE_INTERIOR, moduleCheckInput, moduleDoors, moduleRoom, standaloneWalls, type ModuleLike, type ModuleWalls } from "./adapt";
 import { ceilingCm } from "../annex/moduleHeight";
+import { GRID_PITCH_M } from "../sharedWalls";
 import type { Dir, Opening, RoomInput, RoomType, RuleItem, Vec2 } from "./types";
 
 export interface HouseModuleLike extends ModuleLike { row: number; col: number; label?: string }
 
-const PITCH = 300;
+/** Module to module, cm: one shared wall (sharedWalls.ts). */
+const PITCH = GRID_PITCH_M * 100;
 const STEP: Record<Dir, [number, number]> = { north: [-1, 0], south: [1, 0], west: [0, -1], east: [0, 1] };
 const OPP: Record<Dir, Dir> = { north: "south", south: "north", east: "west", west: "east" };
 /** moduleRoom() side index → direction (module polygon N, E, S, W). */

@@ -6,23 +6,10 @@ import * as THREE from "three";
 import { wallHeights } from "../../../annex/moduleHeight";
 import { FLOOR_MATERIALS, WALL_MATERIALS } from "../../../layouts";
 import { getModuleLayout } from "../../../layoutRotation";
-import { getEffectiveThickness } from "../../../store";
 import { StaticFurniturePiece } from "../../shared/module3d";
 import { Walls } from "../../visualize/scene/WallBuilder";
 import { InstancedBoxes } from "../InstancedBoxes";
-import { CUT_HEIGHT, planCaps, slabRect, type ModuleInfo } from "../houseModel";
-import type { WallConfigs, WallThicknessConfigs } from "../../../store";
-
-/** 5.33: what this module builds itself: shared walls it does not own → none; shared walls 25 cm. */
-function builtWalls(h: ModuleInfo): { walls: WallConfigs; thick: WallThicknessConfigs } {
-  const own = getEffectiveThickness(h.module);
-  const walls = {} as WallConfigs, thick = { ...own };
-  for (const s of h.sides) {
-    walls[s.side] = s.draws || s.role === "open" ? s.type : "none";
-    if (s.role !== "exterior") thick[s.side] = 25;
-  }
-  return { walls, thick };
-}
+import { CUT_HEIGHT, builtWalls, planCaps, slabRect, type ModuleInfo } from "../houseModel";
 
 /** Cuts everything inside at a world height (needs renderer.localClippingEnabled). */
 function ClipAbove({ y, children }: { y: number | null; children: ReactNode }) {

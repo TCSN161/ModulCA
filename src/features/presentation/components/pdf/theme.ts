@@ -1,5 +1,6 @@
 /** react-pdf theme: template colours + the shared StyleSheet (split from PdfGenerator.tsx). */
 import { StyleSheet } from "@react-pdf/renderer";
+import { MODULE_TYPES } from "@/shared/types";
 import { PDF_FONT } from "./fonts";
 
 export interface PdfTheme { accent: string; bg: string; text: string }
@@ -12,14 +13,8 @@ export const TMPL: Record<string, PdfTheme> = {
   architect: { accent: "#333333", bg: "#FFFFFF", text: "#1a1a1a" },
 };
 
-export const MODULE_COLORS: Record<string, string> = {
-  bedroom: "#4A90D9",
-  kitchen: "#E8913A",
-  bathroom: "#2ABFBF",
-  living: "#6BBF59",
-  office: "#8B6DB5",
-  storage: "#8E99A4",
-};
+/** Same colours as the app, for every module type */
+export const MODULE_COLORS: Record<string, string> = Object.fromEntries(MODULE_TYPES.map((m) => [m.id, m.color]));
 
 export function makeStyles(t: PdfTheme) {
   return StyleSheet.create({

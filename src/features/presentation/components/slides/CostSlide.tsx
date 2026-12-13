@@ -11,6 +11,8 @@ import type { ProjectCost } from "@/features/design/projectCost";
 export interface CostSlideProps extends SlideContext {
   slideNumber: number;
   cost: ProjectCost;
+  /** Doors and windows behind the openings line (countOpenings) */
+  openings: { doors: number; windows: number };
 }
 
 export default function CostSlide(props: CostSlideProps) {
@@ -41,7 +43,10 @@ export default function CostSlide(props: CostSlideProps) {
           />
         )}
         {k.wallUpgradeCost !== 0 && (
-          <CostRow label={t("cost.wallUpgrades")} value={signed(k.wallUpgradeCost)} text={tmpl.text} />
+          <div>
+            <CostRow label={t("cost.wallUpgrades", props.openings)} value={signed(k.wallUpgradeCost)} text={tmpl.text} />
+            <p className="mt-1 text-[10px]" style={{ color: tmpl.text, opacity: 0.5 }}>{t("cost.wallUpgradesNote")}</p>
+          </div>
         )}
         {k.thicknessUpgradeCost !== 0 && (
           <CostRow label={t("cost.thicknessUpgrades")} value={signed(k.thicknessUpgradeCost)} text={tmpl.text} />

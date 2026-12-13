@@ -7,6 +7,8 @@ import { roomGroups } from "../../rooms";
 import { FLOOR_MATERIALS } from "../../layouts";
 import { getModuleLayout } from "../../layoutRotation";
 import { resolveDoor, type Door } from "../../door";
+import { houseDoors, withHouseDoors } from "../../houseDoors";
+import { applyOverride } from "../../rules/adapt";
 import { DoorPlanSvg } from "../shared/DoorPlanSvg";
 import { cellKey } from "../../houseWalls";
 import { deriveWalls, drawnWallType } from "../../sharedWalls";
@@ -14,7 +16,6 @@ import { deriveWalls, drawnWallType } from "../../sharedWalls";
 const CELL = 300; // px per 3m module
 const WALL = 12;
 const SCALE = CELL / 3; // 100px per meter
-const OPENING_WIDTH = 60; // px width of shared-wall opening
 const WIDE_WINDOW_WIDTH = 120; // px width of window opening
 const HIGH_WINDOW_WIDTH = 60; // A2: small high window
 const PADDING = 40; // px padding around the whole SVG
@@ -30,6 +31,8 @@ interface Props {
   onWallClick?: (row: number, col: number, side: WallSide, at: { x: number; y: number }) => void;
   /** Text under the name of a room of 2+ modules ({n} = module count). */
   roomLabel?: string;
+  /** Hover text of a door that hits furniture ({items} = what it hits). */
+  blockedLabel?: string;
 }
 
 /** Render an SVG wall segment based on its type */
@@ -40,8 +43,9 @@ function renderWall(
   color: string,
   isHorizontal: boolean,
   side: WallSide,
-  /** 5.29: exterior door data; undefined for a wall between two modules. */
-  door: Door | undefined,
+  door: Door,
+  /** Text when the door hits furniture: the leaf turns red. */
+  blocked: string | undefined,
 ): React.ReactNode[] {
   const elements: React.ReactNode[] = [];
 
@@ -81,35 +85,9 @@ function renderWall(
     return elements;
   }
 
-  if (wallType === "door" && door) {
-    // 5.29: exterior door from the door data (door.ts)
-    elements.push(<DoorPlanSvg key={`${key}-door`} side={side} door={door} x1={x1} y1={y1} x2={x2} y2={y2} wallColor={color} wallWidth={WALL} />);
-    return elements;
-  }
-
   if (wallType === "door") {
-    // Door between two modules (5.36: drawn once, by the owner of the shared wall): opening + arc
-    if (isHorizontal) {
-      elements.push(
-        <line key={`${key}-l`} x1={x1} y1={y1} x2={midX - OPENING_WIDTH / 2} y2={y1} stroke={color} strokeWidth={WALL} />,
-        <line key={`${key}-r`} x1={midX + OPENING_WIDTH / 2} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={WALL} />,
-        <path
-          key={`${key}-arc`}
-          d={`M ${midX - OPENING_WIDTH / 2} ${y1} A ${OPENING_WIDTH / 2} ${OPENING_WIDTH / 2} 0 0 1 ${midX + OPENING_WIDTH / 2} ${y1}`}
-          fill="none" stroke="#9ca3af" strokeWidth={1} strokeDasharray="3 2"
-        />,
-      );
-    } else {
-      elements.push(
-        <line key={`${key}-l`} x1={x1} y1={y1} x2={x1} y2={midY - OPENING_WIDTH / 2} stroke={color} strokeWidth={WALL} />,
-        <line key={`${key}-r`} x1={x1} y1={midY + OPENING_WIDTH / 2} x2={x2} y2={y2} stroke={color} strokeWidth={WALL} />,
-        <path
-          key={`${key}-arc`}
-          d={`M ${x1} ${midY - OPENING_WIDTH / 2} A ${OPENING_WIDTH / 2} ${OPENING_WIDTH / 2} 0 0 0 ${x1} ${midY + OPENING_WIDTH / 2}`}
-          fill="none" stroke="#9ca3af" strokeWidth={1} strokeDasharray="3 2"
-        />,
-      );
-    }
+    // the one door of this wall (houseDoors.ts), drawn by the module that builds it
+    elements.push(<DoorPlanSvg key={`${key}-door`} side={side} door={door} x1={x1} y1={y1} x2={x2} y2={y2} wallColor={color} wallWidth={WALL} blocked={blocked} />);
     return elements;
   }
 
@@ -127,14 +105,14 @@ function renderWall(
 }
 
 export default function CombinedFloorPlan({
-  modules, selectedModule, onSelectModule, selectedKeys = [], onToggleModule, onWallClick, roomLabel,
+  modules: rawModules, selectedModule, onSelectModule, selectedKeys = [], onToggleModule, onWallClick, roomLabel, blockedLabel = "{items}",
 }: Props) {
+  const modules = withHouseDoors(rawModules);
   if (modules.length === 0) return null;
   const occupied = new Set(modules.map((m) => `${m.row},${m.col}`));
-  const STEP: Record<WallSide, [number, number]> = { north: [-1, 0], south: [1, 0], west: [0, -1], east: [0, 1] };
-  /** 5.29: door data for an exterior wall; walls between modules keep the shared symbol. */
-  const extDoor = (m: ModuleConfig, s: WallSide) =>
-    occupied.has(`${m.row + STEP[s][0]},${m.col + STEP[s][1]}`) ? undefined : resolveDoor(m, s);
+  const blocked = new Map(houseDoors(rawModules).filter((d) => d.blockedBy.length > 0).map((d) =>
+    [`${d.row},${d.col},${d.side}`, blockedLabel.replace("{items}", d.blockedBy.map((b) => b.label).join(", "))]));
+  const doorArgs = (m: ModuleConfig, s: WallSide) => [resolveDoor(m, s), blocked.get(`${m.row},${m.col},${s}`)] as const;
   // 5.36: one wall per joint (sharedWalls.ts): a shared wall drawn once by its owner
   // (resolved type), an open joint once; "none" = the neighbour draws it
   const walls = deriveWalls(modules);
@@ -156,6 +134,10 @@ export default function CombinedFloorPlan({
 
   const svgW = cols * CELL + WALL * 2 + PADDING * 2;
   const svgH = rows * CELL + WALL * 2 + PADDING * 2;
+  /** Top-left corner of a module. */
+  const corner = (m: { row: number; col: number }) => ({
+    x: PADDING + WALL + (m.col - minCol) * CELL, y: PADDING + WALL + (m.row - minRow) * CELL,
+  });
 
   return (
     <div className="flex flex-col items-center">
@@ -163,19 +145,22 @@ export default function CombinedFloorPlan({
         {/* Background */}
         <rect width={svgW} height={svgH} fill="#F9FAFB" rx={8} />
 
+        {/* Floors first: a door may open over the next module's floor */}
+        {modules.map((mod) => (
+          <rect key={`floor-${mod.row}-${mod.col}`} x={corner(mod).x} y={corner(mod).y} width={CELL} height={CELL}
+            fill={FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish)?.color || "#FFFFFF"} />
+        ))}
+
         {modules.map((mod) => {
           const mt = MODULE_TYPES.find((t) => t.id === mod.moduleType);
           const color = mt?.color || "#888";
-          const { furniture } = getModuleLayout(mod);
-          const floorColor =
-            FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish)?.color || "#FFFFFF";
+          const { furniture, overrides } = getModuleLayout(mod);
 
           const isSelected =
             selectedModule?.row === mod.row && selectedModule?.col === mod.col;
 
           // Position of this module's top-left corner in SVG
-          const ox = PADDING + WALL + (mod.col - minCol) * CELL;
-          const oy = PADDING + WALL + (mod.row - minRow) * CELL;
+          const { x: ox, y: oy } = corner(mod);
 
           return (
             <g
@@ -184,8 +169,8 @@ export default function CombinedFloorPlan({
               data-testid={`plan-module-${mod.row}-${mod.col}`}
               className="cursor-pointer"
             >
-              {/* Floor fill */}
-              <rect x={ox} y={oy} width={CELL} height={CELL} fill={floorColor} />
+              {/* Click area */}
+              <rect x={ox} y={oy} width={CELL} height={CELL} fill="transparent" />
 
               {/* A2: multi-selection (Shift + click) */}
               {selectedKeys.includes(`${mod.row},${mod.col}`) && (
@@ -211,26 +196,27 @@ export default function CombinedFloorPlan({
               {/* North wall (top) */}
               {renderWall(
                 `${mod.row}-${mod.col}-n`, wt(mod, "north"),
-                ox, oy, ox + CELL, oy, color, true, "north", extDoor(mod, "north"),
+                ox, oy, ox + CELL, oy, color, true, "north", ...doorArgs(mod, "north"),
               )}
               {/* South wall (bottom) */}
               {renderWall(
                 `${mod.row}-${mod.col}-s`, wt(mod, "south"),
-                ox, oy + CELL, ox + CELL, oy + CELL, color, true, "south", extDoor(mod, "south"),
+                ox, oy + CELL, ox + CELL, oy + CELL, color, true, "south", ...doorArgs(mod, "south"),
               )}
               {/* West wall (left) */}
               {renderWall(
                 `${mod.row}-${mod.col}-w`, wt(mod, "west"),
-                ox, oy, ox, oy + CELL, color, false, "west", extDoor(mod, "west"),
+                ox, oy, ox, oy + CELL, color, false, "west", ...doorArgs(mod, "west"),
               )}
               {/* East wall (right) */}
               {renderWall(
                 `${mod.row}-${mod.col}-e`, wt(mod, "east"),
-                ox + CELL, oy, ox + CELL, oy + CELL, color, false, "east", extDoor(mod, "east"),
+                ox + CELL, oy, ox + CELL, oy + CELL, color, false, "east", ...doorArgs(mod, "east"),
               )}
 
               {/* Furniture */}
-              {furniture.map((item) => {
+              {furniture.map((raw) => {
+                const item = applyOverride(raw, overrides[raw.id]);
                 const px = ox + item.x * SCALE;
                 const py = oy + item.z * SCALE;
                 const pw = item.width * SCALE;

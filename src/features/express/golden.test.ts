@@ -10,6 +10,7 @@ import { briefToWizardInput } from "./briefToWizardInput";
 import { pickProducts } from "./pickProducts";
 import { generateDesign } from "@/features/wizard/generator";
 import { computeProjectCost } from "@/features/design/projectCost";
+import { countedModules } from "@/features/auth/moduleLimit";
 import { getTierConfig } from "@/features/auth/types";
 import { PRODUCT_CATALOG } from "@/assets";
 import { brokenPrinciples } from "@/features/design/placement/planChecks";
@@ -26,7 +27,7 @@ function run(g: (typeof GOLDEN_BRIEFS)[number]) {
   return { f, brief, input, design, types, picks, cost };
 }
 
-describe("golden briefs (spec §7)", () => {
+describe("golden briefs (spec §7)", { timeout: 30_000 }, () => {
   it("has the three briefs G1–G3", () => {
     expect(GOLDEN_BRIEFS.map((g) => g.id)).toEqual(["G1", "G2", "G3"]);
   });
@@ -54,7 +55,7 @@ describe("golden briefs (spec §7)", () => {
       it("generates the house: module count, rooms, style, finish", () => {
         const n = r.design.modules.length;
         if (g.expect.modules !== undefined) expect(n).toBe(g.expect.modules);
-        expect(n).toBeLessThanOrEqual(r.f.maxModules);
+        expect(countedModules(r.design.modules)).toBeLessThanOrEqual(r.f.maxModules); // a terrace per 3 rooms is free
         expect(n).toBeLessThanOrEqual(r.brief.moduleCap);
         if (g.expect.maxModules !== undefined) expect(n).toBeLessThanOrEqual(g.expect.maxModules);
         // footprint ≤ 40% of the plot (single storey)

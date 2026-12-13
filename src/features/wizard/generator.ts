@@ -15,6 +15,7 @@ import type { WizardInput, RoomAllocation, LayoutShape, GeneratedDesign } from "
 import { computeDesignStats, type ModuleConfig, type FinishLevelId } from "@/features/design/store";
 import { STYLE_DEFAULTS } from "@/features/design/moduleDefaults";
 import { buildModules } from "@/features/design/landSync";
+import { countedModules } from "@/features/auth/moduleLimit";
 import { builtAreaM2 } from "@/features/design/sharedWalls";
 import { planHouse } from "@/features/design/placement/planHouse";
 
@@ -72,7 +73,7 @@ export function computeRoomAllocation(input: WizardInput): RoomAllocation {
 
   const alloc = { bedrooms, bathrooms, living, kitchen, office, hallway, terrace, storage, totalModules: 0 };
   if (input.targetModuleCount !== undefined && Number.isFinite(input.targetModuleCount)) {
-    fitToModuleCount(alloc, clampInt(input.targetModuleCount, 4, 20), input);
+    fitWithTerrace(alloc, clampInt(input.targetModuleCount, 4, 20), input);
   }
   alloc.totalModules = sumRooms(alloc);
   return alloc;
@@ -98,6 +99,25 @@ function hallwaysFor(nightRooms: number): number {
 function hallwaysNeeded(bedrooms: number): number {
   return bedrooms >= 3 ? Math.floor((bedrooms + 1) / 2) : 1;
 }
+
+/**
+ * 8.05: a terrace the plan gives for free never costs a room. When the target
+ * uses the free place, the rooms are fitted without the terrace; when a
+ * terrace was left out of a small house and the limits have a free place for
+ * it, it comes back.
+ */
+function fitWithTerrace(r: RoomAllocation, target: number, input: WizardInput): void {
+  const { counted, total } = input.limits ?? { counted: Infinity, total: -Infinity };
+  const wanted = r.terrace > 0;
+  const free = wanted && target > counted;
+  if (free) r.terrace = 0;
+  fitToModuleCount(r, free ? counted : target, input);
+  const rooms = sumRooms(r);
+  if (wanted && r.terrace === 0 && rooms < Math.max(total, free ? target : 0) && countedRooms(rooms, 1) <= counted) r.terrace = 1;
+}
+
+const countedRooms = (rooms: number, terraces: number) =>
+  countedModules([...Array(rooms).fill({ moduleType: "living" }), ...Array(terraces).fill({ moduleType: "terrace" })]);
 
 /**
  * Grow or shrink an allocation to hit an exact module count.

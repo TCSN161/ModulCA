@@ -10,6 +10,11 @@
 import { createTranslator } from "next-intl";
 import { LOCALES, type Locale } from "@/i18n/config";
 import { AI_ENGINES, type AiEngine } from "@/features/design/components/render/renderConstants";
+import { PRODUCT_CATALOG } from "@/assets";
+import type { ProductLine } from "@/features/design/projectCost";
+import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, fallbackPreset, presetText } from "@/features/design/layouts";
+import { generateLabel } from "@/features/design/moduleDefaults";
+import { dataText, type DataText } from "./dataText";
 import { en, type PresentationMessages } from "./en";
 import { ro } from "./ro";
 import { nl } from "./nl";
@@ -44,11 +49,26 @@ export interface PresentationT {
   /** "3 dormitoare, 1 bucătărie" from module types */
   rooms: (types: string[], sep?: string) => string;
   finish: (id: string) => string;
+  /** 8.05: catalogue text (style, material, product) in this language; unknown text unchanged */
+  data: (text: string) => string;
+  /** 8.05: "BEDROOM02" → "Dormitor 2"; a name the user typed stays */
+  room: (m: { moduleType: string; label: string }) => string;
+  /** 8.05: layout preset name ("l-shape" → "Bucătărie în L") */
+  layout: (moduleType: string, presetId: string) => string;
+  /** 8.05: floor / wall material id → name */
+  floor: (id: string) => string;
+  wall: (id: string) => string;
+  /**
+   * 8.05: quantity and unit price of a product line as sold: "63 m²" and
+   * "42 € / m²", "3 buc." and "650 € / buc.", but "3" and "195 € pe set de 2".
+   */
+  sale: (l: Pick<ProductLine, "productId" | "unit" | "quantity" | "unitPrice">) => { quantity: string; price: string };
   /** Engine id → human label */
   engine: (id: string) => string;
 }
 
-export function presentationT(localeInput: string | null | undefined): PresentationT {
+/** @param data catalogue texts of the locale (loadDataText); without them those names stay English */
+export function presentationT(localeInput: string | null | undefined, data: DataText = {}): PresentationT {
   const locale = toPresentationLocale(localeInput);
   const messages = MESSAGES[locale];
   const raw = createTranslator({
@@ -81,6 +101,27 @@ export function presentationT(localeInput: string | null | undefined): Presentat
     ).join(sep);
   };
   t.finish = (id) => lookup(messages, `finish.${id}`) ?? id;
+  t.data = (text) => dataText(data, text);
+  t.room = ({ moduleType, label }) => {
+    const base = generateLabel(moduleType, 0);
+    const no = label.startsWith(base) ? label.slice(base.length).trim() : null;
+    if (no === null || !/^\d*$/.test(no) || !lookup(messages, `moduleType.${moduleType}`)) return label;
+    return no ? `${t.moduleType(moduleType)} ${Number(no)}` : t.moduleType(moduleType);
+  };
+  t.layout = (moduleType, presetId) => {
+    const p = getPreset(moduleType, presetId) ?? fallbackPreset(moduleType);
+    return p ? presetText(p, locale, moduleType).name.replace(/ \(Default\)$/, "") : presetId;
+  };
+  t.floor = (id) => t.data(FLOOR_MATERIALS.find((f) => f.id === id)?.label ?? id);
+  t.wall = (id) => t.data(WALL_MATERIALS.find((w) => w.id === id)?.label ?? id);
+  t.sale = (l) => {
+    const sold = PRODUCT_CATALOG.find((p) => p.id === l.productId)?.unit;
+    if (l.unit === "pcs" && sold && sold !== "per unit") {
+      return { quantity: t.num(l.quantity), price: `${t.eurPrice(l.unitPrice)} ${t.data(sold)}` };
+    }
+    const unit = t(l.unit === "m2" ? "products.unitM2" : "products.unitPcs");
+    return { quantity: `${t.num(l.quantity)} ${unit}`, price: t("products.perUnit", { price: t.eurPrice(l.unitPrice), unit }) };
+  };
   t.engine = (id) => AI_ENGINES[id.replace(/-img2img$/, "") as AiEngine]?.label ?? id;
   return t;
 }

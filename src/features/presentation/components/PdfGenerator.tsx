@@ -12,6 +12,7 @@ import { presentationFileName } from "../hooks/projectName";
 import { curateRenders } from "../hooks/pdfPlan";
 import { compressForPdf } from "../hooks/compressImage";
 import { presentationT } from "../i18n";
+import { loadDataText } from "../i18n/dataText";
 import { registerPdfFonts } from "./pdf/fonts";
 import { TMPL, makeStyles } from "./pdf/theme";
 import { coverPages, descriptionPages, sitePages, floorplanPages, visionPages, modulePages } from "./pdf/overviewPages";
@@ -37,7 +38,7 @@ const BUILDERS: Record<string, (c: PdfCtx) => React.ReactNode[]> = {
 /** Call registerPdfFonts() first (the download button does; tests pass a folder). */
 export function PresentationDocument(props: PdfDocumentProps) {
   const theme = TMPL[props.template] ?? TMPL.minimal;
-  const t = presentationT(props.locale);
+  const t = presentationT(props.locale, props.dataText);
   const ctx: PdfCtx = {
     props,
     t,
@@ -68,7 +69,8 @@ export default function PdfDownloadButton(props: PdfDocumentProps) {
       const pdfRenders = await Promise.all(
         curateRenders(props.savedRenders).map(async (r) => ({ ...r, imageUrl: await compressForPdf(r.imageUrl) })),
       );
-      const blob = await pdf(<PresentationDocument {...props} savedRenders={pdfRenders} />).toBlob();
+      const dataText = await loadDataText(t.locale);
+      const blob = await pdf(<PresentationDocument {...props} savedRenders={pdfRenders} dataText={dataText} />).toBlob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

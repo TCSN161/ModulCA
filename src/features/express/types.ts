@@ -54,8 +54,10 @@ export interface ExpressBrief {
   terrace: boolean;
   /** From the wanted area; null = the generator sizes from household + bedrooms */
   targetModuleCount: number | null;
-  /** min(tier maxModules, plot footprint cap) */
+  /** Modules the house may have: min(plan limit + its free terrace, plot footprint cap) */
   moduleCap: number;
+  /** The plan's own limit, which counts modules as in auth/moduleLimit.ts */
+  planModules: number;
   ownLand: boolean;
   plotAreaSqm: number;
   county: string;

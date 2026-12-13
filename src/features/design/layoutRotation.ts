@@ -7,11 +7,15 @@
  *
  * Only the furniture turns, around the interior centre. Walls, doors and
  * windows are not touched, so this does not depend on the wall build-up.
+ *
+ * 2.23: a layout can also be mirrored west–east (before it is turned), so a
+ * preset fits the rooms that only its mirror image fits. Missing = not mirrored.
  */
 import {
-  INTERIOR_MIN, INTERIOR_MAX, getPreset, getPresetsForType,
+  INTERIOR_MIN, INTERIOR_MAX, getPreset, fallbackPreset,
   type Facing, type FurnitureItem, type LayoutPreset,
 } from "./layouts";
+import type { DoorSpec } from "./door";
 import type { FurnitureOverride } from "./store";
 
 export type LayoutRotation = 0 | 90 | 180 | 270;
@@ -70,6 +74,42 @@ export function rotatePreset(preset: LayoutPreset, rotation: LayoutRotation): La
   };
 }
 
+const MIRRORED: Record<Facing, Facing> = { north: "north", south: "south", east: "west", west: "east" };
+const OTHER = { left: "right", right: "left", center: "center" } as const;
+const mirrorSpec = (d: DoorSpec): DoorSpec => ({
+  ...d, ...(d.position ? { position: OTHER[d.position] } : {}), ...(d.hinge ? { hinge: OTHER[d.hinge] } : {}),
+});
+
+/** The item seen in a west–east mirror standing in the middle of the room. Twice = the item. */
+export function mirrorItem(item: FurnitureItem): FurnitureItem {
+  return { ...item, x: tidy(SPAN - item.x - item.width), facing: MIRRORED[item.facing ?? "south"] };
+}
+
+/** The preset mirrored west–east: furniture, solid walls it needs and its own door. */
+export function mirrorPreset(preset: LayoutPreset): LayoutPreset {
+  return {
+    ...preset,
+    furniture: preset.furniture.map(mirrorItem),
+    ...(preset.needsSolidWall ? { needsSolidWall: preset.needsSolidWall.map((d) => MIRRORED[d]) } : {}),
+    ...(preset.doorSide ? { doorSide: MIRRORED[preset.doorSide] } : {}),
+    ...(preset.door ? { door: mirrorSpec(preset.door) } : {}),
+  };
+}
+
+/** The preset as it stands in the room: mirrored first, then turned. */
+export function placePreset(preset: LayoutPreset, rotation: LayoutRotation, mirrored = false): LayoutPreset {
+  return rotatePreset(mirrored ? mirrorPreset(preset) : preset, rotation);
+}
+
+/** A user move, mirrored with its item (the extra spin turns the other way). */
+function mirrorOverride(override: FurnitureOverride, item: FurnitureItem): FurnitureOverride {
+  return {
+    ...override,
+    ...(validPos(override.x) ? { x: tidy(SPAN - override.x - item.width) } : {}),
+    ...(typeof override.rotation === "number" ? { rotation: -override.rotation } : {}),
+  };
+}
+
 const validPos = (v: unknown): v is number =>
   typeof v === "number" && Number.isFinite(v) && v >= POS_MIN && v <= POS_MAX;
 
@@ -99,7 +139,12 @@ export function toPresetFrame(
   presetItem: FurnitureItem,
   rotation: LayoutRotation,
   stored?: FurnitureOverride,
+  mirrored = false,
 ): FurnitureOverride {
+  if (mirrored) {
+    const item = mirrorItem(presetItem);
+    return mirrorOverride(toPresetFrame(override, item, rotation, stored && mirrorOverride(stored, presetItem)), item);
+  }
   if (!rotation) return override;
   const shown = rotateItem(presetItem, rotation);
   const moved = override.x !== undefined || override.z !== undefined;
@@ -114,6 +159,8 @@ export interface LayoutModule {
   moduleType: string;
   layoutPreset: string;
   layoutRotation?: LayoutRotation;
+  /** 2.23: the layout is mirrored west–east before it is turned. Missing = no. */
+  layoutMirrored?: boolean;
   furnitureOverrides?: Record<string, Record<string, FurnitureOverride>>;
 }
 
@@ -128,16 +175,18 @@ export interface ModuleLayout {
 
 /** The module's furniture as it stands in the room. */
 export function getModuleLayout(mod: LayoutModule): ModuleLayout {
-  const base = getPreset(mod.moduleType, mod.layoutPreset) ?? getPresetsForType(mod.moduleType)[0];
+  const base = getPreset(mod.moduleType, mod.layoutPreset) ?? fallbackPreset(mod.moduleType);
   const rotation = normalizeRotation(mod.layoutRotation);
   const stored = mod.furnitureOverrides?.[mod.layoutPreset] ?? {};
-  const preset = base && rotatePreset(base, rotation);
+  const mirrored = mod.layoutMirrored === true;
+  const preset = base && placePreset(base, rotation, mirrored);
   let overrides = stored;
-  if (rotation && base) {
+  if ((rotation || mirrored) && base) {
     overrides = Object.fromEntries(
       Object.entries(stored).map(([id, ov]) => {
         const item = base.furniture.find((f) => f.id === id);
-        return [id, item ? rotateOverride(ov, item, rotation) : ov];
+        if (!item) return [id, ov];
+        return [id, mirrored ? rotateOverride(mirrorOverride(ov, item), mirrorItem(item), rotation) : rotateOverride(ov, item, rotation)];
       }),
     );
   }

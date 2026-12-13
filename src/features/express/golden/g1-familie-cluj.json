@@ -19,7 +19,7 @@
     "finishLevel": "standard"
   },
   "expect": {
-    "modules": 12,
+    "modules": 13,
     "minBedrooms": 3,
     "roomTypes": [
       "bathroom",
@@ -40,6 +40,6 @@
     ]
   },
   "knownGaps": [
-    "8.04: on the 2.75 m pitch 110 m² of built area needs 14 modules; Premium allows 12 (~96 m²), so the brief warns modules-clamped-tier. The spec (§7) assumed 9 m² per module."
+    "8.04: on the 2.75 m pitch 110 m² of built area needs 14 modules; Premium allows 12 + a free terrace (~104 m²), so the brief warns modules-clamped-tier. The spec (§7) assumed 9 m² per module."
   ]
 }

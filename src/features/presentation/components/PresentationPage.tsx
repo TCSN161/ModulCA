@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useRef, useCallback, lazy, Suspense } from "react";
+import { useEffect, useState, useRef, useCallback, lazy, Suspense } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useDesignStore } from "@/features/design/store";
@@ -34,7 +34,9 @@ import CostSlide from "./slides/CostSlide";
 import NextStepsEditSlide, { type NextStep } from "./slides/NextStepsEditSlide";
 import type { SlideContext, SlideId } from "./slides/types";
 import { useProjectName, presentationFileName } from "../hooks/projectName";
-import { presentationT, PRESENTATION_LOCALES, toPresentationLocale, defaultNextSteps } from "../i18n";
+import { usePresentationT } from "../i18n/usePresentationT";
+import { countOpenings, houseRooms } from "../hooks/openings";
+import { PRESENTATION_LOCALES, toPresentationLocale, defaultNextSteps } from "../i18n";
 import { useLandDesignSync } from "@/features/design/hooks/useLandDesignSync";
 import { useProjectReady } from "@/features/design/hooks/useProjectReady";
 
@@ -92,7 +94,7 @@ export default function PresentationPage() {
   const uiLocale = useLocale();
   const [localeOverride, setLocaleOverride] = useState<string | null>(null);
   const locale = toPresentationLocale(localeOverride ?? uiLocale);
-  const t = useMemo(() => presentationT(locale), [locale]);
+  const t = usePresentationT(locale);
 
   // Next steps: translated defaults until the user edits a step
   const [editedSteps, setEditedSteps] = useState<Record<number, NextStep>>({});
@@ -112,7 +114,7 @@ export default function PresentationPage() {
   const style = styleDirection ? getStyleDirection(styleDirection) : null;
   const tmpl = { id: template, ...TEMPLATES[template], label: t(`template.${template}.label`) };
   const finishName = t.finish(finishLevel);
-  const styleName = style?.label || t("common.defaultStyle");
+  const styleName = style ? t.data(style.label) : t("common.defaultStyle");
   const enabledSlides = slides.filter((s) => s.enabled);
   const isOn = (id: SlideId) => activeSlide === id && slides.find((s) => s.id === id)?.enabled;
   const num = (id: SlideId) => enabledSlides.findIndex((s) => s.id === id) + 1;
@@ -176,6 +178,9 @@ export default function PresentationPage() {
     );
   }
 
+  // captions in the presentation's language ("BEDROOM02" → "Dormitor 2")
+  const renders = savedRenders.map((r) => ({ ...r, label: t.room(r) }));
+
   /** Props every slide receives (SlideContext) */
   const ctx: SlideContext = {
     template: tmpl,
@@ -187,7 +192,7 @@ export default function PresentationPage() {
     usableAreaSqm: cost.usableArea,
     styleName,
     finishName,
-    savedRenders,
+    savedRenders: renders,
     coverRenderIndex,
     setCoverRenderIndex,
   };
@@ -234,6 +239,7 @@ export default function PresentationPage() {
               style={style ?? null}
               finishLevel={finishLevel}
               polygon={polygon}
+              gridRotation={gridRotation}
               mapCenter={mapCenter}
               savedRenders={savedRenders}
               nextSteps={nextSteps}
@@ -381,7 +387,7 @@ export default function PresentationPage() {
               <DescriptionSlide
                 {...ctx}
                 slideNumber={num("description")}
-                moduleTypes={modules.map((m) => m.moduleType)}
+                roomTypes={houseRooms(modules)}
                 totalEstimateEur={cost.grandTotal}
                 styleTagline={style?.tagline}
               />
@@ -392,7 +398,7 @@ export default function PresentationPage() {
                 slideNumber={num("site")}
                 modules={modules}
                 mapCenter={mapCenter}
-                polygonCount={polygon.length}
+                polygon={polygon}
                 gridRotation={gridRotation}
               />
             )}
@@ -409,14 +415,14 @@ export default function PresentationPage() {
               />
             )}
             {isOn("modules") && <ModulesSlide {...ctx} slideNumber={num("modules")} modules={modules} />}
-            {isOn("renders") && <RendersSlide {...ctx} slideNumber={num("renders")} renders={savedRenders} />}
+            {isOn("renders") && <RendersSlide {...ctx} slideNumber={num("renders")} renders={renders} />}
             {isOn("materials") && (
               <MaterialsSlide {...ctx} slideNumber={num("materials")} modules={modules} textures={MATERIAL_TEXTURES} />
             )}
             {isOn("products") && (
               <ProductsSlide {...ctx} slideNumber={num("products")} lines={cost.productLines} productCost={cost.productCost} />
             )}
-            {isOn("cost") && <CostSlide {...ctx} slideNumber={num("cost")} cost={cost} />}
+            {isOn("cost") && <CostSlide {...ctx} slideNumber={num("cost")} cost={cost} openings={countOpenings(modules)} />}
             {isOn("next") && (
               <NextStepsEditSlide
                 template={tmpl}
@@ -457,7 +463,7 @@ export default function PresentationPage() {
             <p className="text-[10px] font-bold text-gray-400 uppercase mb-2">{t("ui.quickStats")}</p>
             <div className="space-y-1 text-xs text-gray-600">
               <div className="flex justify-between"><span>{t("ui.statModules")}</span><span className="font-medium">{modules.length}</span></div>
-              <div className="flex justify-between"><span>{t("ui.statArea")}</span><span className="font-medium">{cost.totalArea} m²</span></div>
+              <div className="flex justify-between"><span>{t("ui.statArea")}</span><span className="font-medium">{t.num(cost.totalArea)} m²</span></div>
               <div className="flex justify-between"><span>{t("ui.statStyle")}</span><span className="font-medium">{styleName}</span></div>
               <div className="flex justify-between"><span>{t("ui.statTotal")}</span><span className="font-bold text-brand-amber-600">{t.eur(cost.grandTotal)}</span></div>
             </div>

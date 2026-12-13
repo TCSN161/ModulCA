@@ -16,6 +16,8 @@ import type { ModuleConfig, WallSide } from "@/features/design/store";
 import { MODULE_EXT_M } from "./projectData";
 import { WALL_M, gridBox, moduleXY } from "./drawings/geometry";
 import { moduleOpenings, type PlanOpening } from "./drawings/planFloor";
+import { withHouseDoors } from "@/features/design/houseDoors";
+import { cellKey } from "@/features/design/houseWalls";
 import { siteChecks, siteLayoutFor } from "./sitePlan";
 import type { PackageInputs } from "./types";
 
@@ -97,7 +99,8 @@ export function electricalLayout(modules: ModuleConfig[]): ElectricalLayout {
   const points: ElecPoint[] = [];
   let exteriorDoors = 0;
   let panelDone = false;
-  for (const m of modules) {
+  const last = modules[modules.length - 1], lastKey = cellKey(last.row, last.col);
+  for (const m of withHouseDoors(modules)) {
     const { x: mx, y: my } = moduleXY(m, b); // 5.33e: 2.75 m pitch
     const exterior = (s: WallSide) => !at.has(`${m.row + STEP[s][0]},${m.col + STEP[s][1]}`);
     const ops = moduleOpenings(m);
@@ -110,7 +113,7 @@ export function electricalLayout(modules: ModuleConfig[]): ElectricalLayout {
     points.push({ kind: "switch", ...onWall(mx, my, sw.side, sw.s, INNER), side: sw.side, heightM: ELEC.switchHeightM, circuit: "C1" });
     // Panel TE-A once, on the door wall at the hinge side.
     let panel: { side: WallSide; s: number } | null = null;
-    if (!panelDone && (door || m === modules[modules.length - 1])) {
+    if (!panelDone && (door || cellKey(m.row, m.col) === lastKey)) {
       panel = door ? panelBeside(door, (side) => exterior(side) && !ops.some((o) => o.side === side && o.kind === "door")) : { side: sw.side, s: clampS(sw.s + 0.5) };
       points.push({ kind: "panel", ...onWall(mx, my, panel.side, panel.s, INNER), side: panel.side, heightM: ELEC.panelHeightM });
       panelDone = true;

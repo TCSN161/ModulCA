@@ -15,15 +15,13 @@ import {
 } from "@react-three/postprocessing";
 import { BlendFunction, ToneMappingMode } from "postprocessing";
 import { XR, createXRStore } from "@react-three/xr";
-import { useDesignStore, getEffectiveThickness } from "../../store";
+import { useDesignStore } from "../../store";
 import type { ModuleConfig } from "../../store";
-import { FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
-import { getModuleLayout } from "../../layoutRotation";
-import {
-  MODULE_SIZE, WALL_HEIGHT, wallThickM,
-  ModuleWalls, ModuleFloor, ModuleCeiling,
-  StaticFurniturePiece,
-} from "../shared/module3d";
+import { moduleOrigin } from "../../sharedWalls";
+import { WALL_HEIGHT } from "../shared/module3d";
+import { buildHouse, houseBounds, M } from "../viewer/houseModel";
+import { WalkRooms } from "./WalkRooms";
+import { buildWallBoxes, resolveCollision, type WallBox } from "./wallBoxes";
 
 import * as THREE from "three";
 import { freeSpotWorld, lookTargetWorld } from "./spawn";
@@ -44,90 +42,6 @@ export const xrStore = createXRStore({
 });
 
 /* ------------------------------------------------------------------ */
-/*  Wall collision system                                              */
-/* ------------------------------------------------------------------ */
-
-interface WallBox {
-  minX: number; maxX: number;
-  minZ: number; maxZ: number;
-}
-
-/** Build AABB wall collision boxes from module wall configs.
- *  Only solid walls and window pillars block movement — doors and "none" are passable. */
-function buildWallBoxes(modules: ModuleConfig[]): WallBox[] {
-  const boxes: WallBox[] = [];
-
-  for (const mod of modules) {
-    const ox = mod.col * MODULE_SIZE;
-    const oz = mod.row * MODULE_SIZE;
-    const cfg = mod.wallConfigs;
-    const tc = getEffectiveThickness(mod);
-
-    // Per-wall half-thickness for accurate collision
-    const htN = wallThickM(tc.north) / 2;
-    const htS = wallThickM(tc.south) / 2;
-    const htW = wallThickM(tc.west)  / 2;
-    const htE = wallThickM(tc.east)  / 2;
-
-    // North wall (z = oz)
-    if (cfg.north === "solid" || cfg.north === "window" || cfg.north === "window-high") {
-      boxes.push({ minX: ox - htW, maxX: ox + MODULE_SIZE + htE, minZ: oz - htN, maxZ: oz + htN });
-    }
-    // South wall (z = oz + MODULE_SIZE)
-    if (cfg.south === "solid" || cfg.south === "window" || cfg.south === "window-high") {
-      boxes.push({ minX: ox - htW, maxX: ox + MODULE_SIZE + htE, minZ: oz + MODULE_SIZE - htS, maxZ: oz + MODULE_SIZE + htS });
-    }
-    // West wall (x = ox)
-    if (cfg.west === "solid" || cfg.west === "window" || cfg.west === "window-high") {
-      boxes.push({ minX: ox - htW, maxX: ox + htW, minZ: oz - htN, maxZ: oz + MODULE_SIZE + htS });
-    }
-    // East wall (x = ox + MODULE_SIZE)
-    if (cfg.east === "solid" || cfg.east === "window" || cfg.east === "window-high") {
-      boxes.push({ minX: ox + MODULE_SIZE - htE, maxX: ox + MODULE_SIZE + htE, minZ: oz - htN, maxZ: oz + MODULE_SIZE + htS });
-    }
-  }
-
-  return boxes;
-}
-
-/** Check if position (with player radius) collides with any wall box.
- *  Returns corrected position that slides along walls instead of stopping. */
-function resolveCollision(
-  pos: THREE.Vector3,
-  _prevPos: THREE.Vector3,
-  boxes: WallBox[],
-  radius: number
-): THREE.Vector3 {
-  const result = pos.clone();
-
-  for (const box of boxes) {
-    const expandedMinX = box.minX - radius;
-    const expandedMaxX = box.maxX + radius;
-    const expandedMinZ = box.minZ - radius;
-    const expandedMaxZ = box.maxZ + radius;
-
-    if (
-      result.x > expandedMinX && result.x < expandedMaxX &&
-      result.z > expandedMinZ && result.z < expandedMaxZ
-    ) {
-      // Player is inside expanded wall — push out along shortest axis
-      const dLeft = result.x - expandedMinX;
-      const dRight = expandedMaxX - result.x;
-      const dTop = result.z - expandedMinZ;
-      const dBottom = expandedMaxZ - result.z;
-      const minDist = Math.min(dLeft, dRight, dTop, dBottom);
-
-      if (minDist === dLeft) result.x = expandedMinX;
-      else if (minDist === dRight) result.x = expandedMaxX;
-      else if (minDist === dTop) result.z = expandedMinZ;
-      else result.z = expandedMaxZ;
-    }
-  }
-
-  return result;
-}
-
-/* ------------------------------------------------------------------ */
 /*  WASD First-Person Movement Controller                              */
 /* ------------------------------------------------------------------ */
 
@@ -142,7 +56,6 @@ function MovementController({
   const keysRef = useRef<Set<string>>(new Set());
   const velocityRef = useRef(new THREE.Vector3());
   const directionRef = useRef(new THREE.Vector3());
-  const prevPosRef = useRef(new THREE.Vector3());
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -184,14 +97,13 @@ function MovementController({
     if (keys.has("ControlLeft") || keys.has("ControlRight")) vel.y -= 1;
 
     if (vel.lengthSq() > 0) {
-      prevPosRef.current.copy(camera.position);
       vel.normalize().multiplyScalar(MOVE_SPEED * delta);
       camera.position.add(vel);
       // Clamp Y
       camera.position.y = Math.max(0.5, Math.min(camera.position.y, WALL_HEIGHT * 2));
 
       // Wall collision — slide along walls instead of stopping
-      const resolved = resolveCollision(camera.position, prevPosRef.current, wallBoxes, PLAYER_RADIUS);
+      const resolved = resolveCollision(camera.position, wallBoxes, PLAYER_RADIUS);
       camera.position.x = resolved.x;
       camera.position.z = resolved.z;
     }
@@ -317,29 +229,22 @@ function SceneContent({
 }) {
   const { camera } = useThree();
 
-  // Build collision boxes from wall configs (memoized)
-  const wallBoxes = useMemo(() => buildWallBoxes(modules), [modules]);
+  // The same house as the 3D viewer: 2.75 m pitch, each shared wall and its door once
+  const house = useMemo(() => buildHouse(modules), [modules]);
+  const wallBoxes = useMemo(() => buildWallBoxes(house), [house]);
 
   /** Compute bounding box of all modules → center shadow frustum on building */
   const sceneBounds = useMemo(() => {
     if (modules.length === 0) {
       return { centerX: 0, centerZ: 0, radius: 20 };
     }
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const m of modules) {
-      const x = m.col * MODULE_SIZE;
-      const z = m.row * MODULE_SIZE;
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x + MODULE_SIZE);
-      minZ = Math.min(minZ, z);
-      maxZ = Math.max(maxZ, z + MODULE_SIZE);
-    }
+    const { minX, maxX, minZ, maxZ } = houseBounds(house);
     const centerX = (minX + maxX) / 2;
     const centerZ = (minZ + maxZ) / 2;
     // Radius covers full building + 10m margin for ground shadows
     const radius = Math.max(maxX - minX, maxZ - minZ) / 2 + 10;
     return { centerX, centerZ, radius };
-  }, [modules]);
+  }, [house, modules.length]);
 
   // 3.11: on arrival, face the first room's furniture (spawn spot comes from freeSpotWorld)
   useEffect(() => {
@@ -355,7 +260,7 @@ function SceneContent({
     const target = modules.find((m) => m.row === teleportTarget.row && m.col === teleportTarget.col);
     const [x, z] = target
       ? freeSpotWorld(target) // 3.11: free spot, not inside furniture
-      : [teleportTarget.col * MODULE_SIZE + MODULE_SIZE / 2, teleportTarget.row * MODULE_SIZE + MODULE_SIZE / 2];
+      : [moduleOrigin(0, teleportTarget.col).x + M / 2, moduleOrigin(teleportTarget.row, 0).z + M / 2];
     camera.position.set(x, EYE_HEIGHT, z);
     cameraPositionRef.current.set(x, EYE_HEIGHT, z);
     if (target) {
@@ -410,10 +315,10 @@ function SceneContent({
 
       {/* Per-module point lights — no castShadow (directional sun handles shadows).
           Multiple shadow-casting point lights cause visible shadow artifacts. */}
-      {modules.map((mod) => (
+      {house.map((h) => (
         <pointLight
-          key={`light-${mod.row}-${mod.col}`}
-          position={[mod.col * MODULE_SIZE + MODULE_SIZE / 2, WALL_HEIGHT - 0.3, mod.row * MODULE_SIZE + MODULE_SIZE / 2]}
+          key={`light-${h.key}`}
+          position={[h.x + M / 2, WALL_HEIGHT - 0.3, h.z + M / 2]}
           intensity={enhanced ? 0.9 : 0.6}
           distance={enhanced ? 7 : 5}
           decay={2}
@@ -435,32 +340,7 @@ function SceneContent({
         </mesh>
       )}
 
-      {/* Render each module — uses shared renderer */}
-      {modules.map((mod) => {
-        const ox = mod.col * MODULE_SIZE;
-        const oz = mod.row * MODULE_SIZE;
-        const floorColor = FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish)?.color || "#D4A76A";
-        const wallColor = WALL_MATERIALS.find((w) => w.id === mod.wallColor)?.color || "#F0EDE5";
-        const { furniture, overrides } = getModuleLayout(mod);
-
-        return (
-          <group key={`mod-${mod.row}-${mod.col}`}>
-            <ModuleFloor offsetX={ox} offsetZ={oz} color={floorColor} />
-            <ModuleWalls module={mod} showSwing={false} wallConfigs={mod.wallConfigs} wallColor={wallColor} offsetX={ox} offsetZ={oz} wallThickness={getEffectiveThickness(mod)} />
-            <ModuleCeiling offsetX={ox} offsetZ={oz} />
-
-            {furniture.map((item) => (
-              <StaticFurniturePiece
-                key={`${mod.row}-${mod.col}-${item.id}`}
-                item={item}
-                override={overrides[item.id]}
-                offsetX={ox}
-                offsetZ={oz}
-              />
-            ))}
-          </group>
-        );
-      })}
+      <WalkRooms house={house} />
 
       {/* Lock only on clicks inside the 3D area. Without a selector drei listens on the whole document, so a click on a
           step link asked for pointer lock right before navigation removed the canvas (Sentry MODULCA-WEB-7). */}

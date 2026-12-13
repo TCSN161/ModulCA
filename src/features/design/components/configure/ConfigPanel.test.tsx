@@ -9,7 +9,7 @@ vi.mock("next-intl", () => ({ useLocale: () => "ro" }));
 const bedroom: ModuleConfig = {
   row: 0, col: 0, moduleType: "bedroom", label: "Bedroom 1", layoutPreset: "rest",
   floorFinish: "oak", wallColor: "alabaster", furnitureOverrides: {},
-  wallConfigs: { north: "solid", south: "door", east: "window", west: "solid" },
+  wallConfigs: { north: "solid", south: "door", east: "window", west: "window" },
 };
 
 describe("ConfigPanel preset list", () => {
@@ -24,7 +24,7 @@ describe("ConfigPanel preset list", () => {
 
     const rest = screen.getByRole("button", { name: /Rest \(Default\)/ });
     expect(rest.textContent).toContain("perete plin");
-    expect(rest.textContent).toContain("est");
+    expect(rest.textContent).toMatch(/est|vest/);
 
     fireEvent.click(rest);
     expect(useDesignStore.getState().modules[0].layoutPreset).toBe("rest");

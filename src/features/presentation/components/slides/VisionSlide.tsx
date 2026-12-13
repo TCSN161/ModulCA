@@ -47,7 +47,7 @@ export default function VisionSlide(props: VisionSlideProps) {
             className="text-sm leading-relaxed mb-6"
             style={{ color: tmpl.text, opacity: 0.6 }}
           >
-            {styleDescription || t("vision.fallback")}
+            {styleDescription ? t.data(styleDescription) : t("vision.fallback")}
           </p>
 
           {palette && palette.length > 0 && (
@@ -69,7 +69,7 @@ export default function VisionSlide(props: VisionSlideProps) {
                       className="text-[8px] mt-1 block"
                       style={{ color: tmpl.text, opacity: 0.4 }}
                     >
-                      {swatch.label}
+                      {t.data(swatch.label)}
                     </span>
                   </div>
                 ))}
@@ -95,7 +95,7 @@ export default function VisionSlide(props: VisionSlideProps) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={img.imageUrl}
-                  alt={img.label || `${t("vision.moodBoard")} ${i + 1}`}
+                  alt={img.label ? t.data(img.label) : `${t("vision.moodBoard")} ${i + 1}`}
                   className="h-full w-full object-cover"
                 />
               </div>

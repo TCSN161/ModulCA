@@ -9,6 +9,7 @@ import { MODULE_TYPES, BUILDING_PRESETS } from "@/shared/types";
 import type { BuildingPreset } from "@/shared/types";
 import { useAuthStore } from "@/features/auth/store";
 import { getTierConfig } from "@/features/auth/types";
+import { canAddModule, countedModules, fitsModuleLimit, moduleUsage } from "@/features/auth/moduleLimit";
 import { builtAreaM2 } from "@/features/design/sharedWalls";
 
 type Tab = "modules" | "presets";
@@ -24,7 +25,9 @@ export default function ModulePalette() {
   const userTier = useAuthStore((s) => s.userTier);
   const maxModules = getTierConfig(userTier).features.maxModules;
   const placedModules = gridCells.filter((c) => c.moduleType !== null);
-  const atLimit = maxModules !== -1 && placedModules.length >= maxModules;
+  const usage = moduleUsage(placedModules); // 8.05: one terrace free per 3 rooms
+  const atLimit = !canAddModule(placedModules, "living", maxModules);
+  const roomForTerrace = canAddModule(placedModules, "terrace", maxModules);
   const moduleCounts = MODULE_TYPES.map((mt) => ({
     ...mt,
     count: placedModules.filter((c) => c.moduleType === mt.id).length,
@@ -36,8 +39,9 @@ export default function ModulePalette() {
 
   const handlePlacePreset = (preset: BuildingPreset) => {
     // Check module limit
-    if (maxModules !== -1 && preset.cells.length > maxModules) {
-      alert(t("presetTooBig", { needed: preset.cells.length, max: maxModules }));
+    const cells = preset.cells.map(([, , moduleType]) => ({ moduleType }));
+    if (!fitsModuleLimit(cells, maxModules)) {
+      alert(t("presetTooBig", { needed: countedModules(cells), max: maxModules }));
       return;
     }
 
@@ -118,13 +122,17 @@ export default function ModulePalette() {
             <div className={`text-xs font-medium rounded-lg px-3 py-1.5 ${
               atLimit ? "bg-red-50 text-red-600 border border-red-200" : "bg-gray-50 text-gray-500"
             }`}>
-              {t("usage", { placed: placedModules.length, max: maxModules })}
+              {t("usage", { placed: usage.counted, max: maxModules })}
+              {usage.freeTerraces > 0 && ` ${t("freeTerraces", { count: usage.freeTerraces })}`}
               {atLimit && ` ${t("limitReached")}`}
               {atLimit && (
                 <a href="/pricing" className="ml-1 underline text-brand-amber-600 hover:text-brand-amber-700">
                   {t("upgradeLink")}
                 </a>
               )}
+              <span className="mt-0.5 block font-normal">
+                {atLimit && roomForTerrace ? t("terraceStillFits") : t("terraceRule")}
+              </span>
             </div>
           )}
           <div className="grid grid-cols-2 gap-2">

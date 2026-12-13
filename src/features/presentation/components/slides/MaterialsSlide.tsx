@@ -43,7 +43,7 @@ export default function MaterialsSlide(props: MaterialsSlideProps) {
             const count = modules.filter((m) => m.floorFinish === id).length;
             return {
               id,
-              label: floor?.label || id,
+              label: t.floor(id),
               color: floor?.color,
               count,
               textureUrl: textures[id],
@@ -60,7 +60,7 @@ export default function MaterialsSlide(props: MaterialsSlideProps) {
             const count = modules.filter((m) => m.wallColor === id).length;
             return {
               id,
-              label: wall?.label || id,
+              label: t.wall(id),
               color: wall?.color,
               count,
               textureUrl: textures[id],

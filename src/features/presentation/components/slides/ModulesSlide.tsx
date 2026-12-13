@@ -7,7 +7,7 @@
 
 import { SlideCard, SlideHeader } from "./shared";
 import { MODULE_TYPES } from "@/shared/types";
-import { getPreset, getPresetsForType, FLOOR_MATERIALS, WALL_MATERIALS } from "@/features/design/layouts";
+import { getPreset, fallbackPreset, FLOOR_MATERIALS, WALL_MATERIALS } from "@/features/design/layouts";
 import type { SlideContext } from "./types";
 
 export interface ModulesSlideModule {
@@ -60,7 +60,7 @@ export default function ModulesSlide(props: ModulesSlideProps) {
               const mt = MODULE_TYPES.find((m) => m.id === mod.moduleType);
               const preset =
                 getPreset(mod.moduleType, mod.layoutPreset) ||
-                getPresetsForType(mod.moduleType)[0];
+                fallbackPreset(mod.moduleType);
               const floor = FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish);
               const wall = WALL_MATERIALS.find((w) => w.id === mod.wallColor);
 
@@ -73,10 +73,10 @@ export default function ModulesSlide(props: ModulesSlideProps) {
                   <div className="flex items-center gap-3 mb-3">
                     <div className="h-5 w-5 rounded" style={{ backgroundColor: mt?.color }} />
                     <h4 className="text-sm font-bold" style={{ color: tmpl.text }}>
-                      {mod.label}
+                      {t.room(mod)}
                     </h4>
                     <span className="text-xs" style={{ color: tmpl.text, opacity: 0.4 }}>
-                      {t.moduleType(mod.moduleType)} | {preset?.label}
+                      {t.moduleType(mod.moduleType)} | {t.layout(mod.moduleType, mod.layoutPreset)}
                     </span>
                   </div>
                   <div className="grid grid-cols-4 gap-4 text-xs">
@@ -86,7 +86,7 @@ export default function ModulesSlide(props: ModulesSlideProps) {
                           className="h-3 w-3 rounded border"
                           style={{ backgroundColor: floor?.color }}
                         />
-                        <span style={{ color: tmpl.text }}>{floor?.label}</span>
+                        <span style={{ color: tmpl.text }}>{t.floor(mod.floorFinish)}</span>
                       </div>
                     </SpecCell>
                     <SpecCell label={t("modules.walls")} text={tmpl.text}>
@@ -95,7 +95,7 @@ export default function ModulesSlide(props: ModulesSlideProps) {
                           className="h-3 w-3 rounded border"
                           style={{ backgroundColor: wall?.color }}
                         />
-                        <span style={{ color: tmpl.text }}>{wall?.label}</span>
+                        <span style={{ color: tmpl.text }}>{t.wall(mod.wallColor)}</span>
                       </div>
                     </SpecCell>
                     <SpecCell label={t("modules.furniture")} text={tmpl.text}>

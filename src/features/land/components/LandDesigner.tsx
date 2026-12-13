@@ -17,6 +17,7 @@ import { QUICK_PRESETS, type QuickPreset } from "../quickPresets";
 import { MODULE_TYPES } from "@/shared/types";
 import { useAuthStore } from "@/features/auth/store";
 import { getTierConfig } from "@/features/auth/types";
+import { fitsModuleLimit, moduleUsage } from "@/features/auth/moduleLimit";
 import { AuthNav } from "@/features/auth/components/AuthNav";
 import { useProjectId } from "@/shared/hooks/useProjectId";
 import { useQuizStore } from "@/features/quiz/store";
@@ -46,6 +47,7 @@ export default function LandDesigner() {
   const userTier = useAuthStore((s) => s.userTier);
   const maxModules = getTierConfig(userTier).features.maxModules;
   const placedModules = gridCells.filter((c) => c.moduleType !== null);
+  const usage = moduleUsage(placedModules); // 8.05: one terrace free per 3 rooms
   const [showPresets, setShowPresets] = useState(true);
   const quizProfile = useQuizStore((s) => s.profile);
 
@@ -207,7 +209,7 @@ export default function LandDesigner() {
               </p>
               <div className="space-y-2">
                 {QUICK_PRESETS.map((preset) => {
-                  const exceedsLimit = maxModules !== -1 && preset.modules > maxModules;
+                  const exceedsLimit = !fitsModuleLimit(preset.cells, maxModules);
                   return (
                     <button
                       key={preset.id}
@@ -292,7 +294,14 @@ export default function LandDesigner() {
                 </span>
               </div>
               <div className="text-lg font-bold text-brand-teal-800">
-                {placedModules.length}{maxModules !== -1 ? `/${maxModules}` : ""} {t("moduleCount", { count: placedModules.length })}
+                {maxModules === -1 ? (
+                  <>{placedModules.length} {t("moduleCount", { count: placedModules.length })}</>
+                ) : (
+                  <>
+                    {t("usage", { placed: usage.counted, max: maxModules })}
+                    {usage.freeTerraces > 0 && ` ${t("freeTerraces", { count: usage.freeTerraces })}`}
+                  </>
+                )}
               </div>
               <div className="mt-1 text-sm text-brand-teal-600">
                 {t("totalUsable", { total: String(builtAreaM2(placedModules)), usable: String(placedModules.length * 7) })}

@@ -18,6 +18,7 @@ export function briefToWizardInput(brief: ExpressBrief): WizardInput {
     wantsOffice: brief.wantsOffice,
     bedroomsRequested: brief.bedrooms,
     finishLevel: brief.finishLevel,
+    limits: { counted: brief.planModules, total: brief.moduleCap },
   };
   if (brief.targetModuleCount !== null) {
     input.targetModuleCount = Math.min(brief.targetModuleCount, brief.moduleCap);

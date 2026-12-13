@@ -45,7 +45,7 @@ export default function HomePage() {
                 <UseCard key={u.slug} use={u} />
               ))}
             </div>
-            <p className="mt-6 text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")}</p>
+            <p className="mt-6 text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")} <Link href="/contact" className="underline">{t("route.disclaimerLink")}</Link></p>
           </div>
         </section>
 

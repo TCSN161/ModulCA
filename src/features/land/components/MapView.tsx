@@ -18,6 +18,7 @@ import { createCellCornersFn, getPolygonCenter } from "../utils/grid";
 import { MODULE_TYPES } from "@/shared/types";
 import { useAuthStore } from "@/features/auth/store";
 import { getTierConfig } from "@/features/auth/types";
+import { canAddModule } from "@/features/auth/moduleLimit";
 
 const TILE_LAYERS: Record<
   MapLayer,
@@ -81,8 +82,6 @@ function GridOverlay() {
 
   const userTier = useAuthStore((s) => s.userTier);
   const maxModules = getTierConfig(userTier).features.maxModules;
-  const placedCount = gridCells.filter((c) => c.moduleType !== null).length;
-  const atLimit = maxModules !== -1 && placedCount >= maxModules;
 
   // Precompute the corner function (avoids recalculating bbox per cell)
   const getCorners = useMemo(() => {
@@ -118,7 +117,7 @@ function GridOverlay() {
                 if (cell.moduleType) {
                   removeModule(cell.row, cell.col);
                 } else if (selectedModuleType) {
-                  if (atLimit) {
+                  if (!canAddModule(gridCells, selectedModuleType, maxModules)) {
                     alert(t("limitReachedAlert", { max: maxModules }));
                     return;
                   }

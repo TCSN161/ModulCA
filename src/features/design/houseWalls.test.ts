@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { computeHouseWalls, sameSpace, type HouseCell } from "./houseWalls";
 import { bestLayout, upgradeAutomaticWalls } from "./defaultLayout";
+import { getWallPresets } from "./layouts";
+import { ROOM_RULES } from "./rules/rules";
 import { legacyWallConfigs, computeWallThicknessDefaults } from "./moduleDefaults";
-import { moduleViolations } from "./components/visualize/RuleWarningsPanel";
+import { moduleViolations as allViolations } from "./components/visualize/RuleWarningsPanel";
 import type { ModuleConfig } from "./store";
+
+/** Walls, and the upgrade of old saves, follow the rules from before 2.23 (same walls, same price). */
+const WALL_RULES = ROOM_RULES.map((r) => r.id);
+const moduleViolations = (m: ModuleConfig, house?: ModuleConfig[]) => allViolations(m, house).filter((v) => WALL_RULES.includes(v.ruleId));
 
 /** The demo house (land grid of project "demo", 8 Dec 2026). */
 const DEMO: HouseCell[] = [
@@ -39,7 +45,7 @@ describe("A2 house walls", () => {
       const w = walls([{ row: 0, col: 0, moduleType }]).get("0,0")!;
       expect(w.south, moduleType).toBe("door");
       expect(Object.values(w), moduleType).toContain("window");
-      expect(bestLayout({ moduleType, layoutPreset: "", wallConfigs: w }).penalty, moduleType).toBe(0);
+      expect(bestLayout({ moduleType, layoutPreset: "", wallConfigs: w }, getWallPresets(moduleType), ROOM_RULES).penalty, moduleType).toBe(0);
     }
   });
 
@@ -127,7 +133,7 @@ describe("A2 saved designs + door side", () => {
   });
 
   it("bestLayout turns a preset to a door on the east", () => {
-    const res = bestLayout({ moduleType: "bedroom", layoutPreset: "rest", wallConfigs: { north: "window", east: "door", south: "solid", west: "solid" } });
+    const res = bestLayout({ moduleType: "bedroom", layoutPreset: "rest", wallConfigs: { north: "window", east: "door", south: "solid", west: "solid" } }, getWallPresets("bedroom"), ROOM_RULES);
     expect(res.penalty).toBe(0);
   });
 });

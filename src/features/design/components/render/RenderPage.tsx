@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import { useDesignStore, useDesignStats, type SavedRender } from "../../store";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
 import { getStyleDirection } from "../../styles";
-import { getPreset, getPresetsForType, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { getPreset, fallbackPreset, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import { MODULE_TYPES } from "@/shared/types";
 import StepNav from "../shared/StepNav";
 import MobileStepFooter from "../shared/MobileStepFooter";
@@ -26,6 +26,7 @@ import RenderEngineBadge from "./RenderEngineBadge";
 import RenderStatusBar from "./RenderStatusBar";
 import CameraControls from "./CameraControls";
 import { PRESET_FOCAL_MM, type CameraPreset } from "./cameraPresets";
+import { moduleWithHouseDoors } from "../../houseDoors";
 import { buildViewPrompt, type RenderView } from "./viewPrompt";
 import type { SceneCapture } from "./ViewportRig";
 import { useAuthStore } from "@/features/auth/store";
@@ -180,7 +181,7 @@ export default function RenderPage() {
   );
 
   const previewModules = useMemo(
-    () => (viewMode === "all" ? modules : currentMod ? [currentMod] : []),
+    () => (viewMode === "all" ? modules : currentMod ? [moduleWithHouseDoors(modules, currentMod)] : []),
     [viewMode, modules, currentMod],
   );
 
@@ -191,7 +192,7 @@ export default function RenderPage() {
   const preset = useMemo(
     () => (currentMod
       ? getPreset(currentMod.moduleType, currentMod.layoutPreset)
-        || getPresetsForType(currentMod.moduleType)[0]
+        || fallbackPreset(currentMod.moduleType)
       : null),
     [currentMod],
   );

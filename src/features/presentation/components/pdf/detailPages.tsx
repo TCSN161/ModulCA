@@ -2,6 +2,7 @@
 import { Image, Text, View } from "@react-pdf/renderer";
 import { chunk, pageLabel, curateRenders, truncateWords, RENDERS_PER_PAGE } from "../../hooks/pdfPlan";
 import { renderEngineCaption, renderModeLabel, defaultNextSteps } from "../../i18n";
+import { countOpenings } from "../../hooks/openings";
 import { SlidePage } from "./SlidePage";
 import type { PdfCtx } from "./types";
 
@@ -44,7 +45,7 @@ export function renderPages(c: PdfCtx): Pages {
               <View key={i} style={{ width: "48%", marginBottom: 8 }}>
                 <Image src={render.imageUrl} style={{ width: "100%", height: 160, objectFit: "cover", borderRadius: 4 }} />
                 <Text style={{ fontSize: 8, fontWeight: "bold", color: theme.text, marginTop: 4 }}>
-                  {truncateWords(render.label, CAPTION_LABEL_MAX)}
+                  {truncateWords(t.room(render), CAPTION_LABEL_MAX)}
                 </Text>
                 {render.description ? (
                   <Text style={{ fontSize: 7, color: theme.text, opacity: 0.6, marginTop: 2, lineHeight: 1.4 }}>
@@ -77,9 +78,9 @@ export function materialPages(c: PdfCtx): Pages {
       <Text style={{ ...s.body, fontWeight: "bold", marginTop: 16, marginBottom: 8 }}>{t("materials.moduleFinishes")}</Text>
       {rows.map((m, i) => (
         <View key={i} style={s.row}>
-          <Text style={{ ...s.body, width: "30%" }}>{m.label}</Text>
-          <Text style={{ ...s.body, width: "35%" }}>{t("materials.floor")}: {m.floorFinish}</Text>
-          <Text style={{ ...s.body, width: "35%" }}>{t("materials.wall")}: {m.wallColor}</Text>
+          <Text style={{ ...s.body, width: "30%" }}>{t.room(m)}</Text>
+          <Text style={{ ...s.body, width: "35%" }}>{t("materials.floor")}: {t.floor(m.floorFinish)}</Text>
+          <Text style={{ ...s.body, width: "35%" }}>{t("materials.wall")}: {t.wall(m.wallColor)}</Text>
         </View>
       ))}
     </SlidePage>
@@ -90,7 +91,6 @@ export function materialPages(c: PdfCtx): Pages {
 export function productPages(c: PdfCtx): Pages {
   const { props: p, t, s } = c;
   const lines = p.cost.productLines;
-  const unit = (u: "m2" | "pcs") => (u === "m2" ? t("products.unitM2") : t("products.unitPcs"));
   const head = (k: string, w: string, align: "left" | "center" | "right") => (
     <Text style={{ ...s.label, fontWeight: "bold", width: w, textAlign: align }}>{k}</Text>
   );
@@ -101,17 +101,17 @@ export function productPages(c: PdfCtx): Pages {
       {lines.length > 0 ? (
         <>
           <View style={{ ...s.row, borderBottomWidth: 1, marginBottom: 4 }}>
-            {head(t("products.colProduct"), "45%", "left")}
+            {head(t("products.colProduct"), "40%", "left")}
             {head(t("products.colQty"), "17%", "center")}
-            {head(t("products.colUnit"), "18%", "right")}
+            {head(t("products.colUnit"), "23%", "right")}
             {head(t("products.colTotal"), "20%", "right")}
           </View>
           {lines.map((l) => (
             <View key={l.productId} style={s.row}>
-              <Text style={{ ...s.body, width: "45%" }}>{l.name}</Text>
-              <Text style={{ ...s.body, width: "17%", textAlign: "center" }}>{`${t.num(l.quantity)} ${unit(l.unit)}`}</Text>
-              <Text style={{ ...s.body, width: "18%", textAlign: "right" }}>
-                {t("products.perUnit", { price: t.eurPrice(l.unitPrice), unit: unit(l.unit) })}
+              <Text style={{ ...s.body, width: "40%" }}>{t.data(l.name)}</Text>
+              <Text style={{ ...s.body, width: "17%", textAlign: "center" }}>{t.sale(l).quantity}</Text>
+              <Text style={{ ...s.body, width: "23%", textAlign: "right" }}>
+                {t.sale(l).price}
               </Text>
               <Text style={{ ...s.body, width: "20%", textAlign: "right" }}>{t.eur(l.total)}</Text>
             </View>
@@ -145,7 +145,10 @@ export function costPages(c: PdfCtx): Pages {
       <View style={{ marginTop: 12 }}>
         {row(t("cost.modules", { count: k.totalModules, finish: c.finishName }), t.eur(k.moduleCost))}
         {k.sharedWallDiscount > 0 && row(t("cost.sharedWall", { count: k.sharedWalls }), `-${t.eur(k.sharedWallDiscount)}`, true)}
-        {k.wallUpgradeCost !== 0 && row(t("cost.wallUpgrades"), signed(k.wallUpgradeCost))}
+        {k.wallUpgradeCost !== 0 && row(t("cost.wallUpgrades", countOpenings(p.modules)), signed(k.wallUpgradeCost))}
+        {k.wallUpgradeCost !== 0 && (
+          <Text style={{ fontSize: 8, color: theme.text, opacity: 0.6, marginTop: 2, marginBottom: 4 }}>{t("cost.wallUpgradesNote")}</Text>
+        )}
         {k.thicknessUpgradeCost !== 0 && row(t("cost.thicknessUpgrades"), signed(k.thicknessUpgradeCost))}
         {row(t("cost.designFee"), t.eur(k.designFee))}
         {k.productCost > 0 && row(t("cost.designSubtotal"), t.eur(k.totalEstimate))}

@@ -6,7 +6,7 @@ import Link from "next/link";
 import ModuleFloorPlan from "./ModuleFloorPlan";
 import CombinedFloorPlan from "./CombinedFloorPlan";
 import ConfigPanel from "./ConfigPanel";
-import DoorControls from "./DoorControls";
+import DoorControls, { DOOR_UI } from "./DoorControls";
 import { RoomSelectionBar, WallBetweenMenu, type WallMenuState } from "./RoomControls";
 import { ROOM_UI, uiLocale } from "../../rules/uiText";
 import { useLocale } from "next-intl";
@@ -16,7 +16,7 @@ import type { WallSide, WallType, WallThickness, WallConfigs, ModuleConfig } fro
 import { getEffectiveThickness, WALL_THICKNESS_SPECS } from "../../store";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
-import { getPreset, getPresetsForType, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { getPreset, fallbackPreset, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import StepNav from "../shared/StepNav";
 import MobileStepFooter from "../shared/MobileStepFooter";
 import { useProjectId } from "@/shared/hooks/useProjectId";
@@ -84,7 +84,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
 
   const mt = MODULE_TYPES.find((t) => t.id === mod.moduleType);
   const preset = getPreset(mod.moduleType, mod.layoutPreset)
-    || getPresetsForType(mod.moduleType)[0];
+    || fallbackPreset(mod.moduleType);
   const floorMat = FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish);
   const wallMat = WALL_MATERIALS.find((w) => w.id === mod.wallColor);
   const furnitureCount = preset?.furniture.length ?? 0;
@@ -178,8 +178,8 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
                     </option>
                   ))}
                 </select>
-                {/* 5.29: door position / swing / hinge (exterior doors) */}
-                {current === "door" && !interior && <DoorControls mod={mod} side={side} />}
+                {/* 5.29: door position / swing / hinge; a door to the next room is the same one there */}
+                {current === "door" && <DoorControls mod={mod} side={side} />}
                 {/* Wall thickness selector — only for physical walls */}
                 {current !== "none" && (
                   <div className="mt-1 flex items-center gap-1">
@@ -388,6 +388,7 @@ export default function ConfigurePage() {
                   }}
                   onWallClick={(row, col, side, at) => setWallMenu({ row, col, side, ...at })}
                   roomLabel={ROOM_UI.room[lang]}
+                  blockedLabel={DOOR_UI.blocked[lang]}
                 />
                 {wallMenu && <WallBetweenMenu menu={wallMenu} onClose={() => setWallMenu(null)} />}
               </>

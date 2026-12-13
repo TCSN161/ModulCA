@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, useCallback, useMemo, Component, type Reac
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useDesignStore } from "../../store";
+import { GRID_PITCH_M, WALL_M } from "../../sharedWalls";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
 import { MODULE_TYPES } from "@/shared/types";
-import { getPreset, getPresetsForType, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { getPreset, fallbackPreset, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import { getStyleDirection } from "../../styles";
 import { Vector3 } from "three";
 import StepNav from "../shared/StepNav";
@@ -73,7 +74,8 @@ class SceneErrorBoundary extends Component<
   }
 }
 
-const MODULE_SIZE = 3;
+/** Room under a world point: cells run between the wall axes, on the 2.75 m pitch. */
+const cellAt = (v: number) => (v - WALL_M / 2) / GRID_PITCH_M;
 
 type WalkthroughQuality = "standard" | "enhanced" | "cinematic";
 
@@ -123,8 +125,8 @@ function Minimap({
   const h = rows * cellSize + padding * 2;
 
   // Camera dot position in SVG space
-  const camSvgX = padding + ((cameraX / MODULE_SIZE) - minCol) * cellSize;
-  const camSvgY = padding + ((cameraZ / MODULE_SIZE) - minRow) * cellSize;
+  const camSvgX = padding + (cellAt(cameraX) - minCol) * cellSize;
+  const camSvgY = padding + (cellAt(cameraZ) - minRow) * cellSize;
 
   return (
     <svg
@@ -218,16 +220,8 @@ export default function WalkthroughPage() {
 
   // Detect current room based on camera position
   const currentRoom = useMemo(() => {
-    return modules.find((m) => {
-      const ox = m.col * MODULE_SIZE;
-      const oz = m.row * MODULE_SIZE;
-      return (
-        cameraPos.x >= ox &&
-        cameraPos.x <= ox + MODULE_SIZE &&
-        cameraPos.z >= oz &&
-        cameraPos.z <= oz + MODULE_SIZE
-      );
-    });
+    const row = Math.floor(cellAt(cameraPos.z)), col = Math.floor(cellAt(cameraPos.x));
+    return modules.find((m) => m.row === row && m.col === col);
   }, [modules, cameraPos]);
 
   const currentRoomType = currentRoom
@@ -236,7 +230,7 @@ export default function WalkthroughPage() {
 
   const currentPreset = currentRoom
     ? getPreset(currentRoom.moduleType, currentRoom.layoutPreset)
-      || getPresetsForType(currentRoom.moduleType)[0]
+      || fallbackPreset(currentRoom.moduleType)
     : null;
 
   const currentFloor = currentRoom

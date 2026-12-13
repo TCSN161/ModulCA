@@ -6,6 +6,7 @@ import { useDesignStore } from "../../store";
 import { FLOOR_MATERIALS } from "../../layouts";
 import { getModuleLayout } from "../../layoutRotation";
 import { resolveDoor, type Door } from "../../door";
+import { moduleWithHouseDoors } from "../../houseDoors";
 import { DoorPlanSvg } from "../shared/DoorPlanSvg";
 
 const SIZE = 300; // px for 3000mm
@@ -214,6 +215,9 @@ export default function ModuleFloorPlan({ module }: Props) {
     (m) => m.row === module.row && m.col === module.col
   ) ?? module;
 
+  // the doors as built in the house (a door to the next room is the same one there)
+  const doorModule = moduleWithHouseDoors(modules, liveModule);
+
   const { furniture } = getModuleLayout(liveModule);
 
   const floorColor = FLOOR_MATERIALS.find((f) => f.id === liveModule.floorFinish)?.color || "#FFFFFF";
@@ -336,7 +340,7 @@ export default function ModuleFloorPlan({ module }: Props) {
                 wallType={wc[w.side]}
                 moduleColor={color}
                 side={w.side}
-                door={resolveDoor(liveModule, w.side)}
+                door={resolveDoor(doorModule, w.side)}
               />
               {/* Invisible wider hit area for clicking walls */}
               <line
