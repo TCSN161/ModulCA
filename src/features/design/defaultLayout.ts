@@ -72,7 +72,7 @@ export function upgradeAutomaticWalls(modules: ModuleConfig[]): ModuleConfig[] {
 const WEIGHT: Record<Severity, number> = { block: 100, warn: 10, recommend: 1 };
 
 /** Weighted findings of the room the module is in (2+ modules = one room). */
-function roomPenalty(modules: ModuleConfig[], row: number, col: number): number {
+export function roomPenalty(modules: ModuleConfig[], row: number, col: number): number {
   const input = houseRoomCheckInput(modules, row, col);
   if (!input) return 0;
   const worst = new Map<string, number>();

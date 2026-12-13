@@ -1,5 +1,6 @@
 import { INTERIOR_MIN, INTERIOR_MAX } from "../../layouts";
 import { getModuleLayout, type LayoutModule } from "../../layoutRotation";
+import { moduleOrigin } from "../../sharedWalls";
 import type { ModuleConfig } from "../../store";
 
 const MODULE_SIZE = 3;
@@ -41,7 +42,8 @@ export function freeSpot(mod: LayoutModule): [number, number] {
 /** World XZ of the free spot of a module. */
 export function freeSpotWorld(mod: ModuleConfig): [number, number] {
   const [x, z] = freeSpot(mod);
-  return [mod.col * MODULE_SIZE + x, mod.row * MODULE_SIZE + z];
+  const o = moduleOrigin(mod.row, mod.col);
+  return [o.x + x, o.z + z];
 }
 
 /**
@@ -61,5 +63,6 @@ export function lookTargetWorld(mod: ModuleConfig): [number, number] {
     ax += (x + f.width / 2) * area; az += (z + f.depth / 2) * area; a += area;
   }
   const [lx, lz] = a > 0 ? [ax / a, az / a] : [MODULE_SIZE / 2, MODULE_SIZE / 2];
-  return [mod.col * MODULE_SIZE + lx, mod.row * MODULE_SIZE + lz];
+  const o = moduleOrigin(mod.row, mod.col);
+  return [o.x + lx, o.z + lz];
 }

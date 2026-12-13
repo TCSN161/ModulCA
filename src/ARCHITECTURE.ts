@@ -73,6 +73,8 @@ export const SHARED = {
 
 /* ── Hydration Pattern (all step pages that show the design) ── */
 // useLandDesignSync();   // features/design/hooks — restore + land → design sync (landSync.ts)
+// Walls between modules: features/design/sharedWalls.ts. Doors: a view takes its modules through
+// withHouseDoors(modules) (houseDoors.ts: one door per opening, from the furniture), then door.ts resolveDoor. Never save that result.
 // Grid rows grow SOUTH (row 0 = north); only features/land/utils/grid.ts maps rows to geography.
 // Local data is per project: modulca-design:<id>, modulca-land:<id> (shared/lib/projectScope.ts).
 

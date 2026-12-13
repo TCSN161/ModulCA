@@ -5,6 +5,7 @@
  */
 import { getModuleLayout } from "@/features/design/layoutRotation";
 import { doorPlan, INWARD, resolveDoor } from "@/features/design/door";
+import { withHouseDoors } from "@/features/design/houseDoors";
 import { cellKey, isOutdoor } from "@/features/design/houseWalls";
 import { deriveWalls, MODULE_OUTER_M, moduleOrigin, ROOM_INTERIOR_M, WALL_M } from "@/features/design/sharedWalls";
 import type { ModuleConfig, WallSide } from "@/features/design/store";
@@ -69,7 +70,8 @@ function doorShapes(m: ModuleConfig, side: WallSide, x: number, y: number): Shap
 /** Rough text width, enough for the label's white background. */
 const textWidth = (text: string, size: number) => text.length * size * 0.56;
 
-export function floorPlanDrawing(modules: ModuleConfig[], t: PlanText): Drawing {
+export function floorPlanDrawing(rawModules: ModuleConfig[], t: PlanText): Drawing {
+  const modules = withHouseDoors(rawModules);
   if (modules.length === 0) return { box: [0, 0, M, M], shapes: [] };
   const minRow = Math.min(...modules.map((m) => m.row)), minCol = Math.min(...modules.map((m) => m.col));
   const placed = modules.map((m) => {

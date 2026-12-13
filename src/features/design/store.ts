@@ -12,6 +12,7 @@ import {
   computeWallThicknessDefaults,
   computeWallConfigs,
 } from "./moduleDefaults";
+import { withDoorChoice } from "./houseDoors";
 import { syncDesignWithLand, buildModules, landMap, type LandBaseline } from "./landSync";
 import { readScoped, writeScoped, removeScoped } from "@/shared/lib/projectScope";
 import type { HeightVariant } from "./annex/moduleHeight";
@@ -248,7 +249,7 @@ interface DesignStore {
   updateModuleConfig: (row: number, col: number, config: Partial<ModuleConfig>) => void;
   updateWallConfig: (row: number, col: number, side: WallSide, wallType: WallType) => void;
   /** 5.29: change the door on one wall (merged into ModuleConfig.doors). */
-  setDoor: (row: number, col: number, side: WallSide, patch: DoorSpec) => void;
+  setDoor: (row: number, col: number, side: WallSide, patch: DoorSpec | null) => void;
   /** A2: the wall between two modules, set on BOTH (shared = same room, door, solid). */
   setInteriorWall: (row: number, col: number, side: WallSide, wallType: WallType) => void;
   /** A2: "Unește în cameră" / "Separă" for the selected modules ("row,col" keys). */
@@ -509,12 +510,7 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
     })),
 
   setDoor: (row, col, side, patch) =>
-    set((state) => ({
-      modules: state.modules.map((m) =>
-        m.row === row && m.col === col
-          ? { ...m, doors: { ...m.doors, [side]: cleanDoorSpec({ ...m.doors?.[side], ...patch }) } }
-          : m),
-    })),
+    set((state) => ({ modules: withDoorChoice(state.modules, row, col, side, patch) })),
 
   setInteriorWall: (row, col, side, wallType) =>
     set((state) => ({ modules: withInteriorWall(state.modules, row, col, side, wallType) })),

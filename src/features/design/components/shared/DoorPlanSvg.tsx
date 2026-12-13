@@ -14,6 +14,8 @@ export interface DoorPlanSvgProps {
   wallColor: string;
   wallWidth: number;
   moduleM?: number;
+  /** Why this door does not work (it hits furniture): red leaf, the text on hover. */
+  blocked?: string;
   /** Visible opening for clicks / labels; default the real 0.9 m door. */
   widthM?: number;
 }
@@ -70,14 +72,15 @@ export function DoorTechSvg({ side, door, x, y, len, thick, fill = "#000", modul
 
 export function DoorPlanSvg(props: DoorPlanSvgProps) {
   const g = doorPlanSvgGeometry(props);
-  const { wallColor, wallWidth } = props;
+  const { wallColor, wallWidth, blocked } = props;
   return (
-    <g>
+    <g data-door-blocked={blocked ? "" : undefined}>
+      {blocked && <title>{blocked}</title>}
       <line x1={g.start.x} y1={g.start.y} x2={g.from.x} y2={g.from.y} stroke={wallColor} strokeWidth={wallWidth} />
       <line x1={g.to.x} y1={g.to.y} x2={g.end.x} y2={g.end.y} stroke={wallColor} strokeWidth={wallWidth} />
-      <line x1={g.hinge.x} y1={g.hinge.y} x2={g.open.x} y2={g.open.y} stroke="#6b7280" strokeWidth={1.5} />
+      <line x1={g.hinge.x} y1={g.hinge.y} x2={g.open.x} y2={g.open.y} stroke={blocked ? "#b91c1c" : "#6b7280"} strokeWidth={blocked ? 3 : 1.5} />
       <path d={`M ${g.open.x} ${g.open.y} A ${g.r} ${g.r} 0 0 ${g.sweep} ${g.closed.x} ${g.closed.y}`}
-        fill="none" stroke="#9ca3af" strokeWidth={1} strokeDasharray="3 2" />
+        fill="none" stroke={blocked ? "#b91c1c" : "#9ca3af"} strokeWidth={1} strokeDasharray="3 2" />
     </g>
   );
 }

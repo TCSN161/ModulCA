@@ -10,6 +10,7 @@ import { useLocale } from "next-intl";
 import type { ModuleConfig } from "../../store";
 import { checkLayout } from "../../rules/check";
 import { moduleCheckInput } from "../../rules/adapt";
+import { withHouseDoors } from "../../houseDoors";
 import { houseRoomCheckInput } from "../../rules/houseRoom";
 import { LAYOUT_RULES } from "../../rules/rules";
 import { DIR_TEXT, RULE_UI, SEVERITY_TEXT, uiLocale } from "../../rules/uiText";
@@ -46,7 +47,7 @@ export function moduleViolations(mod: ModuleConfig, house?: ModuleConfig[]): Vio
 }
 
 export function roomViolations(mod: ModuleConfig, house?: ModuleConfig[]): { violations: Violation[]; labels: Record<string, string>; modules: number } {
-  const input = house ? houseRoomCheckInput(house, mod.row, mod.col) : null;
+  const input = house ? houseRoomCheckInput(withHouseDoors(house), mod.row, mod.col) : null;
   const { room, items } = input ?? moduleCheckInput(mod);
   const seen = new Set<string>();
   const violations = checkLayout(room, items)

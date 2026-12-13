@@ -18,6 +18,7 @@ import {
   houseWallConfigs,
   defaultThicknessForWallType,
 } from "./moduleDefaults";
+import { clearDoorways } from "./doorFit";
 import { bestLayout, fitRoomLayouts, furnishDayZones } from "./defaultLayout";
 import type { ModuleConfig, WallConfigs, WallSide } from "./store";
 
@@ -87,6 +88,9 @@ function freeLabel(type: string, used: Set<string>): string {
   return label;
 }
 
+/** The day zone is furnished as a whole (furnishDayZones). */
+const notLiving = (m: ModuleConfig) => m.moduleType !== "living";
+
 /** Last house built, without materials: the wizard builds it for the preview, then again when applied. */
 let lastBuilt: { key: string; modules: ModuleConfig[] } | null = null;
 
@@ -101,7 +105,7 @@ export function buildModules(cells: GridCell[], materials: ModuleMaterials): Mod
       newModule(c.row, c.col, c.moduleType!, freeLabel(c.moduleType!, used), house, materials),
     );
     // A2: a room of 2+ modules is furnished as one room (8.05: the day zone gets one sofa corner + one table)
-    lastBuilt = { key, modules: fitRoomLayouts(furnishDayZones(modules), (m) => m.moduleType !== "living") };
+    lastBuilt = { key, modules: clearDoorways(fitRoomLayouts(furnishDayZones(modules), notLiving), notLiving) };
   }
   return lastBuilt.modules.map((m) => ({
     ...m,
@@ -225,10 +229,9 @@ export function syncDesignWithLand(
   }
 
   const addedKeys = new Set(added.map(([k]) => k));
-  const next = fitRoomLayouts(
-    [...byKey.values()].sort((a, b) => a.row - b.row || a.col - b.col),
-    (m) => addedKeys.has(keyOf(m)),
-  );
+  const isNew = (m: ModuleConfig) => addedKeys.has(keyOf(m));
+  const next = clearDoorways(
+    fitRoomLayouts([...byKey.values()].sort((a, b) => a.row - b.row || a.col - b.col), isNew), isNew);
   const unchanged = next.length === state.modules.length && next.every((m) => state.modules.includes(m));
   const fixtures = Object.fromEntries(Object.entries(moduleFixtures).filter(([k]) => kept.has(k)));
 

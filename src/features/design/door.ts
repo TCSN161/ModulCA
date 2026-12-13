@@ -12,6 +12,10 @@
  * - swing: in / out (the leaf opens into the room or outwards).
  * - hinge: left / right, seen from outside.
  *
+ * A door between two modules is ONE door, chosen from the furniture of both
+ * rooms: views and drawings take their modules from houseDoors.ts
+ * `withHouseDoors(modules)`, which fills `doors` in for both sides.
+ *
  * Resolution, last wins: defaults (center, in, hinge as drawn until now) →
  * the layout preset's automatic door (garden office desk-wide → corner;
  * sauna without a changing-room partition → outward, SAU-05) → the user's
@@ -97,6 +101,22 @@ export function resolveDoor(mod: DoorModule, side: Facing): Door {
   const spec: DoorSpec = { ...autoDoor(preset, mod.moduleType, side), ...cleanDoorSpec(mod.doors?.[side]) };
   const position = spec.position ?? "center";
   return { position, swing: spec.swing ?? "in", hinge: spec.hinge ?? defaultHinge(side, position) };
+}
+
+const OTHER_HAND = { left: "right", right: "left", center: "center" } as const;
+
+/**
+ * The same door read from the room on the other side of the wall: that room
+ * faces the wall the other way, so left / right swap and the leaf that opened
+ * "in" now opens "out". Twice = the door itself.
+ */
+export function mirrorDoor<D extends DoorSpec>(door: D): D {
+  return {
+    ...door,
+    ...(door.position ? { position: OTHER_HAND[door.position] } : {}),
+    ...(door.hinge ? { hinge: OTHER_HAND[door.hinge] } : {}),
+    ...(door.swing ? { swing: door.swing === "in" ? "out" : "in" } : {}),
+  };
 }
 
 /** Door centre along its wall, m from the module's west (N / S walls) or north (E / W walls) edge. */
