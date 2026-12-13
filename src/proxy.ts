@@ -32,9 +32,11 @@ const PUBLIC_PATHS = [
   "/press",
   "/gallery",
   "/cookies",
+  "/contact",
 ];
 
 const PUBLIC_PREFIXES = [
+  "/newsletter/",    // Confirm / unsubscribe links from our emails
   "/project/demo/",  // Demo flow is always public
   "/api/",           // API routes handle their own auth
   "/admin/",         // Admin tools (engine comparison, etc.)

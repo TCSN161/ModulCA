@@ -128,6 +128,11 @@
       "metaTitle": "Privacy Policy",
       "metaDescription": "ModulCA privacy policy — how we collect, use, and protect your data.",
       "title": "Privacy Policy",
+      "messages": {
+        "title": "Messages, quote requests and news.",
+        "p1": "When you write to us through the contact form, the quote request or the feedback button, we keep what you fill in (name, email, phone if you give it, the message), the page or the project summary that was sent and, if you are signed in, your account. We use them only to reply to you and to fix what does not work (steps taken at your request before a contract; our legitimate interest for feedback). We do not give them to producers. We delete them from the database after at most 12 months. We delete the copy received by email within the same period.",
+        "p2": "We send news by email only with your consent, after you confirm your address. We keep the address, the language, and the date and text of the consent. Unconfirmed addresses are deleted after 30 days. You can unsubscribe at any time, and the address is then deleted from the list. For storage and sending we use Supabase and Resend."
+      },
       "sections": {
         "controller": {
           "title": "1. Who We Are (Data Controller)"
@@ -163,7 +168,7 @@
           "title": "11. Changes to This Policy"
         }
       },
-      "lastUpdatedDate": "December 9, 2026"
+      "lastUpdatedDate": "December 12, 2026"
     },
     "terms": {
       "metaTitle": "Terms of Service",
@@ -745,7 +750,7 @@
     "breadcrumbCurrent": "Press",
     "hero": {
       "title": "Press & Investor Relations",
-      "subtitle": "ModulCA is the first end-to-end digital platform for designing, visualizing, and sourcing modular wooden homes — engineered for the Romanian and Dutch markets, ready for the EU energy transition."
+      "subtitle": "ModulCA is a digital platform for designing and visualizing modular wooden homes — engineered for the Romanian and Dutch markets, ready for the EU energy transition."
     },
     "glance": {
       "title": "At a glance",
@@ -780,10 +785,10 @@
       },
       "moat": {
         "title": "Technology moat",
-        "p1": "Only platform combining: 3D configurator + AI renders + structural engineering + regional permit guidance + builder marketplace",
-        "p2": "212-article knowledge base grounds every AI consultant response in real regulations",
-        "p3": "Multi-provider AI strategy keeps gross margins above 80% at all tiers",
-        "p4": "EU-hosted (Supabase EU, Resend EU, Sentry EU, Fireworks EU) — GDPR-native"
+        "p1": "Brings together in one place: 3D configurator, AI renders, indicative cost and a guide to the permit route",
+        "p2": "212-article knowledge base, used as a source by the AI consultant",
+        "p3": "Several AI providers, so we do not depend on a single one and keep costs under control",
+        "p4": "Database, outgoing email and error monitoring are in the EU (Supabase, Resend, Sentry)"
       }
     },
     "founder": {
@@ -1626,8 +1631,8 @@
     },
     "contact": {
       "title": "Tell us what you want in your garden",
-      "text": "Send us the use, the town and the size you have in mind. A photo of the spot helps.",
-      "email": "Email us",
+      "text": "Send us the use, the town and the size you have in mind. A photo of the spot helps: you can send it by email.",
+      "email": "Write to us",
       "subjectGeneral": "Question about a garden module",
       "subjectUse": "Question: {name}"
     },

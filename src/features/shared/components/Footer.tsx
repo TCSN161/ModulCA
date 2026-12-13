@@ -82,12 +82,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a
-                  href="mailto:contact@modulca.eu"
-                  className="text-xs text-brand-gray hover:text-brand-charcoal transition-colors"
-                >
+                <Link href="/contact" className="text-xs text-brand-gray hover:text-brand-charcoal transition-colors">
                   {t("company.contact")}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
