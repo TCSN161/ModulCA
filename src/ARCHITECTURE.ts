@@ -57,6 +57,7 @@ export const SHARED = {
   types:      "shared/types/index.ts — MODULE_TYPES, FINISH_LEVELS, BUILDING_PRESETS, SHARED_WALL_DISCOUNT, DESIGN_FEE_PERCENTAGE",
   layouts:    "features/design/layouts.ts — getPresetsForType(), FLOOR_MATERIALS, WALL_MATERIALS, getPreset()",
   placement:  "features/design/placement/ — where rooms go in a house: principles.ts (data + weights, R14 PLC-xx), planHouse() (search, used by wizard + Express), brokenPrinciples() (checks, also on the templates)",
+  furnish:    "features/design/furnish.ts — 2.23: furniture + doors + windows of kitchen / living / bedrooms chosen per room (new houses only); presets in roomPresets.ts, rules in rules/furnishingRules.ts (R14 §11)",
   presentationPlans: "features/presentation/plan/ — floor plan + site sketch as plain shapes (floorPlan.ts, sitePlan.ts), drawn by PlanSvg (slides) and pdf/PlanPdf (PDF)",
   siteLayout: "features/site-layout/ — 5.38 garden sketch on the plot: generate.ts (pure, metres, house frame; sizes + sources in dims.ts) → plan (planShapes.ts) and 3D (Garden3D); choice in viewerPrefs.garden, null = none",
   styles:     "features/design/styles.ts — getStyleDirection(), FURNITURE_COLORS",

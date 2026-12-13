@@ -31,7 +31,7 @@ function cleanDoors(v: unknown): ModuleConfig["doors"] {
   }
   return out;
 }
-import { getPreset, getPresetsForType } from "./layouts";
+import { getPreset, fallbackPreset } from "./layouts";
 import { withInteriorWall, joinModules as joinRooms, separateModules as separateRooms } from "./rooms";
 import { upgradeAutomaticWalls } from "./defaultLayout";
 import { footprint, pricedSides } from "./sharedWalls";
@@ -190,6 +190,8 @@ export interface ModuleConfig {
    * above stay in the preset's own frame.
    */
   layoutRotation?: LayoutRotation;
+  /** 2.23: the layout is mirrored west–east before it is turned. Missing = no (saved projects unchanged). */
+  layoutMirrored?: boolean;
   /**
    * 5.29: the user's door choices per wall (door.ts: position / swing / hinge).
    * Missing = the layout's automatic door (default centred, swinging in).
@@ -547,10 +549,10 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
         const presetKey = m.layoutPreset;
         const existingPreset = m.furnitureOverrides[presetKey] ?? {};
         // Callers pass what the user sees; store it in the preset's own frame
-        const presetItem = (getPreset(m.moduleType, presetKey) ?? getPresetsForType(m.moduleType)[0])
+        const presetItem = (getPreset(m.moduleType, presetKey) ?? fallbackPreset(m.moduleType))
           ?.furniture.find((f) => f.id === furnitureId);
         const move = presetItem
-          ? toPresetFrame(override, presetItem, normalizeRotation(m.layoutRotation), existingPreset[furnitureId])
+          ? toPresetFrame(override, presetItem, normalizeRotation(m.layoutRotation), existingPreset[furnitureId], m.layoutMirrored === true)
           : override;
         return {
           ...m,
@@ -585,10 +587,10 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
         modules: state.modules.map((m) => {
           if (m.row === a.row && m.col === a.col) {
             // Swap content (type, layout, materials, overrides) but keep position
-            return { ...m, moduleType: modB.moduleType, label: modB.label, layoutPreset: modB.layoutPreset, floorFinish: modB.floorFinish, wallColor: modB.wallColor, furnitureOverrides: modB.furnitureOverrides, layoutRotation: modB.layoutRotation };
+            return { ...m, moduleType: modB.moduleType, label: modB.label, layoutPreset: modB.layoutPreset, floorFinish: modB.floorFinish, wallColor: modB.wallColor, furnitureOverrides: modB.furnitureOverrides, layoutRotation: modB.layoutRotation, layoutMirrored: modB.layoutMirrored };
           }
           if (m.row === b.row && m.col === b.col) {
-            return { ...m, moduleType: modA.moduleType, label: modA.label, layoutPreset: modA.layoutPreset, floorFinish: modA.floorFinish, wallColor: modA.wallColor, furnitureOverrides: modA.furnitureOverrides, layoutRotation: modA.layoutRotation };
+            return { ...m, moduleType: modA.moduleType, label: modA.label, layoutPreset: modA.layoutPreset, floorFinish: modA.floorFinish, wallColor: modA.wallColor, furnitureOverrides: modA.furnitureOverrides, layoutRotation: modA.layoutRotation, layoutMirrored: modA.layoutMirrored };
           }
           return m;
         }),

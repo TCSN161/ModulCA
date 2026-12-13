@@ -11,6 +11,7 @@ import type { ModuleConfig } from "../../store";
 import { checkLayout } from "../../rules/check";
 import { moduleCheckInput } from "../../rules/adapt";
 import { withHouseDoors } from "../../houseDoors";
+import { missingDiningPlace } from "../../furnish";
 import { houseRoomCheckInput } from "../../rules/houseRoom";
 import { LAYOUT_RULES } from "../../rules/rules";
 import { DIR_TEXT, RULE_UI, SEVERITY_TEXT, uiLocale } from "../../rules/uiText";
@@ -77,6 +78,9 @@ export default function RuleWarningsPanel({ module, house, labels, onHover }: Pr
   const deferredHouse = useDeferredValue(house);
   const result = useMemo(() => roomViolations(deferred, deferredHouse), [deferred, deferredHouse]);
   const { violations } = result;
+  // PRG-03: told in the rooms where the table can stand
+  const dayRoom = module.moduleType === "kitchen" || module.moduleType === "living";
+  const noTable = useMemo(() => dayRoom && !!deferredHouse && missingDiningPlace(deferredHouse), [dayRoom, deferredHouse]);
   const allLabels = { ...result.labels, ...labels };
   const updateWallConfig = useDesignStore((s) => s.updateWallConfig);
   const setInteriorWall = useDesignStore((s) => s.setInteriorWall);
@@ -107,7 +111,13 @@ export default function RuleWarningsPanel({ module, house, labels, onHover }: Pr
           </span>
         )}
       </div>
-      {violations.length === 0 ? (
+      {noTable && (
+        <p className="mb-1 flex items-start gap-2 px-2 py-1.5 text-[11px] leading-snug text-gray-700" data-testid="no-dining-table">
+          <span className={`mt-1 h-2 w-2 flex-shrink-0 rounded-full ${SEVERITY_STYLE.warn.dot}`} aria-hidden />
+          <span><span className={`font-semibold ${SEVERITY_STYLE.warn.text}`}>{SEVERITY_TEXT.warn[lang]}:</span> {RULE_UI.noTable[lang]}</span>
+        </p>
+      )}
+      {violations.length === 0 && !noTable ? (
         <p className="text-[11px] text-gray-500">{RULE_UI.clean[lang]}</p>
       ) : (
         <ul className="space-y-1" onMouseLeave={() => onHover(null)}>

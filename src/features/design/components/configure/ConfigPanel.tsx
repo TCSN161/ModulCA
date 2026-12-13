@@ -4,10 +4,11 @@ import { useMemo, useState } from "react";
 import { formatNumber } from "@/shared/lib/format";
 import { useDesignStore } from "../../store";
 import { FINISH_LEVELS } from "@/shared/types";
-import { getPresetsForType, getPreset, presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { getPresetsForType, fallbackPreset, getPreset, presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import { useLocale } from "next-intl";
 import { presetFitsWalls } from "../../rules/adapt";
-import { rotatePreset, type LayoutRotation } from "../../layoutRotation";
+import { placePreset, type LayoutRotation } from "../../layoutRotation";
+import { roomGroups } from "../../rooms";
 import { bestRotation } from "../../rules/suggestRotation";
 import { DIR_TEXT, RULE_UI, uiLocale } from "../../rules/uiText";
 import ModuleHeightPicker from "./ModuleHeightPicker";
@@ -41,7 +42,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
   // A2 (b): each preset at the quarter turn that suits this module's door / walls best
   const wallsKey = JSON.stringify(mod?.wallConfigs ?? null);
   const fits = useMemo(() => {
-    const out = new Map<string, { rotation: LayoutRotation; penalty: number }>();
+    const out = new Map<string, { rotation: LayoutRotation; mirrored: boolean; penalty: number }>();
     if (!mod) return out;
     for (const p of getPresetsForType(mod.moduleType)) out.set(p.id, bestRotation(mod, p.id));
     return out;
@@ -52,9 +53,14 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
 
   // A1 (5.10): rules warn, they never block. Every preset stays listed; one that
   // needs a solid wall where this module has a window / opening is marked.
-  const presets = getPresetsForType(mod.moduleType);
+  // 2.23: half of a 2-module room only where the room has 2 modules of this type;
+  // a retired preset only while this module still uses it.
+  const sameRoom = (roomGroups(modules).find((r) => r.includes(mod)) ?? []).filter((m) => m.moduleType === mod.moduleType).length > 1;
+  const offered = getPresetsForType(mod.moduleType).filter((p) => sameRoom || !p.companion || p.id === mod.layoutPreset);
+  const active = getPreset(mod.moduleType, mod.layoutPreset);
+  const presets = active && !offered.includes(active) ? [active, ...offered] : offered;
   const missingSides = (preset: (typeof presets)[number]) => {
-    const p = rotatePreset(preset, fits.get(preset.id)?.rotation ?? 0);
+    const p = placePreset(preset, fits.get(preset.id)?.rotation ?? 0, fits.get(preset.id)?.mirrored ?? false);
     return (p.needsSolidWall ?? []).filter((d) => !presetFitsWalls({ ...p, needsSolidWall: [d] }, mod.wallConfigs));
   };
   const finish = FINISH_LEVELS.find((f) => f.id === finishLevel)!;
@@ -125,7 +131,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
                       updateModuleConfig(moduleRow, moduleCol, {
                         layoutPreset: preset.id,
                         // A2 (b): turned to the module's door / walls when picked
-                        ...(mod.layoutPreset !== preset.id ? { layoutRotation: fit?.rotation ?? 0 } : {}),
+                        ...(mod.layoutPreset !== preset.id ? { layoutRotation: fit?.rotation ?? 0, layoutMirrored: fit?.mirrored ?? false } : {}),
                       })
                     }
                     className={`flex w-full items-center justify-between rounded-lg border-2 p-3 text-left transition-all ${
@@ -302,7 +308,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
               <div className="flex justify-between">
                 <span className="text-gray-500">Layout</span>
                 <span className="font-medium text-brand-teal-800">
-                  {(() => { const p = getPreset(mod.moduleType, mod.layoutPreset) || getPresetsForType(mod.moduleType)[0]; return p ? presetText(p, lang).name : "Default"; })()}
+                  {(() => { const p = getPreset(mod.moduleType, mod.layoutPreset) || fallbackPreset(mod.moduleType); return p ? presetText(p, lang).name : "Default"; })()}
                 </span>
               </div>
               <div className="flex justify-between">

@@ -18,6 +18,12 @@ export const RULE_UI = {
   },
   clean: { ro: "Nicio problemă găsită.", en: "No issues found.", nl: "Geen problemen gevonden." },
   measured: { ro: "măsurat", en: "measured", nl: "gemeten" },
+  // PRG-03 (R14 §11 C5, after LIV-06 in R1)
+  noTable: {
+    ro: "Casa nu are loc de masă: lipsește o masă de cel puțin 80 × 60 cm cu scaune, în bucătărie sau în living.",
+    en: "The house has no place to eat: a table of at least 80 × 60 cm with chairs is missing in the kitchen or the living room.",
+    nl: "Het huis heeft geen eetplek: in de keuken of woonkamer ontbreekt een tafel van minstens 80 × 60 cm met stoelen.",
+  },
   needed: { ro: "necesar", en: "needed", nl: "nodig" },
   doorMisfit: {
     ro: "Nu se potrivește cu ușile acestui modul (în nicio rotire).",
@@ -39,6 +45,12 @@ export const ROTATE_UI = {
     ro: "Rotește tot mobilierul camerei; pereții, ușile și ferestrele rămân pe loc.",
     en: "Turns all the furniture in the room; walls, doors and windows stay put.",
     nl: "Draait alle meubels in de kamer; muren, deuren en ramen blijven staan.",
+  },
+  mirror: { ro: "Oglindește", en: "Mirror", nl: "Spiegelen" },
+  mirrorHint: {
+    ro: "Mută tot mobilierul în oglindă, stânga cu dreapta; pereții, ușile și ferestrele rămân pe loc.",
+    en: "Mirrors all the furniture, left to right; walls, doors and windows stay put.",
+    nl: "Spiegelt alle meubels, links naar rechts; muren, deuren en ramen blijven staan.",
   },
   suggestion: {
     ro: "La {angle} se potrivește mai bine cu pereții.",

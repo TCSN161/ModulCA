@@ -16,7 +16,7 @@ import type { WallSide, WallType, WallThickness, WallConfigs, ModuleConfig } fro
 import { getEffectiveThickness, WALL_THICKNESS_SPECS } from "../../store";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
-import { getPreset, getPresetsForType, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { getPreset, fallbackPreset, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import StepNav from "../shared/StepNav";
 import MobileStepFooter from "../shared/MobileStepFooter";
 import { useProjectId } from "@/shared/hooks/useProjectId";
@@ -84,7 +84,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
 
   const mt = MODULE_TYPES.find((t) => t.id === mod.moduleType);
   const preset = getPreset(mod.moduleType, mod.layoutPreset)
-    || getPresetsForType(mod.moduleType)[0];
+    || fallbackPreset(mod.moduleType);
   const floorMat = FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish);
   const wallMat = WALL_MATERIALS.find((w) => w.id === mod.wallColor);
   const furnitureCount = preset?.furniture.length ?? 0;

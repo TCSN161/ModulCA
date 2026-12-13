@@ -43,6 +43,8 @@ const TAG_RULES: [RegExp, ItemTag[]][] = [
   [/fridge/i, ["fridge", "fixture"]],
   [/kitchen sink|sink cabinet/i, ["sink", "worktop", "fixture"]],
   [/(?<!under-)counter/i, ["counter", "worktop"]],
+  // 2.23: a low fridge has worktop on top
+  [/under-counter fridge/i, ["counter"]],
   [/stove|\bhob\b/i, ["hob", "worktop", "fixture"]],
   [/island/i, ["island"]],
   [/shower/i, ["shower", "fixture"]],
@@ -185,6 +187,8 @@ export interface ModuleLike {
   furnitureOverrides?: Record<string, Record<string, ItemOverride>>;
   /** Quarter turns of the whole layout; missing = 0. */
   layoutRotation?: LayoutRotation;
+  /** 2.23: mirrored west–east before turning; missing = no. */
+  layoutMirrored?: boolean;
   /** 5.12: missing = standard module (2.70 m clear). */
   heightVariant?: HeightVariant;
   /** 5.29: the user's door choices per side (door.ts). */

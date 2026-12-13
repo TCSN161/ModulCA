@@ -3,12 +3,14 @@
  * Room = the standalone module walls with the preset's `needsSolidWall` sides
  * solid (what the picker requires before it offers the preset). No block and
  * no warn allowed; a tip (recommend) is allowed but listed in the snapshot.
- * Fix the preset, never the rule.
+ * Fix the preset, never the rule. The furnishing rules (2.23) are for the
+ * bedrooms people live in; these guest beds stand under a window on purpose.
  */
 import { describe, it, expect } from "vitest";
 import { SMALL_SPACE_LAYOUTS } from "../smallSpaceLayouts";
 import { getPresetsForType } from "../layouts";
 import { checkLayout } from "./check";
+import { ROOM_RULES } from "./rules";
 import { moduleRoom, presetItemToRuleItem, standaloneWalls } from "./adapt";
 import { isPlaceholderLabel } from "../furniturePlaceholders";
 import { variantsForLabel } from "../components/shared/furnitureVariants";
@@ -29,7 +31,7 @@ describe("5.16 small-space presets (R8)", () => {
   it.each(cases)("$name: no block / warn with its solid walls", ({ type, preset }) => {
     const walls = { ...standaloneWalls(type) };
     for (const d of preset.needsSolidWall ?? []) walls[d] = "solid";
-    const v = checkLayout(moduleRoom(type, walls), preset.furniture.map(presetItemToRuleItem));
+    const v = checkLayout(moduleRoom(type, walls), preset.furniture.map(presetItemToRuleItem), ROOM_RULES);
     expect(v.filter((x) => x.severity !== "recommend").map((x) => `${x.ruleId} [${x.items}] ${x.detail}`)).toEqual([]);
   });
 

@@ -2,11 +2,23 @@
 
 exports[`3.12 furniture variant registry > preset slots: which ones take a real variant today (the rest are listed for Chat 5 in NEXT-3) 1`] = `
 [
+  "bedroom/couple/wardrobe",
+  "bedroom/master-bed/nightstand-e",
+  "bedroom/master-wardrobe/wardrobe-1",
+  "bedroom/master-wardrobe/wardrobe-2",
   "bedroom/workspace/chair",
+  "kitchen/dining/chair-s1",
+  "kitchen/dining/chair-s2",
+  "kitchen/dining/table",
+  "kitchen/l-table/table",
+  "kitchen/one-wall/chair-e",
+  "kitchen/one-wall/chair-w",
+  "kitchen/one-wall/table",
   "living/dining-open/chair-s1",
   "living/dining-open/chair-s2",
   "living/dining-open/table",
   "living/dining-six/table",
+  "living/lounge-corner/coffee-table",
   "living/lounge-open/coffee-table",
   "living/lounge/coffee-table",
   "office/dual/chair1",
