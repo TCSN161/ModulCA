@@ -4,7 +4,7 @@
  * 5.38: "no garden" + the three styles, each drawn small on the user's own
  * plot. The choice is kept with the project (viewerPrefs.garden).
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
 import { uiLocale } from "@/features/design/rules/uiText";
 import { useDesignStore } from "@/features/design/store";
@@ -54,11 +54,22 @@ function useThumbs(open: boolean): Partial<Record<GardenStyle, Drawing>> {
   return thumbs;
 }
 
+const PHONE = "(max-width: 767px)";
+const usePhone = () => useSyncExternalStore(
+  (cb) => { const m = window.matchMedia(PHONE); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
+  () => window.matchMedia(PHONE).matches,
+  () => false,
+);
+
 export default function GardenPicker() {
   const lang = uiLocale(useLocale());
-  const [open, setOpen] = useState(true);
   const chosen = useDesignStore((s) => s.viewerPrefs.garden);
-  const setGarden = useDesignStore((s) => s.setGarden);
+  const store = useDesignStore((s) => s.setGarden);
+  const phone = usePhone();
+  // null = by itself: on a phone the panel folds once a garden is chosen, so the 3D view stays free
+  const [byHand, setOpen] = useState<boolean | null>(null);
+  const open = byHand ?? !(phone && chosen);
+  const setGarden = (s: GardenStyle | null) => { store(s); setOpen(null); };
   const layout = useSiteLayout();
   const thumbs = useThumbs(open);
 
@@ -69,7 +80,7 @@ export default function GardenPicker() {
     <section data-testid="garden-picker" aria-label={T.title[lang]} className="max-w-full rounded-xl bg-white/95 p-2 shadow-md backdrop-blur-sm md:max-w-[440px]">
       <div className="flex items-center justify-between gap-3 px-1">
         <h2 className="text-xs font-bold text-brand-teal-800">{T.title[lang]}</h2>
-        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="-my-1 rounded px-2 py-2 text-xs font-medium text-gray-600 underline hover:text-brand-teal-800">
+        <button onClick={() => setOpen(!open)} aria-expanded={open} className="-my-1 rounded px-2 py-2 text-xs font-medium text-gray-600 underline hover:text-brand-teal-800">
           {open ? T.hide[lang] : T.change[lang]}
         </button>
       </div>

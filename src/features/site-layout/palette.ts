@@ -11,6 +11,9 @@ const BASE: GardenColors = {
   hedge: "#5F7F4C", leaf: "#6F9256", crown: "#86A66A", timber: "#7A5A3E", edge: "#B5AC9B",
 };
 
+/** Lawn in 3D: daylight washes the pale paper green of the plan out to grey. */
+export const LAWN_3D = "#8FAE66";
+
 export const COLORS: Record<GardenStyle, GardenColors> = {
   natural: BASE,
   modern: { ...BASE, path: "#D4D2CC", landing: "#CBC9C3", seat: "#BDBAB2", bed: "#9DB184", hedge: "#4F7145", leaf: "#7F9A6B", crown: "#7D9C68", edge: "#A9A79F" },

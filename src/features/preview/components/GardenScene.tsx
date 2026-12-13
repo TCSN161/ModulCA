@@ -17,7 +17,7 @@ import { houseMiddle } from "@/features/site-layout/plot";
 import type { SiteLayout } from "@/features/site-layout/types";
 
 /** Land around the plot. */
-const AROUND = "#b9c7a4";
+const AROUND = "#7f9a5c";
 
 function PickBox({ size, marked, onClick, onContextMenu }: {
   size: [number, number, number];

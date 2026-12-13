@@ -126,7 +126,7 @@ export default function HouseViewer({ readOnly = false, initialView = "exterior"
         )}
 
         {(view === "exterior" || view === "axo") && prefs.garden && !readOnly && (
-          <p className="pointer-events-none absolute bottom-1 left-2 right-2 text-[10px] leading-tight text-gray-600">{GARDEN_TEXT.note[lang]}</p>
+          <p className="pointer-events-none absolute bottom-1 left-2 max-w-[calc(100%-1rem)] rounded bg-white/85 px-2 py-1 text-[11px] leading-tight text-gray-700 md:max-w-xl">{GARDEN_TEXT.note[lang]}</p>
         )}
 
         {showFacadeColors && (

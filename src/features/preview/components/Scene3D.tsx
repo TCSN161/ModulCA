@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import { formatNumber } from "@/shared/lib/format";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera, ContactShadows, Environment } from "@react-three/drei";
@@ -137,9 +137,17 @@ function GrassGrid() {
   );
 }
 
-const DEFAULT_POS = new THREE.Vector3(12, 10, 12);
+const DEFAULT_POS: [number, number, number] = [12, 10, 12];
 
-function ZoomController() {
+/** 5.38: with a garden the view starts further back, so the garden shows too. */
+function gardenPos(modules: { row: number; col: number }[]): [number, number, number] {
+  const span = (v: number[]) => Math.max(...v) - Math.min(...v) + 1;
+  const half = (Math.max(span(modules.map((m) => m.row)), span(modules.map((m) => m.col))) * 3) / 2;
+  const k = (18 + 2.2 * half) / Math.hypot(...DEFAULT_POS);
+  return [DEFAULT_POS[0] * k, DEFAULT_POS[1] * k, DEFAULT_POS[2] * k];
+}
+
+function ZoomController({ home }: { home: [number, number, number] }) {
   const { camera } = useThree();
 
   useEffect(() => {
@@ -149,7 +157,7 @@ function ZoomController() {
       camera.position.addScaledVector(dir, delta);
     };
     const handleReset = () => {
-      camera.position.copy(DEFAULT_POS);
+      camera.position.set(...home);
     };
     window.addEventListener("modulca-zoom", handleZoom);
     window.addEventListener("modulca-reset-view", handleReset);
@@ -157,7 +165,7 @@ function ZoomController() {
       window.removeEventListener("modulca-zoom", handleZoom);
       window.removeEventListener("modulca-reset-view", handleReset);
     };
-  }, [camera]);
+  }, [camera, home]);
 
   return null;
 }
@@ -349,6 +357,7 @@ export default function Scene3D() {
   const [swapSource, setSwapSource] = useState<SwapState>(null);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const garden = useSiteLayout(); // 5.38
+  const home = useMemo(() => (garden && modules.length > 0 ? gardenPos(modules) : DEFAULT_POS), [garden, modules]);
 
   useEffect(() => setWebgl(hasWebGL()), []);
 
@@ -444,8 +453,8 @@ export default function Scene3D() {
         shadows
         className="h-full w-full"
       >
-        <ZoomController />
-        <PerspectiveCamera makeDefault position={[12, 10, 12]} fov={45} />
+        <ZoomController home={home} />
+        <PerspectiveCamera makeDefault position={home} fov={45} />
         <OrbitControls
           enablePan
           enableZoom

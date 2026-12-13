@@ -1,6 +1,6 @@
 /** 5.38: the garden sketch as simple boxes, blobs and flat pieces for 3D. No Three.js here. House frame, y up, ground = 0. */
 import { add, dist, lerp, noise, perp, sub, unit } from "./geometry";
-import { COLORS } from "./palette";
+import { LAWN_3D, COLORS } from "./palette";
 import { rows, strip } from "./planShapes";
 import type { Item, Path, Pt, SiteLayout } from "./types";
 
@@ -22,12 +22,12 @@ export function shade(hex: string, k: number): string {
 
 export function gardenModel(g: SiteLayout): Garden3DModel {
   const C = COLORS[g.style];
-  const m: Garden3DModel = { lawn: { pts: g.frame.plot, y: 0, color: C.lawn }, flats: [], boxes: [], blobs: [], trunks: [] };
+  const m: Garden3DModel = { lawn: { pts: g.frame.plot, y: 0, color: LAWN_3D }, flats: [], boxes: [], blobs: [], trunks: [] };
   const bar = (a: Pt, b: Pt, y: number, h: number, w: number, color: string) =>
     m.boxes.push({ p: [(a[0] + b[0]) / 2, y + h / 2, (a[1] + b[1]) / 2], s: [dist(a, b), h, w], yaw: yawOf(unit(sub(b, a))), color });
 
   for (const p of g.paths) {
-    m.flats.push({ pts: strip(p), y: 0.012, color: g.style === "modern" ? shade(C.lawn, -0.12) : C.path });
+    m.flats.push({ pts: strip(p), y: 0.012, color: g.style === "modern" ? shade(LAWN_3D, -0.12) : C.path });
     if (g.style === "modern") slabs(p, C.path, m.boxes);
   }
   for (const a of g.areas) {
