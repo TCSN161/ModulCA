@@ -89,7 +89,7 @@ describe("POST /api/email/send", () => {
     }
     expect((await post("not json")).status).toBe(400);
     expect((await post("null")).status).toBe(400);
-    expect((await post({ type: "welcome", displayName: "x".repeat(3000) })).status).toBe(413);
+    expect((await post({ type: "welcome", displayName: "x".repeat(30_000) })).status).toBe(413);
     expect(h.sent).toEqual([]);
   });
 

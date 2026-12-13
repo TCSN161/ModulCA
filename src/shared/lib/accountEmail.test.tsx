@@ -20,8 +20,8 @@ const sb = vi.hoisted(() => {
 vi.mock("@/shared/lib/supabase", () => ({ getSupabase: () => sb, isDemoMode: false }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-const fetchMock = vi.fn(async (..._args: [string, RequestInit?]) => new Response("{}", { status: 403 }));
-const callTo = (url: string) => fetchMock.mock.calls.find(([u]) => u.startsWith(url))?.[1];
+const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response("{}", { status: 403 }));
+const callTo = (url: string) => fetchMock.mock.calls.find(([u]) => String(u).startsWith(url))?.[1];
 
 beforeEach(() => {
   fetchMock.mockClear();

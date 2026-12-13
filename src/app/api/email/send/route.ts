@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
+import { readBody } from "@/features/leads/server";
 import { getAuthenticatedUser } from "@/shared/lib/api-auth";
 import { sendPasswordResetConfirmEmail, sendWelcomeEmail } from "@/shared/lib/email";
 import { getSupabaseServer } from "@/shared/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
 
-const MAX_BODY = 2_000;
 const MAX_NAME = 80;
 
 /** Emails a signed-in user can trigger, with the daily limit per account. */
@@ -20,18 +20,6 @@ const isAccountEmail = (v: unknown): v is AccountEmail => typeof v === "string" 
 
 const reply = (body: Record<string, unknown>, status = 200) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
-
-/** Browsers send Origin on POST; it must be our own host. */
-function isSameOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) return true;
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? new URL(req.url).host;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false; // "null" origin
-  }
-}
 
 const memory = new Map<string, number>();
 
@@ -69,20 +57,13 @@ async function underDailyLimit(type: AccountEmail, userId: string): Promise<bool
  */
 export async function POST(req: NextRequest) {
   try {
-    if (!isSameOrigin(req)) return reply({ error: "Forbidden" }, 403);
+    const read = await readBody(req); // same-site JSON only, small body
+    if ("error" in read) return read.error;
+    const body = read.body as { type?: unknown; displayName?: unknown } | null;
 
     const user = await getAuthenticatedUser(req);
     if (!user) return reply({ error: "Authentication required" }, 401);
     if (!user.email || !user.emailConfirmedAt) return reply({ error: "Confirmed email required" }, 403);
-
-    const raw = await req.text();
-    if (raw.length > MAX_BODY) return reply({ error: "Request too large" }, 413);
-    let body: { type?: unknown; displayName?: unknown } | null;
-    try {
-      body = JSON.parse(raw);
-    } catch {
-      return reply({ error: "Invalid JSON" }, 400);
-    }
 
     const type = body?.type;
     if (!isAccountEmail(type)) return reply({ error: "Unknown email type" }, 400);
