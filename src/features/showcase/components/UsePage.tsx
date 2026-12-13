@@ -114,7 +114,7 @@ export default function UsePage({ use }: { use: UseCase }) {
               </p>
               <p className="mt-3 text-sm leading-relaxed text-brand-gray">{t("route.height")}</p>
               {annex && <p className="mt-3 text-sm leading-relaxed text-brand-gray">{t("annexPage.routeNote")}</p>}
-              <p className="mt-3 text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")}</p>
+              <p className="mt-3 text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")} <Link href="/contact" className="underline">{t("route.disclaimerLink")}</Link></p>
             </div>
           </div>
         </section>

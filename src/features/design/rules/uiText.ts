@@ -12,9 +12,9 @@ export const RULE_UI = {
   title: { ro: "Verificare amenajare", en: "Layout check", nl: "Indelingscontrole" },
   draft: { ro: "ciornă", en: "draft", nl: "concept" },
   draftHint: {
-    ro: "Reguli în lucru, nerevizuite încă de arhitect. Doar avertizează, nu blochează.",
-    en: "Draft rules, not yet reviewed by an architect. They warn, they never block.",
-    nl: "Conceptregels, nog niet door een architect gecontroleerd. Ze waarschuwen alleen.",
+    ro: "Reguli orientative, care doar avertizează, nu blochează. Pentru adaptări, poți vorbi cu un specialist din echipa noastră sau dintre colaboratorii noștri.",
+    en: "Indicative rules: they warn, they never block. For changes, you can talk to a specialist from our team or one of our collaborators.",
+    nl: "Indicatieve regels: ze waarschuwen alleen. Voor aanpassingen kun je praten met een specialist uit ons team of een externe specialist met wie we samenwerken.",
   },
   clean: { ro: "Nicio problemă găsită.", en: "No issues found.", nl: "Geen problemen gevonden." },
   measured: { ro: "măsurat", en: "measured", nl: "gemeten" },
