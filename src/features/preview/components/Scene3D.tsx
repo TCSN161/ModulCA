@@ -8,6 +8,8 @@ import { useDesignStore, type ModuleConfig } from "@/features/design/store";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
 import { FLOOR_MATERIALS, WALL_MATERIALS } from "@/features/design/layouts";
 import * as THREE from "three";
+import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
+import GardenScene from "./GardenScene";
 import { hasWebGL, WebGLBoundary } from "@/shared/lib/webgl";
 
 const MODULE_SIZE = 3;
@@ -346,6 +348,7 @@ export default function Scene3D() {
   const [contextMenu, setContextMenu] = useState<ContextMenuState>(null);
   const [swapSource, setSwapSource] = useState<SwapState>(null);
   const [webgl, setWebgl] = useState<boolean | null>(null);
+  const garden = useSiteLayout(); // 5.38
 
   useEffect(() => setWebgl(hasWebGL()), []);
 
@@ -389,6 +392,26 @@ export default function Scene3D() {
   const maxCol = modules.length > 0 ? Math.max(...modules.map((m) => m.col)) : 0;
   const centerX = ((minCol + maxCol) / 2) * MODULE_SIZE;
   const centerZ = ((minRow + maxRow) / 2) * MODULE_SIZE;
+
+  const handlePick = (mod: ModuleConfig, nativeEvent: MouseEvent) => {
+    // If we're in swap mode, complete the swap
+    if (swapSource) {
+      if (swapSource.row !== mod.row || swapSource.col !== mod.col) {
+        swapModules(swapSource, { row: mod.row, col: mod.col });
+      }
+      setSwapSource(null);
+      return;
+    }
+    setSelectedModule({ row: mod.row, col: mod.col });
+    const canvas = (nativeEvent.target as HTMLElement)?.closest?.("canvas");
+    const rect = canvas?.getBoundingClientRect();
+    if (rect) {
+      setClickPos({
+        x: nativeEvent.clientX - rect.left,
+        y: nativeEvent.clientY - rect.top,
+      });
+    }
+  };
 
   const selectedMod = selectedModule
     ? modules.find((m) => m.row === selectedModule.row && m.col === selectedModule.col)
@@ -435,11 +458,13 @@ export default function Scene3D() {
         {/* Lighting */}
         <ambientLight intensity={0.5} />
         <directionalLight
+          key={garden ? "garden" : "plain"}
           position={[10, 15, 10]}
           intensity={1.2}
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
+          {...(garden ? { "shadow-camera-left": -18, "shadow-camera-right": 18, "shadow-camera-top": 18, "shadow-camera-bottom": -18, "shadow-camera-far": 60, "shadow-normalBias": 0.04 } : {})}
         />
 
         {/* Sky / environment */}
@@ -448,23 +473,28 @@ export default function Scene3D() {
         <Environment preset="park" background={false} />
 
         {/* Grass ground */}
-        <GrassGround />
-        <GrassGrid />
+        {!garden && <GrassGround />}
+        {!garden && <GrassGrid />}
+        {garden && (
+          <GardenScene modules={modules} layout={garden} selected={selectedModule} onPick={handlePick} onMenu={(m, e) => handleContextMenu(m.row, m.col, e)} />
+        )}
 
         {/* Invisible click catcher for deselection */}
         <ClickCatcher onDeselect={handleDeselect} />
 
         {/* Contact shadows */}
-        <ContactShadows
-          position={[0, 0, 0]}
-          opacity={0.3}
-          scale={30}
-          blur={2}
-          far={10}
-        />
+        {!garden && (
+          <ContactShadows
+            position={[0, 0, 0]}
+            opacity={0.3}
+            scale={30}
+            blur={2}
+            far={10}
+          />
+        )}
 
         {/* Module boxes */}
-        {modules.map((mod) => {
+        {!garden && modules.map((mod) => {
           const mt = MODULE_TYPES.find((m) => m.id === mod.moduleType);
           const color = mt?.color || "#888";
           const x = mod.col * MODULE_SIZE - centerX;
@@ -478,25 +508,7 @@ export default function Scene3D() {
               position={[x, 0, z]}
               color={color}
               isSelected={isSelected}
-              onClick={(nativeEvent: MouseEvent) => {
-                // If we're in swap mode, complete the swap
-                if (swapSource) {
-                  if (swapSource.row !== mod.row || swapSource.col !== mod.col) {
-                    swapModules(swapSource, { row: mod.row, col: mod.col });
-                  }
-                  setSwapSource(null);
-                  return;
-                }
-                setSelectedModule({ row: mod.row, col: mod.col });
-                const canvas = (nativeEvent.target as HTMLElement)?.closest?.("canvas");
-                const rect = canvas?.getBoundingClientRect();
-                if (rect) {
-                  setClickPos({
-                    x: nativeEvent.clientX - rect.left,
-                    y: nativeEvent.clientY - rect.top,
-                  });
-                }
-              }}
+              onClick={(nativeEvent: MouseEvent) => handlePick(mod, nativeEvent)}
               onContextMenu={(nativeEvent: MouseEvent) => handleContextMenu(mod.row, mod.col, nativeEvent)}
             />
           );

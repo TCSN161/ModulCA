@@ -1,0 +1,179 @@
+/** 5.38: placement rules of the garden sketch, on houses and annexes, several plots and all styles. */
+import { describe, expect, it } from "vitest";
+import { cleanViewerPrefs } from "@/features/design/viewerPrefs";
+import { useDesignStore, type ModuleConfig } from "@/features/design/store";
+import { moduleOrigin } from "@/features/design/sharedWalls";
+import { presentationT } from "@/features/presentation/i18n";
+import { siteText } from "@/features/presentation/plan/planTexts";
+import { sitePlanDrawing } from "@/features/presentation/plan/sitePlan";
+import { generateDesign } from "@/features/wizard/generator";
+import { pathBlobs } from "./board";
+import { D, DIMS } from "./dims";
+import { exitsOf, outFrom } from "./exits";
+import { generateSite } from "./generate";
+import { box, dist, dot, gap, insetIn, pointToSegment, rectAt, sub, unit, type Blob } from "./geometry";
+import { gardenModel } from "./model3d";
+import { withDefaultWalls } from "./testDesigns";
+import { GARDEN_TEXT, STYLE_HINT, STYLE_TEXT } from "./text";
+import { GARDEN_STYLES, type Pt, type SiteLayout } from "./types";
+
+const LAT = 46.77;
+const plot = (pts: Pt[]) => pts.map(([x, y]) => ({ lat: LAT - y / 111_320, lng: 23.6 + x / (111_320 * Math.cos((LAT * Math.PI) / 180)) }));
+const house = (n: number, terrace: boolean) => generateDesign({
+  householdSize: 4, bedroomsRequested: 3, targetModuleCount: n, budgetLevel: "moderate", stylePreference: "scandinavian", floors: 1, wantsTerrace: terrace,
+}).modules;
+const annex = (...types: string[]) => withDefaultWalls(types.map((moduleType, col) => ({ row: 0, col, moduleType })));
+
+const DESIGNS: Record<string, ModuleConfig[]> = {
+  "house 9 + terrace": house(9, true), "house 6": house(6, false),
+  sauna: annex("sauna"), "office + terrace": annex("garden-office", "terrace"), kitchen: annex("summer-kitchen"),
+  studio: annex("artist-studio"), gazebo: annex("gazebo"), "lounge 2": annex("garden-lounge", "garden-lounge"), workshop: annex("workshop"),
+};
+const PLOTS: Record<string, { polygon: { lat: number; lng: number }[]; rotationDeg: number }> = {
+  none: { polygon: [], rotationDeg: 0 },
+  "30 × 40": { polygon: plot([[0, 0], [30, 0], [30, 40], [0, 40]]), rotationDeg: 0 },
+  "uneven, turned": { polygon: plot([[0, 0], [30, 3], [34, 38], [2, 42]]), rotationDeg: 25 },
+  "clockwise corner order": { polygon: plot([[0, 40], [30, 40], [30, 0], [0, 0]]), rotationDeg: 90 },
+  "L-shaped": { polygon: plot([[0, 0], [40, 0], [40, 40], [22, 40], [22, 30], [0, 30]]), rotationDeg: 0 },
+};
+const CASES = Object.entries(DESIGNS).flatMap(([d, modules]) => Object.entries(PLOTS).flatMap(([p, site]) =>
+  GARDEN_STYLES.map((style) => ({ name: `${d} · ${p} · ${style}`, modules, style, g: generateSite({ modules, ...site }, style)! }))));
+
+const modulesOf = (m: ModuleConfig[]): Blob[] => m.map((c) => { const { x, z } = moduleOrigin(c.row, c.col); return { pts: box(x, z, x + 3, z + 3), r: 0 }; });
+/** Everything that stands or lies on the ground, with a name. */
+const elements = (g: SiteLayout): { name: string; blob: Blob }[] => [
+  ...g.areas.map((a) => ({ name: a.kind, blob: { pts: a.pts, r: 0 } })),
+  ...g.paths.flatMap((p) => pathBlobs({ ...p, pts: p.pts.slice(p.main ? 1 : 0) }).map((blob) => ({ name: "path", blob }))),
+  ...g.barriers.map((b) => ({ name: b.kind, blob: { pts: [b.a, b.b], r: b.width / 2 } })),
+  ...g.plants.map((p) => ({ name: p.kind, blob: { pts: [p.at], r: p.kind === "shrub" ? 0 : 0.12 } })),
+  ...g.items.filter((i) => i.kind !== "step").map((i) => ({ name: i.kind, blob: { pts: rectAt(i.at, i.w, i.d, [Math.cos(i.rot), -Math.sin(i.rot)]), r: 0 } })),
+];
+
+describe.each(CASES)("$name", ({ modules, g }) => {
+  it("overlaps no module or terrace and stays inside the plot", () => {
+    for (const e of elements(g)) {
+      for (const m of modulesOf(modules)) expect(gap(e.blob, m), `${e.name} on a module`).toBeGreaterThanOrEqual(-1e-6);
+      expect(insetIn(e.blob, g.frame.plot), `${e.name} outside the plot`).toBeGreaterThan(-1e-6);
+    }
+  });
+
+  it("reaches every outside door from the gate", () => {
+    expect(g.unreached).toBe(0);
+    expect(g.gate).not.toBeNull();
+    expect(g.exits.length).toBeGreaterThan(0);
+    // paving that hangs together: start at the gate, add what touches
+    const paved: Blob[] = [...g.paths.flatMap(pathBlobs), ...g.areas.filter((a) => a.kind === "landing").map((a) => ({ pts: a.pts, r: 0 }))];
+    const joined: Blob[] = [{ pts: [g.gate!.at], r: 0.1 }];
+    for (let grown = true; grown;) {
+      grown = false;
+      for (const b of paved) if (!joined.includes(b) && joined.some((j) => gap(j, b) <= 1e-6)) { joined.push(b); grown = true; }
+    }
+    for (const e of g.exits) expect(joined.some((j) => gap(j, { pts: [outFrom(e, 0.5)], r: 0 }) <= 0), `${e.moduleType} ${e.side}`).toBe(true);
+  });
+
+  it("keeps doors and paths free of planting and furniture", () => {
+    const ways: Blob[] = [...g.paths.filter((p) => p.main).flatMap(pathBlobs), ...g.areas.filter((a) => a.kind === "landing").map((a) => ({ pts: a.pts, r: 0 }))];
+    for (const e of elements(g)) {
+      if (["path", "landing", "parking"].includes(e.name)) continue;
+      for (const w of ways) expect(gap(e.blob, w), e.name).toBeGreaterThan(-1e-6);
+    }
+  });
+
+  it("trees: distance to buildings and boundary, no shade from the south", () => {
+    const h = modulesOf(modules), south: Pt = [-g.frame.north[0], -g.frame.north[1]];
+    const xs = h.flatMap((b) => b.pts.map((p) => p[0])), zs = h.flatMap((b) => b.pts.map((p) => p[1]));
+    const mid: Pt = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+    for (const t of g.plants.filter((p) => p.kind !== "shrub")) {
+      const large = t.kind === "tree-large";
+      for (const m of h) expect(gap({ pts: [t.at], r: 0 }, m)).toBeGreaterThanOrEqual(large ? D.treeLargeToBuilding : D.treeSmallToBuilding);
+      expect(insetIn({ pts: [t.at], r: 0 }, g.frame.plot)).toBeGreaterThanOrEqual(large ? D.treeLargeToBoundary : D.treeSmallToBoundary);
+      if (large) expect(dot(unit(sub(t.at, mid)), south)).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it("is the sketch of its style", () => {
+    const kinds = new Set<string>(elements(g).map((e) => e.name));
+    expect(kinds).toContain("seat");
+    expect(kinds).toContain("light");
+    if (g.style === "natural") expect(kinds).not.toContain("hedge");
+    else expect(kinds).toContain("hedge");
+    if (g.style === "family") { expect(kinds).toContain("veg"); expect(kinds).toContain("swing"); }
+    expect(g.plants.some((p) => p.kind !== "shrub")).toBe(true);
+  });
+});
+
+describe("rules per use", () => {
+  it("same input, same garden", () => {
+    const input = { modules: DESIGNS.sauna, ...PLOTS["uneven, turned"] };
+    expect(generateSite(input, "natural")).toEqual(generateSite(input, "natural"));
+  });
+  it("sauna always has a screen; only houses get a parking place", () => {
+    for (const c of CASES) {
+      if (c.name.startsWith("sauna")) expect(c.g.barriers.some((b) => b.kind === "screen"), c.name).toBe(true);
+      expect(c.g.areas.some((a) => a.kind === "parking"), c.name).toBe(c.name.startsWith("house"));
+    }
+  });
+  it("the artist studio keeps its north light", () => {
+    const { x, z } = moduleOrigin(0, 0);
+    for (const c of CASES.filter((k) => k.name.startsWith("studio"))) for (const p of c.g.plants) {
+      if (p.kind === "shrub") continue;
+      const v = sub(p.at, [x + 1.5, z + 1.5]);
+      if (dist(v, [0, 0]) < 14) expect(dot(unit(v), c.g.frame.north), c.name).toBeLessThanOrEqual(0.6);
+    }
+  });
+  it("a door that opens onto the terrace is reached over the terrace", () => {
+    const exits = exitsOf(DESIGNS["house 9 + terrace"], [0, -1]);
+    expect(exits.filter((e) => e.kind === "terrace")).toHaveLength(1);
+    expect(exits[0].kind).toBe("door");
+  });
+  it("a plot that is too small does not break: what does not fit is left out", () => {
+    for (const style of GARDEN_STYLES) for (const s of [3.5, 6, 9]) {
+      const g = generateSite({ modules: DESIGNS.sauna, polygon: plot([[0, 0], [s, 0], [s, s], [0, s]]), rotationDeg: 0 }, style)!;
+      for (const e of elements(g)) expect(insetIn(e.blob, g.frame.plot)).toBeGreaterThan(-1e-6);
+    }
+    expect(generateSite({ modules: [], polygon: [], rotationDeg: 0 }, "modern")).toBeNull();
+  });
+  it("a very large plot keeps the garden near the house and the model small", () => {
+    const g = generateSite({ modules: DESIGNS["house 9 + terrace"], polygon: plot([[0, 0], [150, 0], [150, 200], [0, 200]]), rotationDeg: 0 }, "natural")!;
+    expect(g.unreached).toBe(0);
+    const m = gardenModel(g);
+    expect(m.blobs.length + m.boxes.length).toBeLessThan(1500);
+  });
+});
+
+describe("drawing, storage, words", () => {
+  const t = siteText(presentationT("ro"));
+  const modules = DESIGNS.sauna;
+  it("no garden = the drawing of before; with one, the example plot is named", () => {
+    const before = sitePlanDrawing(modules, [], 0, t);
+    expect(sitePlanDrawing(modules, [], 0, t, null)).toEqual(before);
+    const d = sitePlanDrawing(modules, [], 0, t, generateSite({ modules, polygon: [], rotationDeg: 0 }, "modern"));
+    const words = d.shapes.flatMap((s) => (s.k === "text" ? [s.text] : []));
+    expect(words).toContain("Teren exemplu");
+    expect(words).toContain("Anexă");
+  });
+  it("draws the garden on the plot of the map, turned like the house", () => {
+    const { polygon, rotationDeg } = PLOTS["uneven, turned"];
+    const d = sitePlanDrawing(modules, polygon, rotationDeg, t, generateSite({ modules, polygon, rotationDeg }, "modern"));
+    const [boundary, ...rest] = d.shapes.flatMap((s) => (s.k === "poly" ? [s] : []));
+    const hedges = rest.filter((s) => s.fill === "#4F7145");
+    expect(hedges.length).toBeGreaterThan(3);
+    for (const p of hedges.flatMap((s) => s.pts)) {
+      const edge = Math.min(...boundary.pts.map((a, i) => pointToSegment(p, a, boundary.pts[(i + 1) % boundary.pts.length])));
+      expect(edge).toBeLessThan(1.1);
+    }
+  });
+  it("the choice is stored with the viewer settings and cleaned on load", () => {
+    expect(cleanViewerPrefs({ garden: "modern" })).toEqual({ garden: "modern" });
+    expect(cleanViewerPrefs({ garden: "jungle" })).toEqual({});
+    expect(cleanViewerPrefs({})).toEqual({});
+    useDesignStore.getState().setGarden("family");
+    expect(useDesignStore.getState().viewerPrefs.garden).toBe("family");
+    useDesignStore.getState().setGarden(null);
+    expect("garden" in useDesignStore.getState().viewerPrefs).toBe(false);
+  });
+  it("every text has RO, EN and NL; every dimension names its source", () => {
+    for (const x of [...Object.values(GARDEN_TEXT), ...Object.values(STYLE_TEXT), ...Object.values(STYLE_HINT)]) for (const l of ["ro", "en", "nl"] as const) expect(x[l]).toBeTruthy();
+    for (const d of Object.values(DIMS)) expect(d.source).toMatch(/^(Neufert p\. \d+|OWN|CC)/);
+  });
+});

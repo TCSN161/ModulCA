@@ -6,7 +6,7 @@
  */
 import { useCallback, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useAuthStore } from "@/features/auth/store";
 import { useModuleText } from "@/i18n/useModuleText";
 import { toJpegDataUrl } from "../render/renderImage";
@@ -18,6 +18,9 @@ import { buildHouse, SIDES } from "./houseModel";
 import type { ViewerCapture } from "./ViewerCanvas";
 import { moduleAt, type WalkInput } from "./walkModel";
 import { WalkPad } from "./WalkPad";
+import { uiLocale } from "../../rules/uiText";
+import { GARDEN_TEXT, STYLE_HINT, STYLE_TEXT } from "@/features/site-layout/text";
+import { GARDEN_STYLES } from "@/features/site-layout/types";
 
 const ViewerCanvas = dynamic(() => import("./ViewerCanvas"), { ssr: false });
 
@@ -32,6 +35,8 @@ export default function HouseViewer({ readOnly = false, initialView = "exterior"
   const modules = useDesignStore((s) => s.modules);
   const prefs = useDesignStore((s) => s.viewerPrefs);
   const setFacade = useDesignStore((s) => s.setFacadeColor);
+  const setGarden = useDesignStore((s) => s.setGarden);
+  const lang = uiLocale(useLocale());
   const saveView = useDesignStore((s) => s.saveViewForRender);
   const structureAllowed = useAuthStore((s) => s.canAccess("structureView"));
 
@@ -120,6 +125,10 @@ export default function HouseViewer({ readOnly = false, initialView = "exterior"
           </div>
         )}
 
+        {(view === "exterior" || view === "axo") && prefs.garden && !readOnly && (
+          <p className="pointer-events-none absolute bottom-1 left-2 right-2 text-[10px] leading-tight text-gray-600">{GARDEN_TEXT.note[lang]}</p>
+        )}
+
         {showFacadeColors && (
           <div className="absolute left-2 top-2 flex flex-col gap-1.5" role="group" aria-label={t("facadeColor")}>
             {FACADE_COLORS.map((f) => (
@@ -152,8 +161,16 @@ export default function HouseViewer({ readOnly = false, initialView = "exterior"
       </div>
 
       {/* options of the current view */}
-      {!locked && (view === "facade" || view === "section" || view === "interior" || view === "rooms" || view === "structure") && (
+      {!locked && (view === "exterior" || view === "axo" || view === "facade" || view === "section" || view === "interior" || view === "rooms" || view === "structure") && (
         <div className="flex shrink-0 gap-1.5 overflow-x-auto px-3 pt-2 md:justify-center">
+          {(view === "exterior" || view === "axo") && !readOnly && (
+            <>
+              <button onClick={() => setGarden(null)} aria-pressed={!prefs.garden} className={chip(!prefs.garden)}>{GARDEN_TEXT.none[lang]}</button>
+              {GARDEN_STYLES.map((s) => (
+                <button key={s} onClick={() => setGarden(s)} aria-pressed={prefs.garden === s} title={STYLE_HINT[s][lang]} className={chip(prefs.garden === s)}>{STYLE_TEXT[s][lang]}</button>
+              ))}
+            </>
+          )}
           {view === "facade" && SIDES.map((s) => (
             <button key={s} onClick={() => setSide(s)} aria-pressed={side === s} className={chip(side === s)}>{t(`side.${s}`)}</button>
           ))}

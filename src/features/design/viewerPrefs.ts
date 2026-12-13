@@ -4,6 +4,8 @@
  * stored, never images. Missing = nothing chosen (old projects unchanged).
  */
 
+import { isGardenStyle, type GardenStyle } from "@/features/site-layout/types";
+
 export type ViewId = "plan" | "exterior" | "interior" | "rooms" | "facade" | "section" | "axo" | "structure";
 export const VIEW_IDS: ViewId[] = ["plan", "exterior", "interior", "rooms", "facade", "section", "axo", "structure"];
 
@@ -39,6 +41,8 @@ export interface SavedView {
 export interface ViewerPrefs {
   facade?: string;
   savedViews?: SavedView[];
+  /** 5.38: garden sketch around the modules; missing = none. */
+  garden?: GardenStyle;
 }
 
 export const MAX_SAVED_VIEWS = 12;
@@ -68,9 +72,10 @@ const vec3 = (v: unknown): v is [number, number, number] =>
 /** Load guard: unknown shapes are dropped, valid entries kept. */
 export function cleanViewerPrefs(v: unknown): ViewerPrefs {
   if (!v || typeof v !== "object") return {};
-  const { facade, savedViews } = v as Record<string, unknown>;
+  const { facade, savedViews, garden } = v as Record<string, unknown>;
   const out: ViewerPrefs = {};
   if (FACADE_COLORS.some((f) => f.id === facade)) out.facade = facade as string;
+  if (isGardenStyle(garden)) out.garden = garden;
   if (Array.isArray(savedViews)) {
     const ok = (savedViews as Partial<SavedView>[]).filter(
       (s) => !!s && typeof s.id === "string" && VIEW_IDS.includes(s.view as ViewId) && vec3(s.position) && vec3(s.target),
