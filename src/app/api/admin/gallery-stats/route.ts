@@ -2,19 +2,27 @@
  * GET /api/admin/gallery-stats
  *
  * Aggregated analytics from public_renders — used by /admin/gallery.
+ * Admins only (Bearer, see shared/server/admin.ts).
  * Reads the whole table (cheap — it's bounded by max_active + max_hall + archives),
  * returns summary blocks + time series data.
  */
 
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { isAdminRequest } from "@/shared/server/admin";
 
 export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!(await isAdminRequest(req))) {
+    return NextResponse.json({ error: "Admin account required" }, { status: 403, headers: NO_STORE });
+  }
+
   if (!SUPABASE_URL || !SERVICE_KEY) {
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
   }
@@ -107,5 +115,5 @@ export async function GET() {
       .sort((a, b) => (b.avg as number) - (a.avg as number))
       .slice(0, 20),
     generatedAt: new Date().toISOString(),
-  });
+  }, { headers: NO_STORE });
 }

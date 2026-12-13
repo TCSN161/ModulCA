@@ -162,7 +162,7 @@ Each task has:
 | A2 | **Verify Stripe webhooks in live mode** | S | Todo | After A1. Create live webhook endpoint, update STRIPE_WEBHOOK_SECRET |
 | A3 | **Sentry DSN setup** | S | Todo | Create sentry.io project, copy DSN to env. SDK already installed |
 | A4 | **Vercel env vars sync** | M | Todo | Push all .env.local vars to Vercel production environment |
-| A5 | **Test email delivery end-to-end** | S | Todo | Send test welcome email via /api/email/send. Resend domain is verified ✅ |
+| A5 | **Test email delivery end-to-end** | S | Todo | Register a test account and check the welcome email (/api/email/send needs a signed-in user). Resend domain is verified ✅ |
 | A6 | **Run ops:check on production** | S | Todo | After A4. Hit /api/health on modulca.eu and verify all green |
 
 ### Chat B — Frontend QA

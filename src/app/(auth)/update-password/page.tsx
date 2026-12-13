@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { requestAccountEmail } from "@/shared/lib/accountEmail";
 import { getSupabase, isDemoMode } from "@/shared/lib/supabase";
 import { Lock, CheckCircle } from "lucide-react";
 
@@ -84,15 +85,7 @@ export default function UpdatePasswordPage() {
       setSuccess(true);
 
       // Send password-updated confirmation email (fire-and-forget)
-      sb.auth.getUser().then(({ data }) => {
-        if (data?.user?.email) {
-          fetch("/api/email/send", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ type: "password_reset_confirm", to: data.user.email }),
-          }).catch(() => { /* non-blocking */ });
-        }
-      });
+      void requestAccountEmail("password_reset_confirm");
 
       // Redirect to dashboard after 2 seconds
       setTimeout(() => router.push("/dashboard"), 2000);

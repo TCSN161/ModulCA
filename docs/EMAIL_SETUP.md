@@ -95,11 +95,6 @@ later without losing any mail.
 
 Once Cloudflare routing is active, run:
 
-```bash
-# Resend can confirm delivery (I did this at 12:08 today):
-curl -X POST https://www.modulca.eu/api/email/send \
-  -H "Content-Type: application/json" \
-  -d '{"type":"welcome","to":"contact@modulca.eu","displayName":"Test"}'
-```
-
-You should see the welcome email in your Gmail via Cloudflare forwarding.
+1. Send a message from your own mailbox to `contact@modulca.eu`; it should arrive in Gmail via Cloudflare forwarding.
+2. For the app's own emails, register a test account (welcome email) or change its password (confirmation email).
+   `/api/email/send` needs a signed-in user and writes only to that user's confirmed address.
