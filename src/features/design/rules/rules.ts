@@ -20,13 +20,15 @@
  * (BED-05 needs 60, adapt.ts sets doorType); movable seats (stools, chairs)
  * stay floor obstacles for KIT-01, GEN-05 and GEN-07.
  */
+import { FURNISHING_RULES } from "./furnishingRules";
 import type { LayoutRule } from "./types";
 
 export const FLOOR_OBSTACLE_MAX_BASE = 100;
 export const FLAT_HEIGHT = 5;
 export const TOLERANCE = 2;
 
-export const LAYOUT_RULES: LayoutRule[] = [
+/** The rules the walls of a house are chosen with (houseWalls.ts). */
+export const ROOM_RULES: LayoutRule[] = [
   // ── 1. Already enforced by layouts.overlap.test.ts ─────────────────
   {
     id: "GEN-01", rooms: "any", severity: "block",
@@ -355,6 +357,9 @@ export const LAYOUT_RULES: LayoutRule[] = [
   },
 ];
 
+/** Every rule, in the order findings are listed. */
+export const LAYOUT_RULES: LayoutRule[] = [...ROOM_RULES, ...FURNISHING_RULES];
+
 /**
  * 5.13: R1b §4.2 rules not coded — the model lacks the data. SAU-01 cabin
  * footprint and SAU-04 headroom above the upper bench need the cabin as its own
@@ -365,4 +370,4 @@ export const LAYOUT_RULES: LayoutRule[] = [
 export const R1B_DEFERRED_RULE_IDS = ["SAU-01", "SAU-04", "WSH-02", "OFF-04", "GYM-01", "GYM-02", "SUM-03"];
 
 /** Rules R1 §12 puts later: the model lacks the data they need. */
-export const DEFERRED_RULE_IDS = ["GEN-11", "GEN-12", "BTH-05", "BTH-06", "KIT-06", "KIT-09"];
+export const DEFERRED_RULE_IDS = ["GEN-11", "GEN-12", "BTH-05", "BTH-06", "KIT-09"];

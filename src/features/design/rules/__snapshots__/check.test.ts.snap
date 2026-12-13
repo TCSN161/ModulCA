@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`58 presets (26 rooms incl. rest-120 5.10b + passage A2 + 12 annex 5.12/5.27 + 8 small-space 5.16 + 5 module renders + 5 E1 5.19 + 2 open day 8.05) against the rules > violation list (snapshot = open questions for Costin) 1`] = `
+exports[`67 presets (26 rooms incl. rest-120 5.10b + passage A2 + 12 annex 5.12/5.27 + 8 small-space 5.16 + 5 module renders + 5 E1 5.19 + 2 open day 8.05) against the rules > violation list (snapshot = open questions for Costin) 1`] = `
 {
   "artist-studio/drawing": [],
   "artist-studio/easel": [],
@@ -18,6 +18,7 @@ exports[`58 presets (26 rooms incl. rest-120 5.10b + passage A2 + 12 annex 5.12/
   ],
   "bedroom/alcove-guest": [
     "GEN-07 block [wardrobe] top 220 cm within 40 cm of the window on side 1",
+    "BED-01 warn [bed] bed head on the wall of a window (side 3)",
   ],
   "bedroom/bunk": [
     "GEN-07 block [bunk] top 175 cm within 40 cm of the window on side 0",
@@ -25,22 +26,63 @@ exports[`58 presets (26 rooms incl. rest-120 5.10b + passage A2 + 12 annex 5.12/
     "GEN-07 block [wardrobe] top 220 cm within 40 cm of the window on side 1",
     "GEN-13 block [bunk] backed onto a window on side 1, not a solid wall",
     "GEN-13 block [wardrobe] backed onto a window on side 1, not a solid wall",
+    "BED-01 warn [bunk] bed head on the wall of a window (side 1)",
+  ],
+  "bedroom/couple": [
+    "GEN-03 block [bed] in the swing zone of the door on side 2",
+    "GEN-04 block [bed] bed within 90 cm straight in from the door on side 2",
+    "GEN-05 block [bed] from the door on side 2 to bed: widest clear path 50 cm",
+    "GEN-05 block [wardrobe] from the door on side 2 to wardrobe: widest clear path 50 cm",
+    "GEN-07 block [wardrobe] top 220 cm within 40 cm of the window on side 0",
+    "GEN-07 block [wardrobe] top 220 cm within 40 cm of the window on side 1",
+    "GEN-13 block [wardrobe] backed onto a window on side 0, not a solid wall",
+    "BED-01 warn [bed] bed head on the wall of a window (side 0)",
+  ],
+  "bedroom/master-bed": [
+    "GEN-03 block [bed] in the swing zone of the door on side 2",
+    "GEN-04 block [bed] bed within 90 cm straight in from the door on side 2",
+    "GEN-05 block [bed] from the door on side 2 to bed: widest clear path 50 cm",
+    "BED-01 warn [bed] bed head on the wall of a window (side 0)",
+    "PRG-02 warn [] no wardrobe",
+  ],
+  "bedroom/master-wardrobe": [
+    "GEN-07 block [wardrobe-1] top 220 cm within 40 cm of the window on side 0",
+    "GEN-07 block [wardrobe-1] top 220 cm within 40 cm of the window on side 1",
+    "GEN-07 block [wardrobe-2] top 220 cm within 40 cm of the window on side 1",
+    "GEN-13 block [wardrobe-1] backed onto a window on side 1, not a solid wall",
+    "GEN-13 block [wardrobe-2] backed onto a window on side 1, not a solid wall",
+    "PRG-02 warn [] no bed of 90 × 200",
   ],
   "bedroom/rest": [
     "GEN-04 warn [bed] bed within 120 cm straight in from the door on side 2",
     "GEN-07 block [wardrobe] top 220 cm within 40 cm of the window on side 1",
+    "BED-01 warn [bed] bed head on the wall of a window (side 3)",
   ],
   "bedroom/rest-120": [
     "GEN-07 block [wardrobe] top 220 cm within 40 cm of the window on side 1",
+    "BED-01 warn [bed] bed head on the wall of a window (side 3)",
   ],
-  "bedroom/social": [],
-  "bedroom/twin-guest": [],
+  "bedroom/social": [
+    "BED-01 warn [daybed] bed head on the wall of a window (side 3)",
+    "PRG-02 warn [] no wardrobe",
+  ],
+  "bedroom/twin-guest": [
+    "BED-01 warn [bed-w] bed head on the wall of a window (side 0)",
+    "BED-01 warn [bed-e] bed head on the wall of a window (side 0)",
+    "PRG-02 warn [bed-w,bed-e] no bed of 90 × 200",
+    "PRG-02 warn [] no wardrobe",
+  ],
   "bedroom/window-bed": [
     "GEN-04 warn [bed] bed within 120 cm straight in from the door on side 2",
+    "BED-01 warn [bed] bed head on the wall of a window (side 3)",
+    "PRG-02 warn [] no wardrobe",
   ],
   "bedroom/workspace": [
     "GEN-07 block [bookshelf] top 180 cm within 40 cm of the window on side 1",
     "GEN-13 block [bookshelf] backed onto a window on side 1, not a solid wall",
+    "BED-01 warn [bed] bed head on the wall of a window (side 0)",
+    "PRG-02 warn [bed] no bed of 90 × 200",
+    "PRG-02 warn [] no wardrobe",
   ],
   "garden-lounge/dining": [],
   "garden-lounge/sofa": [],
@@ -57,22 +99,57 @@ exports[`58 presets (26 rooms incl. rest-120 5.10b + passage A2 + 12 annex 5.12/
   "hallway/entry": [],
   "hallway/gallery": [],
   "hallway/passage": [],
+  "kitchen/dining": [],
   "kitchen/galley": [
     "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 0",
     "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 3",
     "GEN-13 block [fridge] backed onto a window on side 3, not a solid wall",
+    "KIT-06 warn [stove] worktop on the narrower side of the hob",
+    "KIT-07 warn [stove] under the window on side 0",
   ],
   "kitchen/island": [
     "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 0",
     "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 3",
     "GEN-13 block [fridge] backed onto a window on side 0, not a solid wall",
+    "KIT-08 block [stove,sink] worktop between hob and sink",
+    "KIT-06 warn [stove] worktop on the narrower side of the hob",
+    "KIT-07 warn [stove] under the window on side 0",
   ],
   "kitchen/l-shape": [
     "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 0",
     "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 3",
     "GEN-13 block [fridge] backed onto a window on side 0, not a solid wall",
+    "KIT-08 block [stove,sink] worktop between hob and sink",
+    "KIT-06 warn [stove] worktop on the narrower side of the hob",
+    "KIT-07 warn [stove] under the window on side 0",
   ],
-  "kitchen/u-shape": [],
+  "kitchen/l-table": [
+    "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 1",
+    "GEN-13 block [fridge] backed onto a window on side 1, not a solid wall",
+    "KIT-07 warn [stove] under the window on side 1",
+  ],
+  "kitchen/one-wall": [
+    "GEN-03 block [table] in the swing zone of the door on side 2",
+    "GEN-03 block [chair-w] in the swing zone of the door on side 2",
+    "GEN-05 block [stove] from the door on side 2 to stove: widest clear path 0 cm",
+    "GEN-05 block [fridge] from the door on side 2 to fridge: widest clear path 0 cm",
+    "GEN-05 block [sink] from the door on side 2 to sink: widest clear path 0 cm",
+    "KIT-07 warn [stove] under the window on side 0",
+  ],
+  "kitchen/two-walls": [
+    "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 0",
+    "GEN-07 block [fridge] top 185 cm within 40 cm of the window on side 3",
+    "GEN-13 block [fridge] backed onto a window on side 3, not a solid wall",
+    "KIT-07 warn [stove] under the window on side 1",
+  ],
+  "kitchen/u-shape": [
+    "KIT-08 warn [stove,sink] worktop between hob and sink",
+    "KIT-06 warn [stove] worktop on the narrower side of the hob",
+    "KIT-07 warn [stove] under the window on side 3",
+  ],
+  "kitchen/u-window": [
+    "KIT-07 warn [stove] under the window on side 3",
+  ],
   "living/dining": [],
   "living/dining-nook": [],
   "living/dining-open": [],
@@ -81,6 +158,7 @@ exports[`58 presets (26 rooms incl. rest-120 5.10b + passage A2 + 12 annex 5.12/
     "GEN-07 block [tv] top 155 cm within 40 cm of the window on side 3",
     "GEN-13 block [tv] backed onto a window on side 3, not a solid wall",
   ],
+  "living/lounge-corner": [],
   "living/lounge-open": [],
   "living/media": [
     "GEN-07 block [screen] top 180 cm within 40 cm of the window on side 3",

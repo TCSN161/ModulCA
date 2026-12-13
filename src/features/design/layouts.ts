@@ -18,6 +18,7 @@ import { MODULE_RENDER_PRESETS } from "./moduleRenderLayouts";
 import { SMALL_SPACE_LAYOUTS } from "./smallSpaceLayouts";
 import { OPEN_DAY_LAYOUTS } from "./openDayLayouts";
 import { PRESET_NAMES } from "./presetNames";
+import { RETIRED_PRESETS, ROOM_PRESETS } from "./roomPresets";
 import type { DoorSpec } from "./door";
 
 export type Facing = "south" | "north" | "east" | "west";
@@ -69,6 +70,8 @@ export interface LayoutPreset {
   /** 5.16: translated name / description for the picker (falls back to label / description). */
   name?: PresetText;
   about?: PresetText;
+  /** 2.23: half of a room of 2 modules: never chosen on its own for a one-module room. */
+  companion?: boolean;
   /** Short caveat always shown with the preset (e.g. a confirmed rule exception). */
   note?: PresetText;
 }
@@ -506,25 +509,47 @@ const BASE_ROOM_LAYOUTS: RoomLayouts[] = [
   },
 ];
 
-/** Small-space (5.16, R8) and module-render presets go after the existing ones (the first stays the default). */
+/**
+ * Every preset, retired ones too. The 2.23 kitchens and bedrooms come first (the
+ * first is the default); small-space (5.16, R8) and module-render presets go after the older ones.
+ */
 export const ROOM_LAYOUTS: RoomLayouts[] = BASE_ROOM_LAYOUTS.map((r) => ({
   ...r,
   presets: [
+    ...(r.moduleType === "living" ? [] : ROOM_PRESETS[r.moduleType] ?? []),
     ...r.presets,
     ...SMALL_SPACE_LAYOUTS.filter((x) => x.moduleType === r.moduleType).flatMap((x) => x.presets),
     ...(OPEN_DAY_LAYOUTS[r.moduleType] ?? []),
+    ...(r.moduleType === "living" ? ROOM_PRESETS.living : []),
     ...(MODULE_RENDER_PRESETS[r.moduleType] ?? []),
   ],
 }));
 
-/** Get the presets for a given module type */
+const allPresets = (moduleType: string) => ROOM_LAYOUTS.find((r) => r.moduleType === moduleType)?.presets ?? [];
+const OFFERED = new Map(ROOM_LAYOUTS.map((r) => [r.moduleType, r.presets.filter((p) => !RETIRED_PRESETS.includes(`${r.moduleType}/${p.id}`))]));
+
+/** The presets offered for a module type (without the retired ones). */
 export function getPresetsForType(moduleType: string): LayoutPreset[] {
-  return ROOM_LAYOUTS.find((r) => r.moduleType === moduleType)?.presets || [];
+  return OFFERED.get(moduleType) ?? [];
 }
 
-/** Get a specific preset */
+/**
+ * The presets the walls of a house are chosen with (houseWalls.ts): the ones
+ * from before 2.23, so the same house keeps the same walls, windows and price.
+ */
+export function getWallPresets(moduleType: string): LayoutPreset[] {
+  const added = ROOM_PRESETS[moduleType] ?? [];
+  return allPresets(moduleType).filter((p) => !added.includes(p));
+}
+
+/** Get a specific preset, retired ones too (saved projects). */
 export function getPreset(moduleType: string, presetId: string): LayoutPreset | undefined {
-  return getPresetsForType(moduleType).find((p) => p.id === presetId);
+  return allPresets(moduleType).find((p) => p.id === presetId);
+}
+
+/** Shown for a module whose saved preset id is missing or unknown: the type's default from before 2.23. */
+export function fallbackPreset(moduleType: string): LayoutPreset | undefined {
+  return getWallPresets(moduleType)[0];
 }
 
 /** Material definitions */

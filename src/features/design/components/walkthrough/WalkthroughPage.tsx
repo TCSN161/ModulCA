@@ -7,7 +7,7 @@ import { useDesignStore } from "../../store";
 import { GRID_PITCH_M, WALL_M } from "../../sharedWalls";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
 import { MODULE_TYPES } from "@/shared/types";
-import { getPreset, getPresetsForType, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { getPreset, fallbackPreset, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import { getStyleDirection } from "../../styles";
 import { Vector3 } from "three";
 import StepNav from "../shared/StepNav";
@@ -230,7 +230,7 @@ export default function WalkthroughPage() {
 
   const currentPreset = currentRoom
     ? getPreset(currentRoom.moduleType, currentRoom.layoutPreset)
-      || getPresetsForType(currentRoom.moduleType)[0]
+      || fallbackPreset(currentRoom.moduleType)
     : null;
 
   const currentFloor = currentRoom

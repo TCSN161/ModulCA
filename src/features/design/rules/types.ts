@@ -118,6 +118,19 @@ export type CheckSpec =
   | { type: "itemGap"; otherTags: ItemTag[]; min: number }
   /** Free floor in front of the item (front width × free depth), cm². */
   | { type: "freeArea"; min: number; ignoreTags?: ItemTag[] }
+  // ── 2.23, R14 §11 B (furnishingRules.ts) ──
+  /** Wall behind the bed head: within `reach`, no window over it, no door nearer than `doorNear`. */
+  | { type: "headWall"; reach: number; doorNear: number }
+  /** Worktop between hob and sink, round a corner both legs count. */
+  | { type: "hobSink"; gap: MinGrade }
+  /** Touching worktop on each side of the hob. */
+  | { type: "hobSides"; min: number; touch: number }
+  /** The item does not stand within `zone` of a window, over its width. */
+  | { type: "notUnderWindow"; zone: number }
+  /** One hob, sink, TV, sofa and large table per room. */
+  | { type: "oneSet" }
+  /** A bed of at least width × length and a wardrobe. */
+  | { type: "bedroomSet"; width: number; length: number }
   /** Every door at least `min` wide. */
   | { type: "doorWidth"; min: number };
 

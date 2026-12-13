@@ -12,7 +12,7 @@ import { LOCALES, type Locale } from "@/i18n/config";
 import { AI_ENGINES, type AiEngine } from "@/features/design/components/render/renderConstants";
 import { PRODUCT_CATALOG } from "@/assets";
 import type { ProductLine } from "@/features/design/projectCost";
-import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, getPresetsForType, presetText } from "@/features/design/layouts";
+import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, fallbackPreset, presetText } from "@/features/design/layouts";
 import { generateLabel } from "@/features/design/moduleDefaults";
 import { dataText, type DataText } from "./dataText";
 import { en, type PresentationMessages } from "./en";
@@ -109,7 +109,7 @@ export function presentationT(localeInput: string | null | undefined, data: Data
     return no ? `${t.moduleType(moduleType)} ${Number(no)}` : t.moduleType(moduleType);
   };
   t.layout = (moduleType, presetId) => {
-    const p = getPreset(moduleType, presetId) ?? getPresetsForType(moduleType)[0];
+    const p = getPreset(moduleType, presetId) ?? fallbackPreset(moduleType);
     return p ? presetText(p, locale, moduleType).name.replace(/ \(Default\)$/, "") : presetId;
   };
   t.floor = (id) => t.data(FLOOR_MATERIALS.find((f) => f.id === id)?.label ?? id);
