@@ -88,7 +88,7 @@ export default function PrivacyPage() {
               <li><strong>Supabase</strong> (EU — Frankfurt) — authentication and database</li>
               <li><strong>ImprovMX</strong> (US company; mail servers in France and the US) — forwards the e-mail you send to our @modulca.eu addresses to our mailbox at Google (Gmail)</li>
               <li><strong>Stripe</strong> (EU &amp; US) — payment processing (PCI DSS compliant)</li>
-              <li><strong>Resend</strong> (EU — Ireland) — transactional emails</li>
+              <li><strong>Resend</strong> (EU — Ireland) — transactional emails, form messages and news emails</li>
               <li><strong>Sentry</strong> (EU — Frankfurt) — error monitoring; error logs may contain your email address, IP and the URL you visited</li>
               <li><strong>Vercel</strong> (EU &amp; US) — hosting, edge network, and <strong>Vercel Analytics</strong> (cookieless aggregate page views)</li>
               <li><strong>Google Analytics 4</strong> (US) — usage analytics, <strong>consent required</strong>, IP anonymization enabled</li>
@@ -135,7 +135,7 @@ export default function PrivacyPage() {
               <li><strong>Erasure</strong> — request deletion of your data</li>
               <li><strong>Portability</strong> — receive your data in a machine-readable format</li>
               <li><strong>Object</strong> — object to processing based on legitimate interest</li>
-              <li><strong>Withdraw consent</strong> — for analytics cookies at any time</li>
+              <li><strong>Withdraw consent</strong> — for analytics cookies and news emails at any time</li>
             </ul>
             <p className="mt-2">
               To exercise these rights, email us at{" "}

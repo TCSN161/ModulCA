@@ -3,6 +3,7 @@
  * concept uses (renders + plans from our modules) and says so. The earlier
  * showcase data (features/portfolio) presented invented projects as built.
  */
+import Link from "next/link";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -35,7 +36,7 @@ export default function ConceptsPage() {
               <UseCard key={u.slug} use={u} />
             ))}
           </div>
-          <p className="mt-6 text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")}</p>
+          <p className="mt-6 text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")} <Link href="/contact" className="underline">{t("route.disclaimerLink")}</Link></p>
         </section>
         <ContactSection subject={t("contact.subjectGeneral")} />
       </main>
