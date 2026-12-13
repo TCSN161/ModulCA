@@ -113,7 +113,7 @@ describe("PermitTracker route-aware steps (PT-2, 5.13)", () => {
   it("unknown route: the generic list, the draft disclaimer, no route key", () => {
     renderTracker();
     expect(screen.getByTestId("permit-steps-source").textContent).toContain("lista generală");
-    expect(screen.getByTestId("permit-steps-disclaimer").textContent).toContain("Ciornă informativă");
+    expect(screen.getByTestId("permit-steps-disclaimer").textContent).toContain("Informații orientative");
     expect(titles()).toContain("permit-step-isu");
     expect(document.body.textContent).not.toMatch(/28 ?m|10 days/);
   });
@@ -123,7 +123,7 @@ describe("PermitTracker route-aware steps (PT-2, 5.13)", () => {
     renderTracker();
     expect(screen.getByTestId("permit-route").textContent).toBe("Fără formalități");
     expect(screen.getByTestId("permit-steps-source").textContent).toContain("F1");
-    expect(screen.getByTestId("permit-steps-disclaimer").textContent).toContain("Ciornă informativă");
+    expect(screen.getByTestId("permit-steps-disclaimer").textContent).toContain("Informații orientative");
     expect(titles()).toEqual(expect.arrayContaining(["permit-step-check", "permit-step-receptie"]));
     expect(titles()).not.toContain("permit-step-ac");
     expect(screen.getByRole("button", { name: "Recepția la terminarea lucrărilor" }).getAttribute("aria-pressed")).toBe("true");
