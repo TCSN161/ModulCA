@@ -64,7 +64,7 @@ const hits = new Map<string, number[]>();
 /** Test-only. */
 export const __resetLeadLimits = () => hits.clear();
 
-function memoryAllow(key: string, max: number, windowMs: number): boolean {
+export function memoryAllow(key: string, max: number, windowMs: number): boolean {
   const now = Date.now();
   if (hits.size > 5000) hits.clear();
   const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);

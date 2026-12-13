@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import Script from "next/script";
 import { useLocale } from "next-intl";
 import type { Locale } from "@/i18n/config";
+import { trackFunnel } from "@/features/funnel/client";
 import { COOKIE_BANNER } from "@/shared/i18n/cookieBanner";
+import { getStoredConsent, storeConsent, type Consent } from "@/shared/lib/analyticsConsent";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -12,16 +14,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
 const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "";
 const PLAUSIBLE_DOMAIN = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || "";
-
-/* ─── Cookie consent key ────────────────────────────────── */
-const CONSENT_KEY = "modulca-analytics-consent";
-
-type Consent = "granted" | "denied" | null;
-
-function getStoredConsent(): Consent {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(CONSENT_KEY) as Consent;
-}
 
 /* ─── Cookie Consent Banner ─────────────────────────────── */
 function CookieConsent({ onConsent }: { onConsent: (c: "granted" | "denied") => void }) {
@@ -64,8 +56,13 @@ export function Analytics() {
     setConsent(getStoredConsent());
   }, []);
 
+  // 6.05 funnel: one visit per browser session, only after "Accept"
+  useEffect(() => {
+    if (consent === "granted") trackFunnel("visit");
+  }, [consent]);
+
   const handleConsent = (c: "granted" | "denied") => {
-    localStorage.setItem(CONSENT_KEY, c);
+    storeConsent(c);
     setConsent(c);
 
     // Update GA consent mode if GA is loaded
