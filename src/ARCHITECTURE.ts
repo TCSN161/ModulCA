@@ -58,6 +58,7 @@ export const SHARED = {
   layouts:    "features/design/layouts.ts — getPresetsForType(), FLOOR_MATERIALS, WALL_MATERIALS, getPreset()",
   placement:  "features/design/placement/ — where rooms go in a house: principles.ts (data + weights, R14 PLC-xx), planHouse() (search, used by wizard + Express), brokenPrinciples() (checks, also on the templates)",
   presentationPlans: "features/presentation/plan/ — floor plan + site sketch as plain shapes (floorPlan.ts, sitePlan.ts), drawn by PlanSvg (slides) and pdf/PlanPdf (PDF)",
+  siteLayout: "features/site-layout/ — 5.38 garden sketch on the plot: generate.ts (pure, metres, house frame; sizes + sources in dims.ts) → plan (planShapes.ts) and 3D (Garden3D); choice in viewerPrefs.garden, null = none",
   styles:     "features/design/styles.ts — getStyleDirection(), FURNITURE_COLORS",
   module3d:   "features/design/components/shared/module3d.tsx — StaticFurniturePiece, ModuleBox, getPresetOverrides()",
   stepNav:    "features/design/components/shared/StepNav.tsx — step navigation bar",

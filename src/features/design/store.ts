@@ -19,6 +19,7 @@ import type { HeightVariant } from "./annex/moduleHeight";
 import { normalizeRotation, toPresetFrame, type LayoutRotation } from "./layoutRotation";
 import { addSavedView, removeSavedView, cleanViewerPrefs, type SavedView, type ViewerPrefs } from "./viewerPrefs";
 import { cleanDoorSpec, type DoorSpec } from "./door";
+import type { GardenStyle } from "@/features/site-layout/types";
 
 /** 5.29: stored door choices, invalid values dropped (non-destructive load). */
 function cleanDoors(v: unknown): ModuleConfig["doors"] {
@@ -239,6 +240,8 @@ interface DesignStore {
   /** 5.20: facade colour + views saved for the Render step (viewerPrefs.ts) */
   viewerPrefs: ViewerPrefs;
   setFacadeColor: (id: string) => void;
+  /** 5.38: garden sketch; null = none */
+  setGarden: (style: GardenStyle | null) => void;
   saveViewForRender: (view: SavedView) => void;
   removeViewForRender: (id: string) => void;
   setModuleFixtures: (row: number, col: number, fixtures: string[]) => void;
@@ -411,6 +414,14 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
 
   setFacadeColor: (id) => {
     set((s) => ({ viewerPrefs: { ...s.viewerPrefs, facade: id } }));
+    get().saveToLocalStorage();
+  },
+  setGarden: (style) => {
+    set((s) => {
+      const { garden: _old, ...rest } = s.viewerPrefs;
+      void _old;
+      return { viewerPrefs: style ? { ...rest, garden: style } : rest };
+    });
     get().saveToLocalStorage();
   },
   saveViewForRender: (view) => {

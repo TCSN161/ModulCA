@@ -9,6 +9,8 @@ import { plotAreaM2, sitePlanDrawing } from "../../plan/sitePlan";
 import { siteText } from "../../plan/planTexts";
 import PlanSvg from "../../plan/PlanSvg";
 import { hasPlot } from "../../hooks/pdfPlan";
+import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
+import { GARDEN_TEXT as G } from "@/features/site-layout/text";
 import { SlideCard, SlideHeader, DetailRow } from "./shared";
 import type { SlideContext } from "./types";
 
@@ -22,7 +24,8 @@ export interface SiteSlideProps extends SlideContext {
 
 export default function SiteSlide(props: SiteSlideProps) {
   const { template: tmpl, slideNumber, modules, totalAreaSqm, usableAreaSqm, mapCenter, polygon, gridRotation, t } = props;
-  const drawing = useMemo(() => sitePlanDrawing(modules, polygon, gridRotation, siteText(t)), [modules, polygon, gridRotation, t]);
+  const garden = useSiteLayout(); // 5.38: the sketch chosen in the Preview step, if any
+  const drawing = useMemo(() => sitePlanDrawing(modules, polygon, gridRotation, siteText(t), garden), [modules, polygon, gridRotation, t, garden]);
   const plot = hasPlot(polygon);
   const size = houseSize(modules);
 
@@ -32,13 +35,14 @@ export default function SiteSlide(props: SiteSlideProps) {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mt-6">
         <div className="md:col-span-3">
           {!plot && modules.length > 0 && (
-            <p className="mb-2 text-xs" style={{ color: tmpl.text, opacity: 0.6 }}>{t("site.noPlot")}</p>
+            <p className="mb-2 text-xs" style={{ color: tmpl.text, opacity: 0.6 }}>{garden ? G.example[t.locale] : t("site.noPlot")}</p>
           )}
           <div className="rounded-xl border border-gray-200 bg-white p-2">
             {modules.length > 0
               ? <PlanSvg drawing={drawing} label={t("site.planAria")} className="mx-auto h-auto max-h-[420px] w-full" />
               : <p className="p-12 text-center text-sm text-gray-500">{t("site.noModules")}</p>}
           </div>
+          {garden && <p className="mt-2 text-[10px]" style={{ color: tmpl.text, opacity: 0.6 }}>{G.note[t.locale]} {G.guess[t.locale]}</p>}
           {plot && <p className="mt-2 text-[10px]" style={{ color: tmpl.text, opacity: 0.5 }}>{t("site.sketchNote")}</p>}
         </div>
         <div className="space-y-4 md:col-span-2">
