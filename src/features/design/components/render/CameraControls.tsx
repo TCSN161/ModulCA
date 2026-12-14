@@ -5,8 +5,9 @@ import {
   FOCAL_MAX_MM, FOCAL_MIN_MM, PRESET_LABELS, focalToVerticalFov,
   type CameraPreset,
 } from "./cameraPresets";
+import GardenChoice from "./GardenChoice";
 
-const PRESETS: CameraPreset[] = ["overview", "exterior", "interior"];
+const PRESETS: CameraPreset[] = ["overview", "exterior", "interior", "garden"];
 
 interface Props {
   camera: CameraPreset;
@@ -26,19 +27,20 @@ export default function CameraControls({ camera, onCameraChange, focalMm, onFoca
   return (
     <div className="space-y-2" data-testid="camera-controls">
       <label className="block text-[10px] font-bold text-gray-400 uppercase">{tx("Camera")}</label>
-      <div className="flex gap-1">
+      <div className="grid grid-cols-2 gap-1">
         {PRESETS.map((p) => (
           <button
             key={p}
             type="button"
             onClick={() => onCameraChange(p)}
             aria-pressed={camera === p}
-            className={`flex-1 rounded-md px-1.5 py-1.5 text-center transition-colors ${camera === p ? "bg-brand-teal-800 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+            className={`rounded-md px-1.5 py-1.5 text-center transition-colors ${camera === p ? "bg-brand-teal-800 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
           >
             <div className="text-[11px] font-semibold leading-tight">{tx(PRESET_LABELS[p].en)}</div>
           </button>
         ))}
       </div>
+      {camera === "garden" && <GardenChoice />}
       <div>
         <div className="flex items-center justify-between text-[10px] text-gray-500">
           <label htmlFor="render-fov">{tx("Field of view")}</label>

@@ -19,6 +19,9 @@ import { buildHouse, houseBounds, M } from "../viewer/houseModel";
 import { Base, Envelope } from "../viewer/layers/Envelope";
 import { Rooms } from "../viewer/layers/Rooms";
 import { useWASD } from "../visualize/scene/useWASD";
+import type { SiteLayout } from "@/features/site-layout/types";
+import Garden3D from "@/features/site-layout/components/Garden3D";
+import { gardenBounds, gardenPose } from "./gardenView";
 import { computeCameraPose, focalToVerticalFov, type CameraPose, type CameraPreset } from "./cameraPresets";
 import { ViewportRig, orbitPropsFor, type SceneCapture } from "./ViewportRig";
 import { ScaleFigures } from "./ScaleFigures";
@@ -32,17 +35,22 @@ const LIGHT: Record<PreviewLighting, { bg: string; sky: number; sun: number; sun
   night: { bg: "#0a0a1a", sky: 0.2, sun: 0.3, sunColor: "#6688cc", lamp: 1.4 },
 };
 
+/** Grass outside the plot. */
+const LAWN_AROUND = "#7f9a5c";
+
 export interface RenderHouseSceneProps {
   modules: ModuleConfig[];
   camera: CameraPreset;
   focalMm: number;
+  /** Camera "garden": the sketch around the whole house. */
+  garden?: SiteLayout | null;
   lighting?: PreviewLighting;
   showPlants?: boolean;
   showPeople?: boolean;
   onReady?: (capture: SceneCapture) => void;
 }
 
-function Scene({ modules, camera, focalMm, lighting = "daylight", showPlants = false, showPeople = false, onReady }: RenderHouseSceneProps) {
+function Scene({ modules, camera, focalMm, garden = null, lighting = "daylight", showPlants = false, showPeople = false, onReady }: RenderHouseSceneProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const orbitRef = useRef<any>(null);
   useWASD(orbitRef);
@@ -52,7 +60,14 @@ function Scene({ modules, camera, focalMm, lighting = "daylight", showPlants = f
   const b = useMemo(() => houseBounds(house), [house]);
   const room = house.find((h) => h.module.row === selected?.row && h.module.col === selected?.col) ?? house[0];
 
+  const site = useMemo(() => (camera === "garden" && garden ? gardenBounds(b, garden) : null), [camera, garden, b]);
+
   const rig = useMemo((): { pose: CameraPose; key: string } => {
+    if (camera === "garden") {
+      return garden
+        ? { pose: gardenPose(b, garden), key: `garden-${garden.style}-${JSON.stringify(gardenBounds(b, garden))}` }
+        : { pose: computeCameraPose("exterior", b), key: "garden-none" };
+    }
     const roomBounds = room ? { minX: room.x, maxX: room.x + M, minZ: room.z, maxZ: room.z + M } : b;
     const pose = computeCameraPose(camera, b, roomBounds);
     // interior: eye height above the raised floor, not above the ground
@@ -62,12 +77,14 @@ function Scene({ modules, camera, focalMm, lighting = "daylight", showPlants = f
       pose: { ...pose, position: up(pose.position), target: up(pose.target) },
       key: camera === "interior" ? `interior-${room?.key}` : `${camera}-${b.minX},${b.maxX},${b.minZ},${b.maxZ}`,
     };
-  }, [camera, b, room]);
+  }, [camera, b, room, garden]);
 
   const l = LIGHT[lighting];
   const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
-  const span = Math.max(b.maxX - b.minX, b.maxZ - b.minZ);
-  const radius = Math.hypot(b.maxX - b.minX, b.maxZ - b.minZ) / 2 + 3;
+  // what must be lit and kept in the depth map: the house, or the house with its garden
+  const area = site ?? b;
+  const span = Math.max(area.maxX - area.minX, area.maxZ - area.minZ);
+  const radius = Math.hypot(area.maxX - area.minX, area.maxZ - area.minZ) / 2 + 3;
 
   return (
     <>
@@ -92,10 +109,11 @@ function Scene({ modules, camera, focalMm, lighting = "daylight", showPlants = f
         <pointLight key={h.key} position={[h.x + M / 2, h.heights.floorTopM + h.heights.clearM - 0.3, h.z + M / 2]} intensity={l.lamp} color="#ffcc88" />
       ))}
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, -0.01, cz]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, site ? -0.03 : -0.01, cz]} receiveShadow>
         <planeGeometry args={[400, 400]} />
-        <shadowMaterial transparent opacity={0.16} />
+        {site ? <meshStandardMaterial color={LAWN_AROUND} roughness={1} /> : <shadowMaterial transparent opacity={0.16} />}
       </mesh>
+      {site && garden && <Garden3D layout={garden} />}
 
       <Base house={house} />
       <Rooms house={house} cut={false} furniture ceilings={camera === "interior"} swing={false} />
@@ -117,7 +135,7 @@ function Scene({ modules, camera, focalMm, lighting = "daylight", showPlants = f
         pose={rig.pose}
         poseKey={rig.key}
         fovDeg={focalToVerticalFov(focalMm)}
-        sphere={{ center: [cx, (b.minY + b.maxY) / 2, cz], radius: Math.hypot(b.maxX - b.minX, b.maxY - b.minY, b.maxZ - b.minZ) / 2 + 0.5 }}
+        sphere={{ center: [cx, (b.minY + b.maxY) / 2, cz], radius: Math.hypot(area.maxX - area.minX, b.maxY - b.minY, area.maxZ - area.minZ) / 2 + 0.5 }}
         onReady={onReady}
       />
     </>

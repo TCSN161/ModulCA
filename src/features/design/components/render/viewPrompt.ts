@@ -7,7 +7,7 @@
  * tell the engine to keep the camera and geometry, then add the user's style.
  */
 
-export type RenderView = "overview" | "exterior" | "interior" | "upload";
+export type RenderView = "overview" | "exterior" | "interior" | "garden" | "upload";
 
 export interface ViewPromptInput {
   view: RenderView;
@@ -17,6 +17,8 @@ export interface ViewPromptInput {
   roomLabel?: string;
   styleName: string;
   lighting: string;
+  /** Garden view: what the sketch shows (gardenWords). */
+  garden?: string;
   /** Finish details for interior views, e.g. "oak flooring", "white walls". */
   finishes?: string[];
   /** People / plants / other extras. */
@@ -57,6 +59,8 @@ export function viewSentence(i: ViewPromptInput): string {
       return `Turn this 3D eye-level exterior view of ${house} into a photorealistic architectural exterior photograph. Keep the exact camera, the building volume, every window and door opening.`;
     case "interior":
       return `Turn this 3D view of a ${room} into a photoreal interior render; keep the exact camera, walls, openings and furniture positions.`;
+    case "garden":
+      return `Turn this 3D bird's-eye view of ${house} in its garden into a photorealistic aerial architectural photograph. Keep the exact camera and the place, size and shape of the building, flat roof, openings, paths and plants. ${i.garden ? `A ${i.garden}. ` : ""}Realistic plants and lawn, no other buildings.`;
     case "upload":
       return "Turn this image into a photorealistic architectural render; keep the exact camera, the walls, every opening and every furniture position.";
   }

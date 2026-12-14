@@ -14,11 +14,11 @@ import {
 } from "../shared/module3d";
 import { useWASD } from "./scene/useWASD";
 import { ViewportRig, orbitPropsFor, type SceneCapture } from "../render/ViewportRig";
-import { computeCameraPose, focalToVerticalFov, gridBounds, type CameraPreset } from "../render/cameraPresets";
+import { computeCameraPose, focalToVerticalFov, gridBounds, type HousePreset } from "../render/cameraPresets";
 
 /** Render step (5.03-A): camera preset, lens and capture. Visualize omits it. */
 export interface CombinedViewport {
-  camera: CameraPreset;
+  camera: HousePreset;
   focalMm: number;
   onReady?: (capture: SceneCapture) => void;
 }

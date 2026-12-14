@@ -7,7 +7,9 @@
  * row/col × MODULE_SIZE).
  */
 
-export type CameraPreset = "overview" | "exterior" | "interior";
+export type HousePreset = "overview" | "exterior" | "interior";
+/** "garden" (1.08): the whole house in its garden sketch, see gardenView.ts. */
+export type CameraPreset = HousePreset | "garden";
 export type Vec3 = [number, number, number];
 
 export interface FootprintBounds {
@@ -32,6 +34,7 @@ export const PRESET_FOCAL_MM: Record<CameraPreset, number> = {
   overview: 35,
   exterior: 28,
   interior: 18,
+  garden: 35,
 };
 
 export const FOCAL_MIN_MM = 16;
@@ -50,6 +53,7 @@ export const PRESET_LABELS: Record<CameraPreset, { ro: string; en: string }> = {
   overview: { ro: "Axonometrie", en: "Overview" },
   exterior: { ro: "Exterior (ochi)", en: "Eye-level exterior" },
   interior: { ro: "Interior (persoana I)", en: "Interior first-person" },
+  garden: { ro: "Cu grădina", en: "With garden" },
 };
 
 export function boundsCenter(b: FootprintBounds): { cx: number; cz: number; span: number } {
@@ -65,7 +69,7 @@ export function boundsCenter(b: FootprintBounds): { cx: number; cz: number; span
  * @param room footprint of the module to stand in for "interior"; defaults to the house.
  */
 export function computeCameraPose(
-  preset: CameraPreset,
+  preset: HousePreset,
   house: FootprintBounds,
   room: FootprintBounds = house,
 ): CameraPose {
