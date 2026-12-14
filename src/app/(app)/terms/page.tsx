@@ -114,9 +114,12 @@ export default function TermsPage() {
 
           <Section title={t("sections.betaBonus.title")}>
             <p>
-              During the beta phase, new free accounts receive 3 months of Premium-level features
-              at no cost. After the beta bonus expires, you may upgrade to a paid plan or continue
-              with the Explorer (free) tier.
+              New free accounts created until 31 January 2027 receive 3 months of Premium-level features at
+              no cost. Accounts created from 1 February 2027 receive 1 month. People who asked to join the
+              beta before that date and are on our list receive 3 months. The period starts on the day the
+              account is created, applies once per account and requires a confirmed email address. No card is
+              needed and nothing is charged automatically. Afterwards, the account continues on the free
+              Explorer tier, or you may choose a paid plan.
             </p>
           </Section>
 
