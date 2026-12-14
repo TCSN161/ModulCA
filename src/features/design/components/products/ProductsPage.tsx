@@ -263,6 +263,7 @@ export default function ProductsPage() {
   const finishLevel = useDesignStore((s) => s.finishLevel);
   const lang = uiLocale(useLocale());
   const t = useTranslations("products");
+  const tDesign = useTranslations("design");
   const d = useDataText();
 
   const [activeCategory, setActiveCategory] = useState<CategoryId>("finishing");
@@ -715,6 +716,15 @@ export default function ProductsPage() {
                   </span>
                   <span className="text-xs font-medium text-emerald-600">
                     -&euro;{formatNumber(stats.sharedWallDiscount)}
+                  </span>
+                </div>
+              )}
+              {/* 1.08: without this line the rows did not add up to the total */}
+              {stats.wallUpgradeCost + stats.thicknessUpgradeCost !== 0 && (
+                <div className="flex justify-between">
+                  <span className="text-xs text-gray-600">{tDesign("wallUpgrades")}</span>
+                  <span className="text-xs font-medium text-gray-900">
+                    &euro;{formatNumber(stats.wallUpgradeCost + stats.thicknessUpgradeCost)}
                   </span>
                 </div>
               )}

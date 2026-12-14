@@ -48,6 +48,7 @@ export default function RenderPage() {
   const lang = useLocale();
   const projectId = useProjectId();
   const tPlan = useTranslations("plan");
+  const tDesign = useTranslations("design");
   // Granular selectors — each subscribes to one slice, avoiding whole-store re-renders
   const modules = useDesignStore((s) => s.modules);
   const selectedModule = useDesignStore((s) => s.selectedModule);
@@ -908,7 +909,7 @@ export default function RenderPage() {
                 {/* 1.08: without this line the rows did not add up to the total */}
                 {stats.wallUpgradeCost + stats.thicknessUpgradeCost !== 0 && (
                   <div className="flex justify-between text-xs text-gray-600">
-                    <span>{tPlan("wallUpgrades")}</span>
+                    <span>{tDesign("wallUpgrades")}</span>
                     <span className="font-medium">&euro;{formatNumber(stats.wallUpgradeCost + stats.thicknessUpgradeCost)}</span>
                   </div>
                 )}
