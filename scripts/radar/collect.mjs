@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { feedUrl, pageText, parseDatedMarkdown, parseFeed, pickNew, playlistId, report } from "./lib.mjs";
+import { FEED_MAX, feedUrl, pageText, parseDatedMarkdown, parseFeed, pickNew, playlistId, report } from "./lib.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const dir = process.env.RADAR_DIR || path.join(homedir(), "Documents", "modulca-private", "1-inputuri", "01-site-uri", "radar");
@@ -57,7 +57,7 @@ async function read(source) {
     if (!items.length && !own) throw new Error("a răspuns, dar lista e goală (s-a schimbat formatul?)");
     const fresh = pickNew(items, before?.seen ?? [], { firstRun: !before, today, always: own });
     const keys = items.map((i) => i.key);
-    return { source, fresh, next: { seen: [...new Set([...keys, ...(before?.seen ?? [])])].slice(0, Math.max(SEEN_MAX, keys.length)) } };
+    return { source, fresh, full: own && items.length >= FEED_MAX, next: { seen: [...new Set([...keys, ...(before?.seen ?? [])])].slice(0, Math.max(SEEN_MAX, keys.length)) } };
   } catch (e) {
     return { source, fresh: [], error: e instanceof Error ? e.message : String(e) };
   }
