@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatNumber } from "@/shared/lib/format";
 import { useDesignStore } from "../../store";
 import { getPresetsForType, fallbackPreset, getPreset, presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import { useLocale, useTranslations } from "next-intl";
@@ -14,6 +13,7 @@ import ModuleHeightPicker from "./ModuleHeightPicker";
 import { moduleEstimate } from "./moduleEstimate";
 import { useModuleText } from "@/i18n/useModuleText";
 import { useUiText } from "@/i18n/useUiText";
+import { useMoney } from "@/i18n/useMoney";
 
 /** All available fixture options */
 const FIXTURE_OPTIONS = [
@@ -37,6 +37,7 @@ interface ConfigPanelProps {
 }
 
 export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) {
+  const { eur } = useMoney();
   const tx = useUiText();
   const td = useTranslations("design");
   const { typeName, roomLabel } = useModuleText();
@@ -355,7 +356,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
               {tx("Module Estimate")}
             </div>
             <div className="text-xl font-bold text-brand-amber-600">
-              €{formatNumber(modulePrice)}
+              {eur(modulePrice)}
             </div>
           </div>
         </div>

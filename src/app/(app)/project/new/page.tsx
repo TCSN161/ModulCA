@@ -235,6 +235,11 @@ function NewProjectForm() {
           >
             {creating ? tx("Creating...") : tx("Create Project")}
           </button>
+          {!name.trim() && (
+            <p className="mt-2 text-center text-xs text-gray-500" data-testid="new-project-name-hint">
+              {tx("Write a project name above to continue.")}
+            </p>
+          )}
         </div>
       </div>
     </div>

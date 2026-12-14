@@ -21,7 +21,7 @@ export const TRACKER_UI = {
   cityPlaceholder: t("Alegeți localitatea...", "Select your city...", "Kies uw gemeente..."),
   /** {done} of {total} */
   progress: t("{done} din {total} pași făcuți", "{done} of {total} steps completed", "{done} van {total} stappen klaar"),
-  stepsFor: t("Pașii pentru ruta", "Steps for route", "Stappen voor route"),
+  stepsFor: t("Pașii pentru acest traseu", "Steps for this route", "Stappen voor deze route"),
   stepsForLikely: t("Pașii pentru traseul probabil", "Steps for the likely route", "Stappen voor de waarschijnlijke route"),
   genericSteps: t(
     "Ruta nu e încă stabilită: lista generală de pași. Răspundeți la întrebările de mai sus ca să vedeți pașii rutei voastre.",

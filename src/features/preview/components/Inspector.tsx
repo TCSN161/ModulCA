@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { formatNumber } from "@/shared/lib/format";
 import { useDesignStore, useDesignStats } from "@/features/design/store";
 import { heightSpec } from "@/features/design/annex/moduleHeight";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
@@ -9,10 +8,12 @@ import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, fallbackPreset, presetText 
 import { useLocale, useTranslations } from "next-intl";
 import { useUiText } from "@/i18n/useUiText";
 import { useModuleText } from "@/i18n/useModuleText";
+import { useMoney } from "@/i18n/useMoney";
 
 type InspectorTab = "geometry" | "material" | "metadata";
 
 export default function Inspector() {
+  const { eur, num } = useMoney();
   const tx = useUiText();
   const td = useTranslations("design");
   const lang = useLocale();
@@ -246,7 +247,7 @@ export default function Inspector() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">{tx("Base Cost")}</span>
-                    <span className="font-medium text-brand-teal-800">€{formatNumber(FINISH_LEVELS[1].pricePerModule)}</span>
+                    <span className="font-medium text-brand-teal-800">{eur(FINISH_LEVELS[1].pricePerModule)}</span>
                   </div>
                 </div>
               </>
@@ -309,7 +310,7 @@ export default function Inspector() {
             Z: {selectedMod ? (selectedMod.row * 3).toFixed(2) : "0.00"}
           </span>
           <span className="font-semibold text-brand-teal-800" suppressHydrationWarning>
-            {tx("Total Area")}: {formatNumber(stats.totalArea)} m²
+            {tx("Total Area")}: {num(stats.totalArea)} m²
           </span>
         </div>
       </div>

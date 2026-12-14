@@ -11,6 +11,7 @@ import type { WizardInput } from "@/features/wizard/types";
 import type { StyleDirectionId } from "@/features/design/store";
 import { startDraftProject } from "@/features/design/switchProject";
 import { builtAreaM2 } from "@/features/design/sharedWalls";
+import { useMoney } from "@/i18n/useMoney";
 
 /* ------------------------------------------------------------------ */
 /*  Step definitions                                                    */
@@ -45,6 +46,7 @@ const BUDGET_OPTIONS: { id: WizardInput["budgetLevel"]; label: string; desc: str
 /* ------------------------------------------------------------------ */
 
 export default function WizardPage() {
+  const { eur } = useMoney();
   const router = useRouter();
   const quizProfile = useQuizStore((s) => s.profile);
   const { generatedDesign, generate, generateFromQuiz, applyToProject, setInput, reset } = useWizardStore();
@@ -344,7 +346,7 @@ export default function WizardPage() {
               </div>
               <div className="rounded-xl bg-white border border-gray-100 p-4 text-center shadow-sm">
                 <div className="text-2xl font-bold text-brand-amber-600">
-                  €{generatedDesign.estimatedCost.toLocaleString()}
+                  {eur(generatedDesign.estimatedCost)}
                 </div>
                 <div className="text-[10px] text-gray-500 uppercase tracking-wide">Est. Cost</div>
               </div>

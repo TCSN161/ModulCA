@@ -201,8 +201,8 @@ export default function PermitTracker({
           </div>
           {/* PT-2: which list follows + the draft disclaimer, always */}
           <div className="rounded-md bg-amber-50 border border-amber-200 px-3 py-2 text-[10px] text-amber-900 space-y-1">
-            <p data-testid="permit-steps-source">
-              {routeKey ? <><span className="font-bold">{likely ? ui("stepsForLikely") : ui("stepsFor")} {routeKey}</span></> : ui("genericSteps")}
+            <p data-testid="permit-steps-source" data-route={routeKey ?? undefined}>
+              {routeKey ? <><span className="font-bold">{likely ? ui("stepsForLikely") : ui("stepsFor")}</span></> : ui("genericSteps")}
             </p>
             <p data-testid="permit-steps-disclaimer">{ROUTE_STEPS_DISCLAIMER[lang]}</p>
           </div>

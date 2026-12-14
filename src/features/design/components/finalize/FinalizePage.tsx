@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { formatNumber } from "@/shared/lib/format";
 import Link from "next/link";
 import { useDesignStore, useDesignStats } from "../../store";
 import { useAuthStore } from "@/features/auth/store";
@@ -24,10 +23,12 @@ import { useTranslations } from "next-intl";
 import { getStyleDirection } from "../../styles";
 import { useModuleText } from "@/i18n/useModuleText";
 import { useUiText } from "@/i18n/useUiText";
+import { useMoney } from "@/i18n/useMoney";
 
 type ContactMode = null | "quote" | "consultation";
 
 export default function FinalizePage() {
+  const { eur, num } = useMoney();
   const tx = useUiText();
   const { typeName } = useModuleText();
   const td = useTranslations("design");
@@ -151,7 +152,7 @@ export default function FinalizePage() {
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
                 <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">{tx("Total Area")}</div>
-                <div className="text-sm font-medium text-brand-teal-800" suppressHydrationWarning>{formatNumber(stats.totalArea)} m² ({formatNumber(stats.floorArea)} m² {tx("usable")})</div>
+                <div className="text-sm font-medium text-brand-teal-800" suppressHydrationWarning>{num(stats.totalArea)} m² ({num(stats.floorArea)} m² {tx("usable")})</div>
               </div>
             </div>
 
@@ -195,21 +196,21 @@ export default function FinalizePage() {
                         <div className="text-sm font-semibold text-brand-charcoal">{tx("Structural Shell")}</div>
                         <div className="text-[11px] text-brand-gray">{tx("Timber frame & insulation")}</div>
                       </div>
-                      <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>&euro;{formatNumber(structuralCost)}</span>
+                      <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>{eur(structuralCost)}</span>
                     </div>
                     <div className="flex items-center justify-between rounded-[12px] bg-brand-bone-100 p-4">
                       <div>
                         <div className="text-sm font-semibold text-brand-charcoal">{tx("Interior Finishes")}</div>
                         <div className="text-[11px] text-brand-gray">{tx(finish.label)} {tx("& Wall Details")}</div>
                       </div>
-                      <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>&euro;{formatNumber(interiorCost)}</span>
+                      <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>{eur(interiorCost)}</span>
                     </div>
                     <div className="flex items-center justify-between rounded-[12px] bg-brand-bone-100 p-4">
                       <div>
                         <div className="text-sm font-semibold text-brand-charcoal">{tx("System Integration")}</div>
                         <div className="text-[11px] text-brand-gray">{tx("HVAC, Electrical & Plumbing")}</div>
                       </div>
-                      <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>&euro;{formatNumber(systemCost)}</span>
+                      <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>{eur(systemCost)}</span>
                     </div>
                   </>
                 );
@@ -220,18 +221,18 @@ export default function FinalizePage() {
             {stats.sharedWallDiscount > 0 && (
               <div className="flex justify-between text-sm text-emerald-600 mb-2 px-1">
                 <span>{tx("Shared wall savings")} (×{stats.sharedWalls})</span>
-                <span className="font-medium">-&euro;{formatNumber(stats.sharedWallDiscount)}</span>
+                <span className="font-medium">-{eur(stats.sharedWallDiscount)}</span>
               </div>
             )}
             <div className="flex justify-between text-sm text-brand-gray mb-3 px-1">
               <span>{tx("Design fee (8%)")}</span>
-              <span className="font-medium">&euro;{formatNumber(Math.round(stats.designFee))}</span>
+              <span className="font-medium">{eur(Math.round(stats.designFee))}</span>
             </div>
 
             {cost.productCost > 0 && (
               <div className="flex justify-between text-sm text-brand-gray mb-3 px-1">
                 <span>{tx("Products")} ({cost.productLines.length})</span>
-                <span className="font-medium">&euro;{formatNumber(Math.round(cost.productCost))}</span>
+                <span className="font-medium">{eur(Math.round(cost.productCost))}</span>
               </div>
             )}
 
@@ -240,7 +241,7 @@ export default function FinalizePage() {
               <div className="flex items-baseline justify-between">
                 <div>
                   <div className="text-[10px] font-bold text-brand-olive-500 uppercase tracking-[0.08em]">{tx("Estimated Total")}</div>
-                  <span className="text-2xl font-bold text-brand-charcoal" suppressHydrationWarning>&euro;{formatNumber(Math.round(cost.grandTotal))}</span>
+                  <span className="text-2xl font-bold text-brand-charcoal" suppressHydrationWarning>{eur(Math.round(cost.grandTotal))}</span>
                 </div>
                 </div>
               <p className="mt-2 text-[11px] text-brand-gray">{td("estimateNote")}</p>

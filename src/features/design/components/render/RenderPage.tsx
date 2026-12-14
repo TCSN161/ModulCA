@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { formatNumber } from "@/shared/lib/format";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useDesignStore, useDesignStats, type SavedRender } from "../../store";
@@ -38,11 +37,13 @@ import { useProjectReady } from "../../hooks/useProjectReady";
 import StepSkeleton from "../shared/StepSkeleton";
 import { useUiText } from "@/i18n/useUiText";
 import { useModuleText } from "@/i18n/useModuleText";
+import { useMoney } from "@/i18n/useMoney";
 
 // 5.34: the live preview has the 3D viewer's look (timber facade, 2.75 m pitch) for both views
 const RenderHouseScene = dynamic(() => import("./RenderHouseScene"), { ssr: false });
 
 export default function RenderPage() {
+  const { eur } = useMoney();
   const tx = useUiText();
   const { typeName, roomLabel } = useModuleText();
   const lang = useLocale();
@@ -541,9 +542,9 @@ export default function RenderPage() {
                 </div>
               </div>
 
-              {/* AI Engine selector */}
-              <div className="mb-3">
-                <label className="mb-1 block text-[10px] font-bold text-gray-400 uppercase">{tx("AI Engine")}</label>
+              {/* AI Engine selector: the automatic choice is right for almost everybody */}
+              <details className="mb-3" data-testid="render-engine-details">
+                <summary className="mb-1 cursor-pointer text-[10px] font-bold text-gray-400 uppercase">{tx("AI engine (advanced)")}</summary>
                 <select
                   value={aiEngine}
                   onChange={(e) => setAiEngine(e.target.value as AiEngine)}
@@ -551,12 +552,12 @@ export default function RenderPage() {
                 >
                   {engineKeys.map((key) => (
                     <option key={key} value={key}>
-                      {AI_ENGINES[key].label}{AI_ENGINES[key].speed ? ` (${AI_ENGINES[key].speed})` : ""}
+                      {key === "auto" ? tx("Automatic (recommended)") : AI_ENGINES[key].label}{AI_ENGINES[key].speed ? ` (${AI_ENGINES[key].speed})` : ""}
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[10px] text-gray-400">{AI_ENGINES[aiEngine].description}</p>
-              </div>
+                {aiEngine !== "auto" && <p className="mt-1 text-[10px] text-gray-400">{AI_ENGINES[aiEngine].description}</p>}
+              </details>
 
               {/* Render input — text2img / 3D img2img / uploaded img2img (BUG-ST03) */}
               <RenderInputModeSelector value={inputMode} onChange={setInputMode} uploadImage={uploadImage} onUploadImage={setUploadImage} />
@@ -621,7 +622,7 @@ export default function RenderPage() {
                     download={`modulca-render-${currentMod?.label || "module"}-${Date.now()}.png`}
                     className="block w-full rounded-lg border border-brand-teal-800 px-4 py-2 text-center text-xs font-semibold text-brand-teal-800 hover:bg-brand-teal-50 transition-colors"
                   >
-                    {"💾 Save Image"}
+                    {"💾 " + tx("Save Image")}
                   </a>
                   {canWebShare && (
                     <button
@@ -632,7 +633,7 @@ export default function RenderPage() {
                           .then((r) => r.blob())
                           .then((blob) => {
                             const file = new File([blob], `modulca-render.png`, { type: blob.type });
-                            navigator.share({ title: "ModulCA AI Render", text: "Check out my modular home design!", files: [file] }).catch(() => {});
+                            navigator.share({ title: "ModulCA AI Render", text: tx("Check out my modular home design!"), files: [file] }).catch(() => {});
                           })
                           .catch(() => {});
                       }}
@@ -694,11 +695,11 @@ export default function RenderPage() {
                             URL.revokeObjectURL(url);
                           };
                           reader.readAsDataURL(blob);
-                        } catch { alert("Upscale failed."); }
+                        } catch { alert(tx("Upscale failed.")); }
                       }}
                       className="block w-full rounded-lg border border-purple-300 px-4 py-2 text-center text-xs font-semibold text-purple-700 hover:bg-purple-50 transition-colors"
                     >
-                      {"🔍 Upscale (HD)"}
+                      {"🔍 " + tx("Upscale (HD)")}
                     </button>
                     <button
                       onClick={async () => {
@@ -722,11 +723,11 @@ export default function RenderPage() {
                             URL.revokeObjectURL(url);
                           };
                           reader.readAsDataURL(blob);
-                        } catch { alert("Background removal failed."); }
+                        } catch { alert(tx("Background removal failed.")); }
                       }}
                       className="block w-full rounded-lg border border-indigo-300 px-4 py-2 text-center text-xs font-semibold text-indigo-700 hover:bg-indigo-50 transition-colors"
                     >
-                      {"✂️ Remove Background"}
+                      {"✂️ " + tx("Remove Background")}
                     </button>
                   </div>
                 </div>
@@ -898,28 +899,28 @@ export default function RenderPage() {
                 <div className="text-[10px] font-bold text-gray-400 uppercase">{tx("Cost Summary")}</div>
                 <div className="flex justify-between text-xs text-gray-600" suppressHydrationWarning>
                   <span>{tx("Module cost")} ({tx(finishLevel)})</span>
-                  <span className="font-medium">&euro;{formatNumber(stats.moduleCost)}</span>
+                  <span className="font-medium">{eur(stats.moduleCost)}</span>
                 </div>
                 {stats.sharedWallDiscount > 0 && (
                   <div className="flex justify-between text-xs text-green-600">
                     <span>{tx("Shared wall discount")}</span>
-                    <span className="font-medium">-&euro;{formatNumber(stats.sharedWallDiscount)}</span>
+                    <span className="font-medium">-{eur(stats.sharedWallDiscount)}</span>
                   </div>
                 )}
                 {/* 1.08: without this line the rows did not add up to the total */}
                 {stats.wallUpgradeCost + stats.thicknessUpgradeCost !== 0 && (
                   <div className="flex justify-between text-xs text-gray-600">
                     <span>{tDesign("wallUpgrades")}</span>
-                    <span className="font-medium">&euro;{formatNumber(stats.wallUpgradeCost + stats.thicknessUpgradeCost)}</span>
+                    <span className="font-medium">{eur(stats.wallUpgradeCost + stats.thicknessUpgradeCost)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-xs text-gray-600">
                   <span>{tx("Design fee (8%)")}</span>
-                  <span className="font-medium">&euro;{formatNumber(stats.designFee)}</span>
+                  <span className="font-medium">{eur(stats.designFee)}</span>
                 </div>
                 <div className="mt-1 border-t border-gray-200 pt-1 flex justify-between text-sm font-bold text-brand-teal-800" suppressHydrationWarning>
                   <span>{tx("Total")}</span>
-                  <span>&euro;{formatNumber(stats.totalEstimate)}</span>
+                  <span>{eur(stats.totalEstimate)}</span>
                 </div>
               </div>
 
@@ -1037,7 +1038,7 @@ export default function RenderPage() {
                         <select value={aiEngine} onChange={(e) => setAiEngine(e.target.value as AiEngine)}
                           className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700 focus:border-brand-amber-500 focus:outline-none">
                           {engineKeys.map((key) => (
-                            <option key={key} value={key}>{AI_ENGINES[key].label}</option>
+                            <option key={key} value={key}>{key === "auto" ? tx("Automatic (recommended)") : AI_ENGINES[key].label}</option>
                           ))}
                         </select>
                       </div>
@@ -1094,7 +1095,7 @@ export default function RenderPage() {
                         <div className="text-[10px] font-bold text-gray-400 uppercase">{tx("Cost Summary")}</div>
                         <div className="mt-1 flex justify-between text-sm font-bold text-brand-teal-800" suppressHydrationWarning>
                           <span>{tx("Total")}</span>
-                          <span>&euro;{formatNumber(stats.totalEstimate)}</span>
+                          <span>{eur(stats.totalEstimate)}</span>
                         </div>
                       </div>
                       <Link href={`/project/${projectId}/technical`}

@@ -9,7 +9,6 @@ import { useAuthReady } from "@/features/design/hooks/useAuthReady";
 import { computeProjectCostFromData } from "@/features/design/projectCost";
 import { getBetaPromoDaysLeft, getEffectiveTier, getTierConfig, isBonusPremiumActive } from "@/features/auth/types";
 import { getStyleDirection } from "@/features/design/styles";
-import { formatEurInt } from "@/shared/lib/format";
 import { useUiText } from "@/i18n/useUiText";
 import { openCustomerPortal, portalFallbackMessage } from "@/shared/lib/stripe";
 import { BUILDING_PRESETS } from "@/shared/types";
@@ -18,6 +17,7 @@ import { usePlanProjects } from "@/features/plan-limits/usePlanProjects";
 import { LockedProjectCard } from "@/features/plan-limits/components/LockedProjectCard";
 import { useReferral } from "@/features/referral/useReferral";
 import { PlanBanners } from "@/features/plan-limits/components/PlanBanners";
+import { useMoney } from "@/i18n/useMoney";
 
 /**
  * Curated showcase templates for the dashboard — mapped to real BUILDING_PRESETS
@@ -31,6 +31,7 @@ const TEMPLATES = [
 ];
 
 export default function DashboardPage() {
+  const { eur } = useMoney();
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -403,7 +404,7 @@ export default function DashboardPage() {
                           {cost > 0 && (
                             <>
                               <span className="text-brand-bone-400">|</span>
-                              <span>&euro;{formatEurInt(cost)}</span>
+                              <span>{eur(cost)}</span>
                             </>
                           )}
                           {style && (

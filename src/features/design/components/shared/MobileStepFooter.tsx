@@ -45,7 +45,7 @@ export default function MobileStepFooter({ activeStep, info }: MobileStepFooterP
           {activeStep + 1}/{STEP_SLUGS.length}
         </div>
         {info && (
-          <div className="text-[9px] text-gray-400 truncate">
+          <div className="text-xs font-bold text-brand-teal-800 whitespace-nowrap" suppressHydrationWarning data-testid="mobile-step-info">
             {info}
           </div>
         )}

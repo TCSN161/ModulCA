@@ -63,7 +63,7 @@ describe("FinalizePage (BUG-ST08 + ST12)", () => {
       baseRender(<NextIntlClientProvider locale="ro" messages={ro}><FinalizePage /></NextIntlClientProvider>);
     });
     const text = document.body.textContent ?? "";
-    expect(text).toContain("12.5 m² utili"); // 2 × 6.25 m²; not 7 m² per module
+    expect(text).toContain("12,5 m² utili"); // 2 × 6.25 m²; not 7 m² per module
     expect(text).toContain(ro.design.estimateNote);
     expect(text).toContain("3 proiecte salvate");
     for (const old of ["CLT", "Demo Location", "Excluding land", "Project Summary", "Total Area"]) expect(text).not.toContain(old);

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { formatNumber } from "@/shared/lib/format";
 import type { ProductLine } from "../../projectCost";
 import { useUiText } from "@/i18n/useUiText";
+import { useMoney } from "@/i18n/useMoney";
 
 /** BUG-ST08: selected products on the Finalize summary (same lines as the cost total). */
 export default function FinalizeProducts({
@@ -15,6 +15,7 @@ export default function FinalizeProducts({
   total: number;
   projectId: string;
 }) {
+  const { eur, num } = useMoney();
   const tx = useUiText();
   return (
     <section
@@ -42,17 +43,17 @@ export default function FinalizeProducts({
               <span className="truncate text-brand-charcoal">
                 {l.name}
                 <span className="ml-1 text-[11px] text-brand-gray">
-                  {l.unit === "m2" ? `${formatNumber(l.quantity)} m²` : `× ${l.quantity}`}
+                  {l.unit === "m2" ? `${num(l.quantity)} m²` : `× ${l.quantity}`}
                 </span>
               </span>
               <span className="font-medium text-brand-charcoal" suppressHydrationWarning>
-                &euro;{formatNumber(Math.round(l.total))}
+                {eur(Math.round(l.total))}
               </span>
             </li>
           ))}
           <li className="flex justify-between border-t border-gray-100 pt-1.5 text-sm font-semibold">
             <span>{tx("Products total")}</span>
-            <span suppressHydrationWarning>&euro;{formatNumber(Math.round(total))}</span>
+            <span suppressHydrationWarning>{eur(Math.round(total))}</span>
           </li>
         </ul>
       )}

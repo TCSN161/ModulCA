@@ -15,13 +15,14 @@ import { getSelectedProducts, subscribeSelectedProducts, type SelectedProduct } 
 import { getActiveProject } from "@/features/design/projectSnapshot";
 import { useDesignStore } from "@/features/design/store";
 import { useProjectId } from "@/shared/hooks/useProjectId";
-import { formatNumber } from "@/shared/lib/format";
 import { sendLead, sendSubscribe, type SendOutcome } from "../client";
 import { LEADS_UI as T, ROUTE_UI } from "../i18n";
 import { buildProjectSummary } from "../summary";
 import { Field, Honeypot, NewsConsent, NewsResult, PrivacyNote, SendError, TextField } from "./fields";
+import { useMoney } from "@/i18n/useMoney";
 
 export default function QuoteRequest({ kind = "quote" }: { kind?: "quote" | "consultation" }) {
+  const { eur } = useMoney();
   const lang = useLocale() as Locale;
   const projectId = useProjectId();
   const { typeName } = useModuleText();
@@ -83,7 +84,7 @@ export default function QuoteRequest({ kind = "quote" }: { kind?: "quote" | "con
               <dt className="text-gray-500">{T.sumSize[lang]}</dt>
               <dd>{project.modules} {(project.modules === 1 ? T.module : T.modules)[lang]}, {project.areaM2} m²</dd>
               <dt className="text-gray-500">{T.sumPrice[lang]}</dt>
-              <dd>{formatNumber(project.estimateEur)} €</dd>
+              <dd>{eur(project.estimateEur)}</dd>
               <dt className="text-gray-500">{T.sumRoute[lang]}</dt>
               <dd>{project.likelyRoute ? ROUTE_TEXT[project.likelyRoute][lang] : ROUTE_UI[project.route][lang]}</dd>
             </dl>
