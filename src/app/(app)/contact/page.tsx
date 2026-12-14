@@ -6,7 +6,7 @@ import SiteHeader from "@/features/showcase/components/SiteHeader";
 import ContactForm from "@/features/leads/components/ContactForm";
 import NewsletterForm from "@/features/leads/components/NewsletterForm";
 import { LEADS_UI as T } from "@/features/leads/i18n";
-import { LEAD_TOPICS, type LeadTopic } from "@/features/leads/schema";
+import { LEAD_TOPICS, type LeadTopic } from "@/features/leads/topics";
 import { COMPANY } from "@/shared/config/company";
 import { SITE_URL } from "@/shared/lib/schema";
 

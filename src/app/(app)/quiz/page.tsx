@@ -9,7 +9,7 @@ import { useQuizStore } from "@/features/quiz/store";
 import { computeStyleScores, STYLE_LABELS, STYLE_MATERIALS, STYLE_ARTICLE_MAP } from "@/knowledge/14-quiz/scoring/style-mapping";
 import { quickEstimate } from "@/knowledge/14-quiz/scoring/module-estimator";
 import { estimatedBuiltAreaM2 } from "@/features/design/sharedWalls";
-import { exportQuizProfilePdf } from "@/features/quiz/exportPdf";
+import { ProfilePdfButton } from "@/features/quiz/components/ProfilePdfButton";
 
 /* ------------------------------------------------------------------ */
 /*  Quiz Data — hardcoded from .md section files                       */
@@ -620,18 +620,7 @@ function ProfileResult({ profile, onStartDesign, onRetake }: { profile: ReturnTy
 
       {/* Secondary actions */}
       <div className="mt-4 flex items-center justify-center gap-4">
-        <button
-          onClick={() => {
-            const quizProfile = useQuizStore.getState().profile;
-            if (quizProfile) exportQuizProfilePdf(quizProfile);
-          }}
-          className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-700 hover:underline"
-        >
-          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-          Download PDF
-        </button>
+        <ProfilePdfButton />
         <button onClick={onRetake} className="text-xs text-gray-400 hover:text-gray-600 hover:underline">
           Retake quiz
         </button>

@@ -4,9 +4,7 @@
  */
 import { z } from "zod";
 import { LOCALES } from "@/i18n/config";
-
-export const LEAD_TOPICS = ["annex", "price", "permit", "technical", "partner", "other"] as const;
-export type LeadTopic = (typeof LEAD_TOPICS)[number];
+import { LEAD_TOPICS } from "./topics";
 
 /** Bump when the newsletter consent text changes (stored with every subscription). */
 export const CONSENT_VERSION = "2026-12-12";
