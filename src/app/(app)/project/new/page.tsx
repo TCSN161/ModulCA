@@ -17,6 +17,8 @@ import { useLocale } from "next-intl";
 import { uiLocale } from "@/features/design/rules/uiText";
 import { ANNEX_ENTRY_TEXT } from "@/features/design/annex/annexEntryText";
 import { PROJECT_LIMIT_FALLBACK } from "@/shared/i18n/quotaText";
+import { useTranslations } from "next-intl";
+import { useUiText } from "@/i18n/useUiText";
 
 /**
  * New Project page — wrapped in Suspense because useSearchParams() needs it.
@@ -25,6 +27,8 @@ import { PROJECT_LIMIT_FALLBACK } from "@/shared/i18n/quotaText";
  * for pre-filling from dashboard template clicks.
  */
 function NewProjectForm() {
+  const tx = useUiText();
+  const tPreset = useTranslations("buildingPresets");
   const router = useRouter();
   const searchParams = useSearchParams();
   const { userId, canCreateProject } = useAuthStore();
@@ -59,7 +63,7 @@ function NewProjectForm() {
     setLimitBlocked(false);
 
     if (!name.trim()) {
-      setError("Please enter a project name.");
+      setError(tx("Please enter a project name."));
       return;
     }
 
@@ -114,11 +118,11 @@ function NewProjectForm() {
       // Save failed — show concrete error instead of silently re-enabling button
       setError(
         result.error?.message ||
-          "Could not create project. Please try again, or sign in if you haven't."
+          tx("Could not create project. Please try again, or sign in if you haven't.")
       );
     } catch (err) {
       console.error("[NewProject] Failed to create:", err);
-      setError(err instanceof Error ? err.message : "An unexpected error occurred.");
+      setError(err instanceof Error ? err.message : tx("An unexpected error occurred."));
     } finally {
       setCreating(false);
     }
@@ -131,13 +135,13 @@ function NewProjectForm() {
           href="/dashboard"
           className="mb-6 inline-flex items-center gap-1 text-sm text-gray-400 hover:text-brand-teal-800"
         >
-          &larr; Back to Dashboard
+          ← {tx("Back to Dashboard")}
         </Link>
 
         <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-100">
-          <h1 className="mb-1 text-xl font-bold text-brand-teal-800">New Project</h1>
+          <h1 className="mb-1 text-xl font-bold text-brand-teal-800">{tx("New Project")}</h1>
           <p className="mb-6 text-sm text-gray-500">
-            Name your project and optionally pick a starting template.
+            {tx("Name your project and optionally pick a starting template.")}
           </p>
 
           <div className="mb-5">
@@ -145,7 +149,7 @@ function NewProjectForm() {
               htmlFor="project-name"
               className="mb-1 block text-xs font-medium text-gray-600"
             >
-              Project Name
+              {tx("Project Name")}
             </label>
             <input
               id="project-name"
@@ -158,7 +162,7 @@ function NewProjectForm() {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && name.trim() && !creating) handleCreate();
               }}
-              placeholder="My Modular Home"
+              placeholder={tx("My Modular Home")}
               autoFocus={!initialName}
               className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-brand-teal-500 focus:ring-1 focus:ring-brand-teal-500"
             />
@@ -181,14 +185,14 @@ function NewProjectForm() {
 
           <div className={`mb-6 ${annex ? "pointer-events-none opacity-40" : ""}`}>
             <span id="template-label" className="mb-2 block text-xs font-medium text-gray-600">
-              Start from template (optional)
+              {tx("Start from template (optional)")}
             </span>
             <div role="group" aria-labelledby="template-label" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {BUILDING_PRESETS.map((bp) => (
                 <button
                   key={bp.id}
                   type="button"
-                  aria-label={`${bp.label}, ${bp.cells.length} modules`}
+                  aria-label={`${tPreset(`${bp.id}.label`)}, ${bp.cells.length} ${tx("Modules").toLowerCase()}`}
                   aria-pressed={preset === bp.id}
                   data-testid={`template-${bp.id}`}
                   onClick={() => {
@@ -201,8 +205,8 @@ function NewProjectForm() {
                       : "border-gray-100 hover:border-gray-200"
                   }`}
                 >
-                  <div className="text-xs font-semibold text-gray-700">{bp.label}</div>
-                  <div className="text-[10px] text-gray-400">{bp.cells.length} modules</div>
+                  <div className="text-xs font-semibold text-gray-700">{tPreset(`${bp.id}.label`)}</div>
+                  <div className="text-[10px] text-gray-400">{bp.cells.length} {tx("modules")}</div>
                 </button>
               ))}
             </div>
@@ -229,7 +233,7 @@ function NewProjectForm() {
             disabled={!name.trim() || creating}
             className="w-full rounded-lg bg-brand-amber-500 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-amber-600 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {creating ? "Creating..." : "Create Project"}
+            {creating ? tx("Creating...") : tx("Create Project")}
           </button>
         </div>
       </div>
@@ -238,11 +242,12 @@ function NewProjectForm() {
 }
 
 export default function NewProjectPage() {
+  const tx = useUiText();
   return (
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-gray-50">
-          <div className="text-sm text-gray-400">Loading...</div>
+          <div className="text-sm text-gray-400">{tx("Loading...")}</div>
         </div>
       }
     >

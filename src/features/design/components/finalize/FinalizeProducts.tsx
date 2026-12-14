@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatNumber } from "@/shared/lib/format";
 import type { ProductLine } from "../../projectCost";
+import { useUiText } from "@/i18n/useUiText";
 
 /** BUG-ST08: selected products on the Finalize summary (same lines as the cost total). */
 export default function FinalizeProducts({
@@ -14,6 +15,7 @@ export default function FinalizeProducts({
   total: number;
   projectId: string;
 }) {
+  const tx = useUiText();
   return (
     <section
       aria-labelledby="finalize-products-title"
@@ -22,17 +24,17 @@ export default function FinalizeProducts({
     >
       <div className="flex items-center justify-between mb-3">
         <h2 id="finalize-products-title" className="text-sm font-semibold text-brand-charcoal">
-          Selected Products ({lines.length})
+          {tx("Selected Products")} ({lines.length})
         </h2>
         <Link
           href={`/project/${projectId}/products`}
           className="text-xs text-brand-teal-700 hover:underline"
         >
-          Edit
+          {tx("Edit")}
         </Link>
       </div>
       {lines.length === 0 ? (
-        <p className="text-xs text-brand-gray">No products selected yet.</p>
+        <p className="text-xs text-brand-gray">{tx("No products selected yet.")}</p>
       ) : (
         <ul className="space-y-1.5">
           {lines.map((l) => (
@@ -49,7 +51,7 @@ export default function FinalizeProducts({
             </li>
           ))}
           <li className="flex justify-between border-t border-gray-100 pt-1.5 text-sm font-semibold">
-            <span>Products total</span>
+            <span>{tx("Products total")}</span>
             <span suppressHydrationWarning>&euro;{formatNumber(Math.round(total))}</span>
           </li>
         </ul>

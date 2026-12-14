@@ -5,6 +5,7 @@ import { useDesignStore, type ModuleConfig } from "../../store";
 import { MODULE_TYPES } from "@/shared/types";
 import TechnicalDrawing from "./TechnicalDrawing";
 import { findDrawingSvg, downloadPdf } from "./exportDrawing";
+import { useUiText } from "@/i18n/useUiText";
 
 /**
  * Full-screen slideshow of all technical drawings for all modules.
@@ -52,6 +53,7 @@ export default function DrawingPresentation({
   open: boolean;
   onClose: () => void;
 }) {
+  const tx = useUiText();
   const modules = useDesignStore((s) => s.modules);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(false);
@@ -147,7 +149,7 @@ export default function DrawingPresentation({
             </svg>
           </button>
           <div>
-            <h2 className="text-sm font-bold text-white">Technical Drawing Set</h2>
+            <h2 className="text-sm font-bold text-white">{tx("Technical Drawing Set")}</h2>
             <p className="text-[10px] text-gray-400">
               {slide.moduleLabel} &mdash; {slide.drawingLabel}
             </p>
@@ -169,7 +171,7 @@ export default function DrawingPresentation({
                 : "bg-gray-800 text-gray-300 hover:bg-gray-700"
             }`}
           >
-            {isAutoPlay ? "Pause" : "Auto Play"}
+            {isAutoPlay ? tx("Pause") : tx("Auto Play")}
           </button>
 
           {/* Export current */}
@@ -177,7 +179,7 @@ export default function DrawingPresentation({
             onClick={handleExportAll}
             className="rounded-lg bg-brand-amber-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-amber-600 transition-colors"
           >
-            Export PDF
+            {tx("Export PDF")}
           </button>
         </div>
       </header>
@@ -198,7 +200,7 @@ export default function DrawingPresentation({
               className="h-2.5 w-2.5 rounded-sm"
               style={{ backgroundColor: group.color }}
             />
-            {group.label}
+            {tx(group.label)}
           </button>
         ))}
       </div>
@@ -217,7 +219,7 @@ export default function DrawingPresentation({
                   : "text-gray-500 hover:text-gray-300 hover:bg-white/5"
               }`}
             >
-              {dt.label}
+              {tx(dt.label)}
             </button>
           );
         })}
@@ -272,10 +274,9 @@ export default function DrawingPresentation({
       {/* Keyboard hint */}
       <div className="flex items-center justify-center py-2 bg-gray-900 border-t border-gray-800">
         <span className="text-[10px] text-gray-500">
-          Use <kbd className="px-1 py-0.5 rounded bg-gray-800 text-gray-400 text-[9px] font-mono">&#8592;</kbd>{" "}
-          <kbd className="px-1 py-0.5 rounded bg-gray-800 text-gray-400 text-[9px] font-mono">&#8594;</kbd> to navigate
-          &nbsp;&middot;&nbsp;
-          <kbd className="px-1 py-0.5 rounded bg-gray-800 text-gray-400 text-[9px] font-mono">ESC</kbd> to close
+          {tx("Use")} <kbd className="px-1 py-0.5 rounded bg-gray-800 text-gray-400 text-[9px] font-mono">&#8592;</kbd>{" "}
+          <kbd className="px-1 py-0.5 rounded bg-gray-800 text-gray-400 text-[9px] font-mono">&#8594;</kbd> {tx("to navigate ·")}
+          <kbd className="px-1 py-0.5 rounded bg-gray-800 text-gray-400 text-[9px] font-mono">ESC</kbd> {tx("to close")}
         </span>
       </div>
     </div>

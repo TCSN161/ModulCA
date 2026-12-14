@@ -3,12 +3,20 @@
 import { useState } from "react";
 import { formatNumber } from "@/shared/lib/format";
 import { useDesignStore, useDesignStats } from "@/features/design/store";
+import { heightSpec } from "@/features/design/annex/moduleHeight";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
-import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, fallbackPreset } from "@/features/design/layouts";
+import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, fallbackPreset, presetText } from "@/features/design/layouts";
+import { useLocale, useTranslations } from "next-intl";
+import { useUiText } from "@/i18n/useUiText";
+import { useModuleText } from "@/i18n/useModuleText";
 
 type InspectorTab = "geometry" | "material" | "metadata";
 
 export default function Inspector() {
+  const tx = useUiText();
+  const td = useTranslations("design");
+  const lang = useLocale();
+  const { typeName, roomLabel } = useModuleText();
   const { selectedModule, modules } = useDesignStore();
   const stats = useDesignStats();
   const [activeTab, setActiveTab] = useState<InspectorTab>("geometry");
@@ -67,25 +75,23 @@ export default function Inspector() {
             </div>
             <div>
               <div className="text-xs font-semibold text-gray-400 uppercase">
-                Inspector
+                {tx("Inspector")}
               </div>
               <div className="text-sm font-bold text-brand-teal-800">
-                {selectedMod.label}
+                {roomLabel(selectedMod.moduleType, selectedMod.label)}
               </div>
               <div className="text-[10px] text-gray-400">
-                {selectedMod.moduleType.charAt(0).toUpperCase() +
-                  selectedMod.moduleType.slice(1)}{" "}
-                Module
+                {typeName(selectedMod.moduleType)}
               </div>
             </div>
           </div>
         ) : (
           <div>
             <div className="text-xs font-semibold text-gray-400 uppercase">
-              Inspector
+              {tx("Inspector")}
             </div>
             <div className="mt-1 text-sm text-gray-500">
-              Click a module in the 3D view to inspect it.
+              {tx("Click a module in the 3D view to inspect it.")}
             </div>
           </div>
         )}
@@ -107,7 +113,7 @@ export default function Inspector() {
                       : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                   }`}
                 >
-                  {tab.label}
+                  {tx(tab.label)}
                 </button>
               ))}
             </div>
@@ -116,32 +122,32 @@ export default function Inspector() {
             {activeTab === "geometry" && (
               <>
                 <h4 className="mb-2 text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-                  Spatial Parameters
+                  {tx("Spatial Parameters")}
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] text-gray-400">Width (X)</label>
+                    <label className="text-[10px] text-gray-400">{tx("Width (X)")}</label>
                     <div className="mt-0.5 flex items-center rounded border border-gray-200 bg-white px-2 py-1.5">
                       <span className="text-sm font-medium text-brand-teal-800">3.00</span>
                       <span className="ml-auto text-xs text-gray-400">m</span>
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] text-gray-400">Depth (Z)</label>
+                    <label className="text-[10px] text-gray-400">{tx("Depth (Z)")}</label>
                     <div className="mt-0.5 flex items-center rounded border border-gray-200 bg-white px-2 py-1.5">
                       <span className="text-sm font-medium text-brand-teal-800">3.00</span>
                       <span className="ml-auto text-xs text-gray-400">m</span>
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] text-gray-400">Height (Y)</label>
+                    <label className="text-[10px] text-gray-400">{tx("Height (Y)")}</label>
                     <div className="mt-0.5 flex items-center rounded border border-gray-200 bg-white px-2 py-1.5">
-                      <span className="text-sm font-medium text-brand-teal-800">3.00</span>
+                      <span className="text-sm font-medium text-brand-teal-800">{heightSpec(selectedMod.heightVariant).totalM.toFixed(2)}</span>
                       <span className="ml-auto text-xs text-gray-400">m</span>
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] text-gray-400">Area</label>
+                    <label className="text-[10px] text-gray-400">{tx("Area")}</label>
                     <div className="mt-0.5 flex items-center rounded border border-gray-200 bg-white px-2 py-1.5">
                       <span className="text-sm font-medium text-brand-teal-800">9.00</span>
                       <span className="ml-auto text-xs text-gray-400">m²</span>
@@ -152,14 +158,14 @@ export default function Inspector() {
                 {wallCounts && (
                   <div className="mt-3">
                     <h4 className="mb-1 text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-                      Walls
+                      {tx("Walls")}
                     </h4>
                     <div className="space-y-1 text-xs text-gray-600">
-                      {wallCounts.solid > 0 && <div>Solid walls: {wallCounts.solid}</div>}
-                      {wallCounts.window > 0 && <div>Windows: {wallCounts.window}</div>}
-                      {wallCounts.door > 0 && <div>Doors: {wallCounts.door}</div>}
-                      {wallCounts.none > 0 && <div>Open (no wall): {wallCounts.none}</div>}
-                      {wallCounts.shared > 0 && <div>Shared walls: {wallCounts.shared}</div>}
+                      {wallCounts.solid > 0 && <div>{tx("Solid walls")}: {wallCounts.solid}</div>}
+                      {wallCounts.window > 0 && <div>{tx("Windows")}: {wallCounts.window}</div>}
+                      {wallCounts.door > 0 && <div>{tx("Doors")}: {wallCounts.door}</div>}
+                      {wallCounts.none > 0 && <div>{tx("Open (no wall)")}: {wallCounts.none}</div>}
+                      {wallCounts.shared > 0 && <div>{tx("Shared walls")}: {wallCounts.shared}</div>}
                     </div>
                   </div>
                 )}
@@ -170,26 +176,26 @@ export default function Inspector() {
             {activeTab === "material" && (
               <>
                 <h4 className="mb-2 text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-                  Floor
+                  {tx("Floor")}
                 </h4>
                 {floorMat && (
                   <div className="flex items-center gap-2 rounded border border-gray-200 bg-white p-2">
                     <div className="h-8 w-8 rounded" style={{ backgroundColor: floorMat.color }} />
                     <div>
-                      <div className="text-sm font-medium text-brand-teal-800">{floorMat.label}</div>
+                      <div className="text-sm font-medium text-brand-teal-800">{tx(floorMat.label)}</div>
                       <div className="text-[10px] text-gray-400">{floorMat.id}</div>
                     </div>
                   </div>
                 )}
 
                 <h4 className="mb-2 mt-3 text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-                  Walls
+                  {tx("Walls")}
                 </h4>
                 {wallMat && (
                   <div className="flex items-center gap-2 rounded border border-gray-200 bg-white p-2">
                     <div className="h-8 w-8 rounded" style={{ backgroundColor: wallMat.color }} />
                     <div>
-                      <div className="text-sm font-medium text-brand-teal-800">{wallMat.label}</div>
+                      <div className="text-sm font-medium text-brand-teal-800">{tx(wallMat.label)}</div>
                       <div className="text-[10px] text-gray-400">{wallMat.id}</div>
                     </div>
                   </div>
@@ -198,12 +204,12 @@ export default function Inspector() {
                 {wc && (
                   <div className="mt-3 space-y-1">
                     <h4 className="text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-                      Wall Types per Side
+                      {tx("Wall Types per Side")}
                     </h4>
                     {(["north", "south", "east", "west"] as const).map((side) => (
                       <div key={side} className="flex items-center justify-between text-xs">
-                        <span className="capitalize text-gray-600">{side}</span>
-                        <span className="font-medium text-brand-teal-800 capitalize">{wc[side]}</span>
+                        <span className="text-gray-600">{td(`side_${side}`)}</span>
+                        <span className="font-medium text-brand-teal-800">{td(wc[side] === "window-high" ? "wall_window" : `wall_${wc[side]}`)}</span>
                       </div>
                     ))}
                   </div>
@@ -215,31 +221,31 @@ export default function Inspector() {
             {activeTab === "metadata" && (
               <>
                 <h4 className="mb-2 text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-                  Module Info
+                  {tx("Module Info")}
                 </h4>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Type</span>
-                    <span className="font-medium text-brand-teal-800 capitalize">{selectedMod.moduleType}</span>
+                    <span className="text-gray-500">{tx("Type")}</span>
+                    <span className="font-medium text-brand-teal-800">{typeName(selectedMod.moduleType)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Label</span>
-                    <span className="font-medium text-brand-teal-800">{selectedMod.label}</span>
+                    <span className="text-gray-500">{tx("Label")}</span>
+                    <span className="font-medium text-brand-teal-800">{roomLabel(selectedMod.moduleType, selectedMod.label)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Grid Position</span>
-                    <span className="font-medium text-brand-teal-800">Row {selectedMod.row}, Col {selectedMod.col}</span>
+                    <span className="text-gray-500">{tx("Grid Position")}</span>
+                    <span className="font-medium text-brand-teal-800">{tx("Row")} {selectedMod.row}{tx(", Col")} {selectedMod.col}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Layout Preset</span>
-                    <span className="font-medium text-brand-teal-800">{preset?.label ?? selectedMod.layoutPreset}</span>
+                    <span className="text-gray-500">{tx("Layout Preset")}</span>
+                    <span className="font-medium text-brand-teal-800">{preset ? presetText(preset, lang, selectedMod.moduleType).name : selectedMod.layoutPreset}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Furniture Items</span>
+                    <span className="text-gray-500">{tx("Furniture Items")}</span>
                     <span className="font-medium text-brand-teal-800">{preset?.furniture.length ?? 0}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Base Cost</span>
+                    <span className="text-gray-500">{tx("Base Cost")}</span>
                     <span className="font-medium text-brand-teal-800">€{formatNumber(FINISH_LEVELS[1].pricePerModule)}</span>
                   </div>
                 </div>
@@ -250,7 +256,7 @@ export default function Inspector() {
           {/* Module Type */}
           <div className="border-b border-gray-200 p-5">
             <h4 className="mb-2 text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-              Module Type
+              {tx("Module Type")}
             </h4>
             {mt && (
               <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3">
@@ -262,7 +268,7 @@ export default function Inspector() {
                 </div>
                 <div>
                   <div className="text-sm font-bold text-brand-teal-800">
-                    {mt.label}
+                    {typeName(mt.id)}
                   </div>
                   <div className="text-[10px] text-gray-400">
                     Mod-Type-{mt.id.charAt(0).toUpperCase()}1
@@ -275,17 +281,17 @@ export default function Inspector() {
           {/* Constraints */}
           <div className="border-b border-gray-200 p-5">
             <h4 className="mb-2 text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-              Constraints
+              {tx("Constraints")}
             </h4>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600">Snap to Grid</span>
+                <span className="text-sm text-gray-600">{tx("Snap to Grid")}</span>
                 <div className="h-5 w-9 rounded-full bg-brand-teal-600 p-0.5">
                   <div className="h-4 w-4 translate-x-4 rounded-full bg-white shadow-sm" />
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600">Locked Axis</span>
+                <span className="text-sm text-gray-600">{tx("Locked Axis")}</span>
                 <div className="h-5 w-9 rounded-full bg-gray-200 p-0.5">
                   <div className="h-4 w-4 rounded-full bg-white shadow-sm" />
                 </div>
@@ -299,11 +305,11 @@ export default function Inspector() {
       <div className="mt-auto border-t border-gray-200 p-4">
         <div className="flex items-center justify-between text-xs text-gray-500">
           <span>
-            Coordinates: X: {selectedMod ? (selectedMod.col * 3).toFixed(2) : "0.00"} Y: 0.00
+            {tx("Coordinates: X")}: {selectedMod ? (selectedMod.col * 3).toFixed(2) : "0.00"} Y: 0.00
             Z: {selectedMod ? (selectedMod.row * 3).toFixed(2) : "0.00"}
           </span>
           <span className="font-semibold text-brand-teal-800" suppressHydrationWarning>
-            Total Area: {stats.totalArea}.00 m²
+            {tx("Total Area")}: {formatNumber(stats.totalArea)} m²
           </span>
         </div>
       </div>

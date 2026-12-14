@@ -161,7 +161,7 @@ export function useSlideData(opts: Options): SlideData {
     clientName,
     moduleCount: modules.length,
     totalAreaSqm: stats.totalArea,
-    usableAreaSqm: stats.usableArea,
+    usableAreaSqm: stats.floorArea,
     totalEstimateEur: stats.totalEstimate,
     styleId: styleDirection,
     styleName: style?.label || "Modern",

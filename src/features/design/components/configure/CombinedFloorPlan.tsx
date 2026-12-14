@@ -12,6 +12,8 @@ import { applyOverride } from "../../rules/adapt";
 import { DoorPlanSvg } from "../shared/DoorPlanSvg";
 import { cellKey } from "../../houseWalls";
 import { deriveWalls, drawnWallType } from "../../sharedWalls";
+import { useUiText } from "@/i18n/useUiText";
+import { useModuleText } from "@/i18n/useModuleText";
 
 const CELL = 300; // px per 3m module
 const WALL = 12;
@@ -107,11 +109,13 @@ function renderWall(
 export default function CombinedFloorPlan({
   modules: rawModules, selectedModule, onSelectModule, selectedKeys = [], onToggleModule, onWallClick, roomLabel, blockedLabel = "{items}",
 }: Props) {
+  const tx = useUiText();
+  const { typeName, roomLabel: moduleName } = useModuleText();
   const modules = withHouseDoors(rawModules);
   if (modules.length === 0) return null;
   const occupied = new Set(modules.map((m) => `${m.row},${m.col}`));
   const blocked = new Map(houseDoors(rawModules).filter((d) => d.blockedBy.length > 0).map((d) =>
-    [`${d.row},${d.col},${d.side}`, blockedLabel.replace("{items}", d.blockedBy.map((b) => b.label).join(", "))]));
+    [`${d.row},${d.col},${d.side}`, blockedLabel.replace("{items}", d.blockedBy.map((b) => tx(b.label)).join(", "))]));
   const doorArgs = (m: ModuleConfig, s: WallSide) => [resolveDoor(m, s), blocked.get(`${m.row},${m.col},${s}`)] as const;
   // 5.36: one wall per joint (sharedWalls.ts): a shared wall drawn once by its owner
   // (resolved type), an open joint once; "none" = the neighbour draws it
@@ -241,7 +245,7 @@ export default function CombinedFloorPlan({
                       className="text-[6px] font-bold uppercase"
                       fill="#555"
                     >
-                      {item.label}
+                      {tx(item.label)}
                     </text>
                   </g>
                 );
@@ -265,7 +269,7 @@ export default function CombinedFloorPlan({
                 className="text-[9px] font-bold"
                 fill="white"
               >
-                {mod.label}
+                {moduleName(mod.moduleType, mod.label)}
               </text>
               {(roomSize.get(`${mod.row},${mod.col}`) ?? 1) > 1 && roomLabel && (
                 <text x={ox + CELL / 2} y={oy + CELL - 34} textAnchor="middle" className="text-[9px] font-semibold" fill="#0f766e">
@@ -310,21 +314,21 @@ export default function CombinedFloorPlan({
                 className="h-3 w-3 rounded"
                 style={{ backgroundColor: mt.color }}
               />
-              <span>{mt.label}</span>
+              <span>{typeName(mt.id)}</span>
             </div>
           )
         )}
         <div className="ml-4 flex items-center gap-1.5">
           <div className="h-px w-8 bg-blue-400" style={{ height: 3 }} />
-          <span>Window</span>
+          <span>{tx("Window")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="h-px w-8 border-t-2 border-dashed border-gray-400" />
-          <span>Door / Shared</span>
+          <span>{tx("Door / Shared")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="h-3 w-3 rounded border-2 border-amber-400" />
-          <span>Selected</span>
+          <span>{tx("Selected")}</span>
         </div>
       </div>
 
@@ -334,7 +338,7 @@ export default function CombinedFloorPlan({
           <div className="h-px w-16 bg-gray-300" />
           <div className="h-2 w-px bg-gray-300" />
         </div>
-        SCALE 1:50 &middot; Each module 3m &times; 3m
+        {tx("SCALE 1:50 · Each module 3m × 3m")}
       </div>
     </div>
   );

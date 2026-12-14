@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { create } from "zustand";
-import { FINISH_LEVELS, SHARED_WALL_DISCOUNT, DESIGN_FEE_PERCENTAGE } from "@/shared/types";
+import { FINISH_LEVELS, SHARED_WALL_DISCOUNT, DESIGN_FEE_PERCENTAGE, MODULE_INTERIOR_AREA } from "@/shared/types";
+import { isOutdoor } from "./houseWalls";
 import type { GridCell } from "@/features/land/store";
 import { useQuizStore } from "@/features/quiz/store";
 import { toPersistedRender } from "./renderStorage";
@@ -280,6 +281,7 @@ interface DesignStore {
     totalModules: number;
     totalArea: number;
     usableArea: number;
+    floorArea: number;
     sharedWalls: number;
     moduleCost: number;
     sharedWallDiscount: number;
@@ -294,6 +296,8 @@ export interface DesignStats {
   totalModules: number;
   totalArea: number;
   usableArea: number;
+  /** Clear floor between the walls, m²: the usable area to show on screen. */
+  floorArea: number;
   sharedWalls: number;
   moduleCost: number;
   sharedWallDiscount: number;
@@ -310,8 +314,12 @@ export interface DesignStats {
 export function computeDesignStats(modules: ModuleConfig[], finishLevel: string): DesignStats {
   const totalModules = modules.length;
   // 5.33: built area = real footprint on the 2.75 m pitch (sharedWalls.ts; one module 9 m², two 17.25 m²).
-  // usableArea stays the coverage estimate for per-m² products (7 m² per module), unchanged.
-  const totalArea = footprint(modules).builtArea;
+  // usableArea stays the coverage estimate for per-m² products (7 m² per module), unchanged:
+  // it prices them. The number shown to people is floorArea (6.25 m² for one module).
+  const fp = footprint(modules);
+  const totalArea = fp.builtArea;
+  // footprint() counts closed rooms only; open ones (terrace, gazebo) add their own clear floor
+  const floorArea = Math.round((fp.usableArea + modules.filter((m) => isOutdoor(m.moduleType)).length * MODULE_INTERIOR_AREA) * 100) / 100;
   const usableArea = totalModules * 7;
   const sharedWalls = countSharedWalls(modules);
   const finish = FINISH_LEVELS.find((f) => f.id === finishLevel) || FINISH_LEVELS[1];
@@ -327,6 +335,7 @@ export function computeDesignStats(modules: ModuleConfig[], finishLevel: string)
     totalModules,
     totalArea,
     usableArea,
+    floorArea,
     sharedWalls,
     moduleCost,
     sharedWallDiscount,

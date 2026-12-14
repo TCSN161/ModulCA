@@ -3,6 +3,7 @@
 import { useDesignStore, useDesignStats, type FinishLevelId } from "../store";
 import { FINISH_LEVELS } from "@/shared/types";
 import Link from "next/link";
+import { formatNumber } from "@/shared/lib/format";
 import { useTranslations } from "next-intl";
 import { useModuleText } from "@/i18n/useModuleText";
 import { useProjectId } from "@/shared/hooks/useProjectId";
@@ -74,7 +75,7 @@ export default function ProjectStats() {
               {t("totalArea")}
             </div>
             <div className="text-xl font-bold text-brand-teal-800" suppressHydrationWarning>
-              {stats.totalArea}.0 m²
+              {formatNumber(stats.totalArea)} m²
             </div>
           </div>
           <div className="rounded-lg border border-gray-100 bg-white p-3 text-center">
@@ -92,7 +93,7 @@ export default function ProjectStats() {
               {t("usableArea")}
             </div>
             <div className="text-lg font-bold text-brand-teal-700" suppressHydrationWarning>
-              {stats.usableArea}.0 m²
+              {formatNumber(stats.floorArea)} m²
             </div>
           </div>
           <div className="rounded-lg border border-gray-100 bg-white p-3 text-center">

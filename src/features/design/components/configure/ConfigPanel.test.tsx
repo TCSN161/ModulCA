@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import ro from "@/i18n/messages/ro.json";
 import ConfigPanel from "./ConfigPanel";
 import { useDesignStore, type ModuleConfig } from "../../store";
-
-vi.mock("next-intl", () => ({ useLocale: () => "ro" }));
 
 const bedroom: ModuleConfig = {
   row: 0, col: 0, moduleType: "bedroom", label: "Bedroom 1", layoutPreset: "rest",
@@ -17,7 +17,11 @@ describe("ConfigPanel preset list", () => {
 
   it("keeps a non-fitting preset listed, with its reason, after another one is picked", () => {
     useDesignStore.setState({ modules: [bedroom] });
-    render(<ConfigPanel moduleRow={0} moduleCol={0} />);
+    render(
+      <NextIntlClientProvider locale="ro" messages={ro}>
+        <ConfigPanel moduleRow={0} moduleCol={0} />
+      </NextIntlClientProvider>,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /^Social/ }));
     expect(useDesignStore.getState().modules[0].layoutPreset).not.toBe("rest");

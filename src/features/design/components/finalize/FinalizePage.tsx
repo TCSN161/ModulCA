@@ -20,10 +20,17 @@ import { useProjectId } from "@/shared/hooks/useProjectId";
 import FeatureGate from "@/shared/components/FeatureGate";
 import QuoteRequest from "@/features/leads/components/QuoteRequest";
 import P2PackageEntry from "@/features/permit-package/components/P2PackageEntry";
+import { useTranslations } from "next-intl";
+import { getStyleDirection } from "../../styles";
+import { useModuleText } from "@/i18n/useModuleText";
+import { useUiText } from "@/i18n/useUiText";
 
 type ContactMode = null | "quote" | "consultation";
 
 export default function FinalizePage() {
+  const tx = useUiText();
+  const { typeName } = useModuleText();
+  const td = useTranslations("design");
   const projectId = useProjectId();
   const modules = useDesignStore((s) => s.modules);
   const finishLevel = useDesignStore((s) => s.finishLevel);
@@ -40,7 +47,7 @@ export default function FinalizePage() {
 
   const { userId, isAuthenticated, canCreateProject } = useAuthStore();
 
-  const [projectName, setProjectName] = useState("My Modular Home");
+  const [projectName, setProjectName] = useState(() => tx("My Modular Home"));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [projectCount, setProjectCount] = useState<number | null>(null);
@@ -122,38 +129,34 @@ export default function FinalizePage() {
               </svg>
             </div>
             <h1 className="text-3xl font-bold text-brand-teal-800 mb-2">
-              Your Design is Complete!
+              {tx("Your Design is Complete!")}
             </h1>
             <p className="text-gray-500 max-w-md mx-auto">
-              You&apos;ve successfully designed your modular building. Review the summary below and save your project.
+              {tx("You've successfully designed your modular building. Review the summary below and save your project.")}
             </p>
           </div>
 
           {/* Project summary card */}
           <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-6">
-            <h2 className="text-lg font-semibold text-brand-teal-800 mb-4">Project Summary</h2>
+            <h2 className="text-lg font-semibold text-brand-teal-800 mb-4">{tx("Project Summary")}</h2>
 
-            <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
               <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Location</div>
-                <div className="text-sm font-medium text-brand-teal-800">Demo Location</div>
+                <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">{tx("Style")}</div>
+                <div className="text-sm font-medium text-brand-teal-800">{tx((styleDirection && getStyleDirection(styleDirection)?.label) || styleDirection || "Not selected")}</div>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Style</div>
-                <div className="text-sm font-medium text-brand-teal-800 capitalize">{styleDirection || "Not selected"}</div>
+                <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">{tx("Finish Level")}</div>
+                <div className="text-sm font-medium text-brand-teal-800">{tx(finish.label)}</div>
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Finish Level</div>
-                <div className="text-sm font-medium text-brand-teal-800">{finish.label}</div>
-              </div>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Total Area</div>
-                <div className="text-sm font-medium text-brand-teal-800" suppressHydrationWarning>{stats.totalArea}m² ({stats.usableArea}m² usable)</div>
+                <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">{tx("Total Area")}</div>
+                <div className="text-sm font-medium text-brand-teal-800" suppressHydrationWarning>{formatNumber(stats.totalArea)} m² ({formatNumber(stats.floorArea)} m² {tx("usable")})</div>
               </div>
             </div>
 
             {/* Module breakdown */}
-            <h3 className="text-sm font-semibold text-gray-700 mb-2" suppressHydrationWarning>Modules ({stats.totalModules})</h3>
+            <h3 className="text-sm font-semibold text-gray-700 mb-2" suppressHydrationWarning>{tx("Modules")} ({stats.totalModules})</h3>
             <div className="flex flex-wrap gap-2 mb-6">
               {Object.entries(typeCounts).map(([type, count]) => {
                 const mt = MODULE_TYPES.find((m) => m.id === type);
@@ -163,7 +166,7 @@ export default function FinalizePage() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-white"
                     style={{ backgroundColor: mt?.color || "#888" }}
                   >
-                    {mt?.label || type} x{count}
+                    {typeName(type)} × {count}
                   </span>
                 );
               })}
@@ -171,7 +174,7 @@ export default function FinalizePage() {
 
             {/* Investment Breakdown */}
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-brand-charcoal">Investment Breakdown</h3>
+              <h3 className="text-sm font-semibold text-brand-charcoal">{tx("Investment Breakdown")}</h3>
               <div className="h-8 w-8 rounded-[8px] bg-brand-bone-200 flex items-center justify-center">
                 <svg className="w-4 h-4 text-brand-olive-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
@@ -189,22 +192,22 @@ export default function FinalizePage() {
                   <>
                     <div className="flex items-center justify-between rounded-[12px] bg-brand-bone-100 p-4">
                       <div>
-                        <div className="text-sm font-semibold text-brand-charcoal">Structural Shell</div>
-                        <div className="text-[11px] text-brand-gray">CLT Panels &amp; Insulation</div>
+                        <div className="text-sm font-semibold text-brand-charcoal">{tx("Structural Shell")}</div>
+                        <div className="text-[11px] text-brand-gray">{tx("Timber frame & insulation")}</div>
                       </div>
                       <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>&euro;{formatNumber(structuralCost)}</span>
                     </div>
                     <div className="flex items-center justify-between rounded-[12px] bg-brand-bone-100 p-4">
                       <div>
-                        <div className="text-sm font-semibold text-brand-charcoal">Interior Finishes</div>
-                        <div className="text-[11px] text-brand-gray">{finish.label} &amp; Wall Details</div>
+                        <div className="text-sm font-semibold text-brand-charcoal">{tx("Interior Finishes")}</div>
+                        <div className="text-[11px] text-brand-gray">{tx(finish.label)} {tx("& Wall Details")}</div>
                       </div>
                       <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>&euro;{formatNumber(interiorCost)}</span>
                     </div>
                     <div className="flex items-center justify-between rounded-[12px] bg-brand-bone-100 p-4">
                       <div>
-                        <div className="text-sm font-semibold text-brand-charcoal">System Integration</div>
-                        <div className="text-[11px] text-brand-gray">HVAC, Electrical &amp; Plumbing</div>
+                        <div className="text-sm font-semibold text-brand-charcoal">{tx("System Integration")}</div>
+                        <div className="text-[11px] text-brand-gray">{tx("HVAC, Electrical & Plumbing")}</div>
                       </div>
                       <span className="text-sm font-bold text-brand-charcoal" suppressHydrationWarning>&euro;{formatNumber(systemCost)}</span>
                     </div>
@@ -216,18 +219,18 @@ export default function FinalizePage() {
             {/* Discounts */}
             {stats.sharedWallDiscount > 0 && (
               <div className="flex justify-between text-sm text-emerald-600 mb-2 px-1">
-                <span>Shared wall savings ({stats.sharedWalls} walls)</span>
+                <span>{tx("Shared wall savings")} (×{stats.sharedWalls})</span>
                 <span className="font-medium">-&euro;{formatNumber(stats.sharedWallDiscount)}</span>
               </div>
             )}
             <div className="flex justify-between text-sm text-brand-gray mb-3 px-1">
-              <span>Design fee (8%)</span>
+              <span>{tx("Design fee (8%)")}</span>
               <span className="font-medium">&euro;{formatNumber(Math.round(stats.designFee))}</span>
             </div>
 
             {cost.productCost > 0 && (
               <div className="flex justify-between text-sm text-brand-gray mb-3 px-1">
-                <span>Products ({cost.productLines.length})</span>
+                <span>{tx("Products")} ({cost.productLines.length})</span>
                 <span className="font-medium">&euro;{formatNumber(Math.round(cost.productCost))}</span>
               </div>
             )}
@@ -236,11 +239,11 @@ export default function FinalizePage() {
             <div className="border-t border-brand-bone-300/60 pt-3">
               <div className="flex items-baseline justify-between">
                 <div>
-                  <div className="text-[10px] font-bold text-brand-olive-500 uppercase tracking-[0.08em]">Estimated Total</div>
+                  <div className="text-[10px] font-bold text-brand-olive-500 uppercase tracking-[0.08em]">{tx("Estimated Total")}</div>
                   <span className="text-2xl font-bold text-brand-charcoal" suppressHydrationWarning>&euro;{formatNumber(Math.round(cost.grandTotal))}</span>
                 </div>
-                <span className="text-[10px] text-brand-gray">*Excluding land &amp; permits</span>
-              </div>
+                </div>
+              <p className="mt-2 text-[11px] text-brand-gray">{td("estimateNote")}</p>
             </div>
           </div>
 
@@ -249,11 +252,11 @@ export default function FinalizePage() {
           {/* Save project */}
           <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-6">
             <h2 className="text-lg font-semibold text-brand-teal-800 mb-4">
-              {isAuthenticated ? "Save to Cloud" : "Save Your Project"}
+              {isAuthenticated ? tx("Save to Cloud") : tx("Save Your Project")}
             </h2>
             {!isAuthenticated && (
               <div className="mb-4 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
-                <Link href="/login" className="font-semibold underline">Log in</Link> to save your project to the cloud and access it from any device.
+                <Link href={`/login?returnTo=${encodeURIComponent(`/project/${projectId}/finalize`)}`} className="font-semibold underline">{tx("Log in")}</Link> {tx("to save your project to the cloud and access it from any device.")}
               </div>
             )}
             <div className="flex flex-col sm:flex-row gap-3 mb-4">
@@ -262,7 +265,7 @@ export default function FinalizePage() {
                 value={projectName}
                 onChange={(e) => { setProjectName(e.target.value); setSaved(false); }}
                 className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-amber-400"
-                placeholder="Project name..."
+                placeholder={tx("Project name...")}
               />
               <button
                 onClick={handleSaveProject}
@@ -275,13 +278,13 @@ export default function FinalizePage() {
                     : "bg-brand-amber-500 text-white hover:bg-brand-amber-600"
                 }`}
               >
-                {saved ? "Saved!" : saving ? "Saving..." : "Save Project"}
+                {saved ? tx("Saved!") : saving ? tx("Saving...") : tx("Save Project")}
               </button>
             </div>
             {isAuthenticated && (
               <p className="text-xs text-gray-400">
-                {projectCount === null ? "--" : projectCount} project{projectCount !== 1 ? "s" : ""} saved
-                {isAuthenticated && " — synced to cloud"}
+                {projectCount === null ? "--" : projectCount} {tx(projectCount === 1 ? "project saved" : "projects saved")}
+                {isAuthenticated && tx("— synced to cloud")}
               </p>
             )}
           </div>
@@ -289,9 +292,9 @@ export default function FinalizePage() {
           {/* Upgrade modal */}
           {showUpgrade && (
             <div className="bg-gradient-to-br from-brand-teal-800 to-brand-teal-700 rounded-xl shadow-lg p-6 mb-6 text-white">
-              <h2 className="text-lg font-bold mb-2">Upgrade Your Plan</h2>
+              <h2 className="text-lg font-bold mb-2">{tx("Upgrade Your Plan")}</h2>
               <p className="text-sm text-brand-teal-200 mb-4">
-                You&apos;ve reached your project limit. Upgrade to save more projects and unlock premium features.
+                {tx("You've reached your project limit. Upgrade to save more projects and unlock premium features.")}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div className="bg-white/10 rounded-lg p-4">
@@ -314,13 +317,13 @@ export default function FinalizePage() {
               </div>
               <div className="flex gap-3">
                 <Link href="/pricing" className="px-5 py-2 rounded-lg bg-brand-amber-500 text-white text-sm font-semibold hover:bg-brand-amber-600 transition-colors">
-                  Upgrade Now
+                  {tx("Upgrade Now")}
                 </Link>
                 <button
                   onClick={() => setShowUpgrade(false)}
                   className="px-5 py-2 rounded-lg border border-white/30 text-sm hover:bg-white/10 transition-colors"
                 >
-                  Maybe Later
+                  {tx("Maybe Later")}
                 </button>
               </div>
             </div>
@@ -328,36 +331,36 @@ export default function FinalizePage() {
 
           {/* Next steps */}
           <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-6">
-            <h2 className="text-lg font-semibold text-brand-teal-800 mb-4">What&apos;s Next?</h2>
+            <h2 className="text-lg font-semibold text-brand-teal-800 mb-4">{tx("What's Next?")}</h2>
             <div className="mb-4 empty:hidden"><P2PackageEntry /></div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <FeatureGate requires="pdfPresentation" fallback={
                 <div className="text-center p-4 rounded-lg bg-gray-50 border border-dashed border-gray-200">
                   <div className="text-2xl mb-2">🔒</div>
-                  <div className="text-xs font-semibold text-gray-500 mb-1">PDF Presentation</div>
-                  <div className="text-[10px] text-gray-400">Upgrade to Premium</div>
+                  <div className="text-xs font-semibold text-gray-500 mb-1">{tx("PDF Presentation")}</div>
+                  <div className="text-[10px] text-gray-400">{tx("Upgrade to Premium")}</div>
                 </div>
               }>
                 <Link href={`/project/${projectId}/presentation`} className="text-center p-4 rounded-lg bg-brand-amber-50 border border-brand-amber-200 hover:bg-brand-amber-100 transition-colors">
                   <div className="text-2xl mb-2">🎨</div>
-                  <div className="text-xs font-semibold text-brand-amber-700 mb-1">Create Presentation</div>
-                  <div className="text-[10px] text-gray-400">Generate a professional PDF deck</div>
+                  <div className="text-xs font-semibold text-brand-amber-700 mb-1">{tx("Create Presentation")}</div>
+                  <div className="text-[10px] text-gray-400">{tx("Generate a professional PDF deck")}</div>
                 </Link>
               </FeatureGate>
               <button onClick={() => setContactMode("quote")} className="text-center p-4 rounded-lg bg-brand-teal-50 border border-brand-teal-200 hover:bg-brand-teal-100 transition-colors">
                 <div className="text-2xl mb-2">📋</div>
-                <div className="text-xs font-semibold text-brand-teal-700 mb-1">Request a Quote</div>
-                <div className="text-[10px] text-gray-400">Get a detailed cost breakdown</div>
+                <div className="text-xs font-semibold text-brand-teal-700 mb-1">{tx("Request a Quote")}</div>
+                <div className="text-[10px] text-gray-400">{tx("Get a detailed cost breakdown")}</div>
               </button>
               <button onClick={() => setContactMode("consultation")} className="text-center p-4 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors">
                 <div className="text-2xl mb-2">📞</div>
-                <div className="text-xs font-semibold text-blue-700 mb-1">Ask for a Call</div>
-                <div className="text-[10px] text-gray-400">Talk to the ModulCA team</div>
+                <div className="text-xs font-semibold text-blue-700 mb-1">{tx("Ask for a Call")}</div>
+                <div className="text-[10px] text-gray-400">{tx("Talk to the ModulCA team")}</div>
               </button>
               <Link href={`/project/${projectId}/design`} className="text-center p-4 rounded-lg bg-gray-50 border border-gray-200 hover:bg-gray-100 transition-colors">
                 <div className="text-2xl mb-2">🔄</div>
-                <div className="text-xs font-semibold text-gray-700 mb-1">Revise Design</div>
-                <div className="text-[10px] text-gray-400">Go back and make changes</div>
+                <div className="text-xs font-semibold text-gray-700 mb-1">{tx("Revise Design")}</div>
+                <div className="text-[10px] text-gray-400">{tx("Go back and make changes")}</div>
               </Link>
             </div>
 
@@ -376,20 +379,20 @@ export default function FinalizePage() {
               href={`/project/${projectId}/products`}
               className="text-sm text-brand-teal-800 hover:text-brand-amber-500 transition-colors"
             >
-              &larr; Back to Products
+              ← {tx("Back to Products")}
             </Link>
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
               <Link
                 href={`/project/${projectId}/presentation`}
                 className="w-full sm:w-auto text-center px-6 py-3 rounded-lg bg-brand-amber-500 text-white text-sm font-semibold hover:bg-brand-amber-600 transition-colors"
               >
-                Create Presentation &rarr;
+                {tx("Create Presentation")} →
               </Link>
               <Link
                 href="/dashboard"
                 className="w-full sm:w-auto text-center px-6 py-3 rounded-lg bg-brand-teal-800 text-white text-sm font-semibold hover:bg-brand-teal-700 transition-colors"
               >
-                My Projects
+                {tx("My Projects")}
               </Link>
             </div>
           </div>

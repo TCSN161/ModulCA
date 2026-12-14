@@ -6,12 +6,14 @@
  */
 import { useDeferredValue, useMemo } from "react";
 import { useLocale } from "next-intl";
+import { useModuleText } from "@/i18n/useModuleText";
 import { useDesignStore, type ModuleConfig } from "../../store";
 import { addRotation, normalizeRotation, type LayoutRotation } from "../../layoutRotation";
 import { suggestRotation } from "../../rules/suggestRotation";
 import { ROTATE_UI, uiLocale } from "../../rules/uiText";
 
 export default function RotateLayoutControl({ module }: { module: ModuleConfig }) {
+  const { roomLabel } = useModuleText();
   const lang = uiLocale(useLocale());
   const updateModuleConfig = useDesignStore((s) => s.updateModuleConfig);
   const rotation = normalizeRotation(module.layoutRotation);
@@ -32,7 +34,7 @@ export default function RotateLayoutControl({ module }: { module: ModuleConfig }
         className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white/95 px-3 py-2 text-xs font-semibold text-brand-teal-800 shadow-sm transition-colors hover:border-brand-teal-800"
       >
         <span aria-hidden className="text-base leading-none">↻</span>
-        <span>{ROTATE_UI.button[lang]} · {module.label}</span>
+        <span>{ROTATE_UI.button[lang]} · {roomLabel(module.moduleType, module.label)}</span>
         <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-500" data-testid="rotate-angle">
           {rotation}°
         </span>

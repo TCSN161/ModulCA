@@ -74,10 +74,12 @@ export function proxy(request: NextRequest) {
   const hasDemoAuth = request.cookies.has("modulca-auth-active");
 
   if (!hasAuthCookie && !hasDemoAuth) {
-    // Redirect to login with return URL
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("returnTo", pathname);
-    return NextResponse.redirect(loginUrl);
+    // "Start" leads here: someone without a session starting a project is usually new → sign-up
+    // (it links to sign-in). Everything else is an existing project or account → sign-in.
+    const authUrl = new URL(pathname === "/project/new" ? "/register" : "/login", request.url);
+    // The query is kept: ?start=annex and ?use=… say what the visitor had chosen
+    authUrl.searchParams.set("returnTo", pathname + request.nextUrl.search);
+    return NextResponse.redirect(authUrl);
   }
 
   return NextResponse.next();

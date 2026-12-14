@@ -163,7 +163,7 @@ export const nl: PresentationMessages = {
     furniture: "Meubels",
     pieces: "{count, plural, one {# stuk} other {# stuks}}",
     area: "Oppervlakte",
-    areaValue: "9 m² (7 m² bruikbaar)",
+    areaValue: "9 m² (6,25 m² bruikbaar)",
   },
   renders: {
     title: "AI-renders",

@@ -158,7 +158,7 @@ export const STANDARD_ROWS: LocalText[] = [
 
 /** Same wording as the P2 package ("orientativ"). */
 export const DRAFT_NOTE: LocalText = {
-  ro: "Alcătuiri orientative (R10, documentația furnizorilor), de confirmat de proiectant. Neverificate de inginer sau arhitect.",
-  en: "Orientative build-ups (orientativ, R10 supplier documentation), to be confirmed by the designer. Not checked by an engineer or architect.",
-  nl: "Indicatieve opbouwen (orientativ, R10 leveranciersdocumentatie), te bevestigen door de ontwerper. Niet gecontroleerd door een ingenieur of architect.",
+  ro: "Alcătuiri orientative (R10, documentația furnizorilor), de confirmat de proiectant. Pentru detalii poți vorbi cu un specialist din echipa noastră sau dintre colaboratorii noștri.",
+  en: "Orientative build-ups (orientativ, R10 supplier documentation), to be confirmed by the designer. For details you can talk to a specialist from our team or our partners.",
+  nl: "Indicatieve opbouwen (orientativ, R10 leveranciersdocumentatie), te bevestigen door de ontwerper. Voor details kun je praten met een specialist van ons team of onze partners.",
 };

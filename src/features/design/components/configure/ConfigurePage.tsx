@@ -9,14 +9,14 @@ import ConfigPanel from "./ConfigPanel";
 import DoorControls, { DOOR_UI } from "./DoorControls";
 import { RoomSelectionBar, WallBetweenMenu, type WallMenuState } from "./RoomControls";
 import { ROOM_UI, uiLocale } from "../../rules/uiText";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import RotateLayoutControl from "../shared/RotateLayoutControl";
 import { useDesignStore } from "../../store";
 import type { WallSide, WallType, WallThickness, WallConfigs, ModuleConfig } from "../../store";
 import { getEffectiveThickness, WALL_THICKNESS_SPECS } from "../../store";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
-import { getPreset, fallbackPreset, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { getPreset, fallbackPreset, presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import StepNav from "../shared/StepNav";
 import MobileStepFooter from "../shared/MobileStepFooter";
 import { useProjectId } from "@/shared/hooks/useProjectId";
@@ -24,6 +24,8 @@ import FeatureGate from "@/shared/components/FeatureGate";
 import { useLandDesignSync } from "@/features/design/hooks/useLandDesignSync";
 import { useProjectReady } from "../../hooks/useProjectReady";
 import StepSkeleton from "../shared/StepSkeleton";
+import { useUiText } from "@/i18n/useUiText";
+import { useModuleText } from "@/i18n/useModuleText";
 
 type ViewMode = "single" | "all";
 
@@ -60,10 +62,6 @@ function wallPriceLabel(type: WallType): string {
   return "included";
 }
 
-function sideLabel(side: WallSide): string {
-  return side.charAt(0).toUpperCase() + side.slice(1);
-}
-
 /** Compute the wall-upgrade cost delta for one module */
 function moduleWallCost(wc: WallConfigs): number {
   let cost = 0;
@@ -75,6 +73,10 @@ function moduleWallCost(wc: WallConfigs): number {
 const THICKNESS_OPTIONS: WallThickness[] = [15, 25, 30];
 
 function WallSidebar({ mod }: { mod: ModuleConfig }) {
+  const tx = useUiText();
+  const { typeName, roomLabel } = useModuleText();
+  const td = useTranslations("design");
+  const lang = useLocale();
   const updateWallConfig = useDesignStore((s) => s.updateWallConfig);
   const setInteriorWall = useDesignStore((s) => s.setInteriorWall);
   const updateWallThickness = useDesignStore((s) => s.updateWallThickness);
@@ -108,37 +110,37 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
       {/* Module Inspection */}
       <div>
         <h3 className="mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-          Module Info
+          {tx("Module Info")}
         </h3>
         <div
           className="mb-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold text-white"
           style={{ backgroundColor: mt?.color ?? "#888" }}
         >
-          {mt?.icon} {mod.label}
+          {mt?.icon} {roomLabel(mod.moduleType, mod.label)}
         </div>
         <div className="space-y-1 text-[11px]">
           <div className="flex justify-between">
-            <span className="text-gray-500">Type</span>
-            <span className="font-medium text-brand-teal-800">{mt?.label ?? mod.moduleType}</span>
+            <span className="text-gray-500">{tx("Type")}</span>
+            <span className="font-medium text-brand-teal-800">{typeName(mod.moduleType)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Layout</span>
-            <span className="font-medium text-brand-teal-800">{preset?.label ?? "Default"}</span>
+            <span className="text-gray-500">{tx("Layout")}</span>
+            <span className="font-medium text-brand-teal-800">{preset ? presetText(preset, lang, mod.moduleType).name : tx("Default")}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Floor</span>
-            <span className="font-medium text-brand-teal-800">{floorMat?.label ?? mod.floorFinish}</span>
+            <span className="text-gray-500">{tx("Floor")}</span>
+            <span className="font-medium text-brand-teal-800">{tx(floorMat?.label ?? mod.floorFinish)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Wall Color</span>
-            <span className="font-medium text-brand-teal-800">{wallMat?.label ?? mod.wallColor}</span>
+            <span className="text-gray-500">{tx("Wall Color")}</span>
+            <span className="font-medium text-brand-teal-800">{tx(wallMat?.label ?? mod.wallColor)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Furniture</span>
-            <span className="font-medium text-brand-teal-800">{furnitureCount} items</span>
+            <span className="text-gray-500">{tx("Furniture")}</span>
+            <span className="font-medium text-brand-teal-800">{furnitureCount} {tx("items")}</span>
           </div>
           <div className="flex justify-between pt-1 border-t border-gray-100">
-            <span className="text-gray-500 font-semibold">Est. Cost</span>
+            <span className="text-gray-500 font-semibold">{tx("Est. Cost")}</span>
             <span className="font-bold text-brand-amber-600">&euro;{formatNumber(estimatedCost)}</span>
           </div>
         </div>
@@ -147,7 +149,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
       {/* Wall Configuration */}
       <div>
         <h3 className="mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-          Wall Config
+          {tx("Wall Config")}
         </h3>
         <div className="space-y-2">
           {WALL_SIDES.map((side) => {
@@ -158,13 +160,13 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
               <div key={side} className="rounded-md border border-gray-100 bg-white p-2">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-bold text-gray-500 uppercase">
-                    {sideLabel(side)}
+                    {td(`side_${side}`)}
                     {interior && (
-                      <span className="ml-1 text-amber-500 font-normal normal-case">(interior)</span>
+                      <span className="ml-1 text-amber-500 font-normal normal-case">{tx("(interior)")}</span>
                     )}
                   </span>
                   <span className={`text-[10px] font-semibold ${WALL_PRICES[current] > 0 ? "text-red-500" : WALL_PRICES[current] < 0 ? "text-green-600" : "text-gray-400"}`}>
-                    {wallPriceLabel(current)}
+                    {tx(wallPriceLabel(current))}
                   </span>
                 </div>
                 <select
@@ -174,7 +176,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
                 >
                   {options.map((opt) => (
                     <option key={opt} value={opt}>
-                      {wallLabel(opt)} ({wallPriceLabel(opt)})
+                      {tx(wallLabel(opt))} ({tx(wallPriceLabel(opt))})
                     </option>
                   ))}
                 </select>
@@ -183,7 +185,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
                 {/* Wall thickness selector — only for physical walls */}
                 {current !== "none" && (
                   <div className="mt-1 flex items-center gap-1">
-                    <span className="text-[9px] text-gray-400 min-w-[50px]">Thickness:</span>
+                    <span className="text-[9px] text-gray-400 min-w-[50px]">{tx("Thickness")}:</span>
                     <div className="flex gap-0.5 flex-1">
                       {THICKNESS_OPTIONS.map((t) => {
                         const active = thickness[side] === t;
@@ -212,14 +214,14 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
         </div>
         {/* Wall pricing impact total */}
         <div className="mt-2 flex items-center justify-between rounded-md bg-gray-50 px-2 py-1.5 text-[10px]">
-          <span className="font-semibold text-gray-500 uppercase">Wall Impact</span>
+          <span className="font-semibold text-gray-500 uppercase">{tx("Wall Impact")}</span>
           <span className={`font-bold ${wallCost > 0 ? "text-red-500" : wallCost < 0 ? "text-green-600" : "text-gray-400"}`}>
             {wallCost > 0 ? "+" : ""}&euro;{formatNumber(wallCost)}
           </span>
         </div>
         {thicknessCost > 0 && (
           <div className="mt-1 flex items-center justify-between rounded-md bg-amber-50 px-2 py-1.5 text-[10px]">
-            <span className="font-semibold text-amber-700 uppercase">Insulation Upgrade</span>
+            <span className="font-semibold text-amber-700 uppercase">{tx("Insulation Upgrade")}</span>
             <span className="font-bold text-amber-600">+&euro;{formatNumber(thicknessCost)}</span>
           </div>
         )}
@@ -229,6 +231,8 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
 }
 
 export default function ConfigurePage() {
+  const tx = useUiText();
+  const { roomLabel } = useModuleText();
   const projectId = useProjectId();
   const { modules, selectedModule, setSelectedModule } = useDesignStore();
   const [viewMode, setViewMode] = useState<ViewMode>("single");
@@ -261,9 +265,9 @@ export default function ConfigurePage() {
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="text-center">
-          <p className="text-gray-500">No modules configured yet.</p>
+          <p className="text-gray-500">{tx("No modules configured yet.")}</p>
           <Link href={`/project/${projectId}/land`} className="mt-4 btn-accent inline-block">
-            Go to Step 1
+            {tx("Go to Step 1")}
           </Link>
         </div>
       </div>
@@ -285,7 +289,7 @@ export default function ConfigurePage() {
             onClick={handleSave}
             className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors ${saved ? "bg-green-600" : "bg-brand-teal-800 hover:bg-brand-teal-700"}`}
           >
-            {saved ? "Saved!" : "Save"}
+            {saved ? tx("Saved!") : tx("Save")}
           </button>
         </div>
       </header>
@@ -311,7 +315,7 @@ export default function ConfigurePage() {
                 style={{ backgroundColor: mt?.color || "#888" }}
               />
               <span className={isActive ? "font-semibold text-brand-teal-800" : "text-gray-600"}>
-                {mod.label}
+                {roomLabel(mod.moduleType, mod.label)}
               </span>
             </button>
           );
@@ -327,7 +331,7 @@ export default function ConfigurePage() {
                 : "text-gray-500 hover:text-gray-700"
             }`}
           >
-            Single Module
+            {tx("Single Module")}
           </button>
           <button
             onClick={() => setViewMode("all")}
@@ -337,7 +341,7 @@ export default function ConfigurePage() {
                 : "text-gray-500 hover:text-gray-700"
             }`}
           >
-            All Modules
+            {tx("All Modules")}
           </button>
         </div>
 
@@ -346,13 +350,13 @@ export default function ConfigurePage() {
             href={`/project/${projectId}/style`}
             className="text-sm text-gray-500 hover:text-brand-teal-800"
           >
-            ← Back to Style
+            ← {tx("Back to Style")}
           </Link>
           <Link
             href={`/project/${projectId}/visualize`}
             className="rounded-lg bg-brand-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-amber-600"
           >
-            3D Preview →
+            {tx("3D Preview")} →
           </Link>
         </div>
       </div>
@@ -364,7 +368,7 @@ export default function ConfigurePage() {
           {currentMod ? (
             <WallSidebar mod={currentMod} />
           ) : (
-            <div className="p-4 text-sm text-gray-400">Select a module</div>
+            <div className="p-4 text-sm text-gray-400">{tx("Select a module")}</div>
           )}
         </aside>
 
@@ -413,14 +417,14 @@ export default function ConfigurePage() {
           <button
             onClick={() => setMobileSidebar(mobileSidebar === "left" ? null : "left")}
             className="h-12 w-12 rounded-full bg-brand-teal-800 text-white shadow-lg flex items-center justify-center"
-            aria-label="Toggle wall config"
+            aria-label={tx("Toggle wall config")}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" /></svg>
           </button>
           <button
             onClick={() => setMobileSidebar(mobileSidebar === "right" ? null : "right")}
             className="h-12 w-12 rounded-full bg-brand-amber-500 text-white shadow-lg flex items-center justify-center"
-            aria-label="Toggle settings panel"
+            aria-label={tx("Toggle settings panel")}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
           </button>
@@ -437,14 +441,14 @@ export default function ConfigurePage() {
             >
               <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
                 <span className="text-sm font-bold text-brand-teal-800">
-                  {mobileSidebar === "left" ? "Wall Config" : "Module Settings"}
+                  {mobileSidebar === "left" ? tx("Wall Config") : tx("Module Settings")}
                 </span>
                 <button onClick={() => setMobileSidebar(null)} className="text-gray-400 hover:text-gray-600">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               </div>
               {mobileSidebar === "left" ? (
-                currentMod ? <WallSidebar mod={currentMod} /> : <div className="p-4 text-sm text-gray-400">Select a module</div>
+                currentMod ? <WallSidebar mod={currentMod} /> : <div className="p-4 text-sm text-gray-400">{tx("Select a module")}</div>
               ) : (
                 selectedModule && <ConfigPanel moduleRow={selectedModule.row} moduleCol={selectedModule.col} />
               )}

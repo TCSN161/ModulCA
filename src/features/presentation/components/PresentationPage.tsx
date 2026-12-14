@@ -189,7 +189,7 @@ export default function PresentationPage() {
     clientName,
     moduleCount: modules.length,
     totalAreaSqm: cost.totalArea,
-    usableAreaSqm: cost.usableArea,
+    usableAreaSqm: cost.floorArea,
     styleName,
     finishName,
     savedRenders: renders,

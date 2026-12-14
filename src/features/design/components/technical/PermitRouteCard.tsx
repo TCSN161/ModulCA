@@ -9,6 +9,7 @@ import { heightSpec, tallestVariant, type HeightVariant } from "../../annex/modu
 import { uiLocale } from "../../rules/uiText";
 import {
   checkPermitRoute,
+  likelyAnnexRoute,
   type AnnexKind,
   type Levels,
   type PermitRoute,
@@ -64,6 +65,8 @@ export function designAnnexDefaults(modules: { moduleType: string; heightVariant
 export function useRouteResult(inputs: Partial<RouteInputs>): {
   effective: Partial<RouteInputs>;
   result: RouteResult;
+  /** Annex with answers still missing: the route in the usual case (likelyAnnexRoute). */
+  likely: RouteResult | null;
   designVariant?: HeightVariant;
   totalArea: number;
 } {
@@ -77,7 +80,8 @@ export function useRouteResult(inputs: Partial<RouteInputs>): {
     ...designInputs,
     ...inputs,
   };
-  return { effective, result: checkPermitRoute(effective), designVariant, totalArea };
+  const use = ANNEX_TYPES.find((a) => a.kind === effective.annexType)?.likelyRoute?.route;
+  return { effective, result: checkPermitRoute(effective), likely: likelyAnnexRoute(effective, use), designVariant, totalArea };
 }
 
 export default function PermitRouteCard({
@@ -90,7 +94,7 @@ export default function PermitRouteCard({
   const t = useTranslations("permitRoute");
   const lang = uiLocale(useLocale());
   const [editing, setEditing] = useState(false);
-  const { effective, result, designVariant, totalArea } = useRouteResult(inputs);
+  const { effective, result, likely, designVariant, totalArea } = useRouteResult(inputs);
   const answered = useRef(false);
   const set = (patch: Partial<RouteInputs>) => {
     answered.current = true;
@@ -138,11 +142,12 @@ export default function PermitRouteCard({
   );
 
   return (
-    <div className={`mt-3 rounded-lg border p-3 ${ROUTE_STYLE[result.route]}`} data-testid="permit-route-card">
+    <div className={`mt-3 rounded-lg border p-3 ${ROUTE_STYLE[(likely ?? result).route]}`} data-testid="permit-route-card">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="text-[10px] font-bold uppercase opacity-70">{t("title")}</div>
-          <div className="text-sm font-bold" data-testid="permit-route">{t(`route.${result.route}`)}</div>
+          <div className="text-sm font-bold" data-testid="permit-route">{likely ? t("likely", { route: t(`route.${likely.route}`) }) : t(`route.${result.route}`)}</div>
+          {likely && <p className="mt-1 text-[11px]" data-testid="permit-route-assumed">{t("likelyWhen")}</p>}
         </div>
         <button
           type="button"
@@ -160,7 +165,7 @@ export default function PermitRouteCard({
       )}
       {result.missing.length > 0 && (
         <p className="mt-1.5 text-[11px]">
-          {t("missing", { fields: result.missing.map((k) => t(`fields.${k}`)).join(" · ") })}
+          {t(likely ? "confirm" : "missing", { fields: result.missing.map((k) => t(`fields.${k}`)).join(" · ") })}
         </p>
       )}
       <p className="mt-1.5 text-[10px] opacity-80">{t("articles", { list: result.articles.join(" · ") })}</p>

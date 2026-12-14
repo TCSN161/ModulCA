@@ -22,6 +22,7 @@ import { Walls } from "./scene/WallBuilder";
 import { heightSpec, wallHeights } from "../../annex/moduleHeight";
 import { FurniturePiece } from "./scene/FurnitureRenderer";
 import { useWASD } from "./scene/useWASD";
+import { useUiText } from "@/i18n/useUiText";
 
 /* ------------------------------------------------------------------ */
 /*  Scene contents (inside Canvas)                                     */
@@ -265,6 +266,7 @@ interface ModuleScene3DProps {
 }
 
 export default function ModuleScene3D({ module, highlightIds }: ModuleScene3DProps) {
+  const tx = useUiText();
   const { furniture, overrides } = useMemo(() => getModuleLayout(module), [module]);
   const floorColor = FLOOR_MATERIALS.find((f) => f.id === module.floorFinish)?.color || "#D4A76A";
   const wallColor = WALL_MATERIALS.find((w) => w.id === module.wallColor)?.color || "#F0EDE5";
@@ -310,7 +312,7 @@ export default function ModuleScene3D({ module, highlightIds }: ModuleScene3DPro
           lineHeight: 1.4,
         }}
       >
-        WASD: Pan camera &bull; Click: Select &bull; Arrows: Move furniture &bull; R: Rotate
+        {tx("WASD: Pan camera • Click: Select • Arrows: Move furniture • R: Rotate")}
       </div>
     </div>
   );

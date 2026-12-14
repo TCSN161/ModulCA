@@ -5,13 +5,15 @@ import { formatNumber } from "@/shared/lib/format";
 import { useDesignStore } from "../../store";
 import { FINISH_LEVELS } from "@/shared/types";
 import { getPresetsForType, fallbackPreset, getPreset, presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { presetFitsWalls } from "../../rules/adapt";
 import { placePreset, type LayoutRotation } from "../../layoutRotation";
 import { roomGroups } from "../../rooms";
 import { bestRotation } from "../../rules/suggestRotation";
 import { DIR_TEXT, RULE_UI, uiLocale } from "../../rules/uiText";
 import ModuleHeightPicker from "./ModuleHeightPicker";
+import { useModuleText } from "@/i18n/useModuleText";
+import { useUiText } from "@/i18n/useUiText";
 
 /** All available fixture options */
 const FIXTURE_OPTIONS = [
@@ -35,6 +37,9 @@ interface ConfigPanelProps {
 }
 
 export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) {
+  const tx = useUiText();
+  const td = useTranslations("design");
+  const { typeName, roomLabel } = useModuleText();
   const { modules, updateModuleConfig, finishLevel, moduleFixtures, setModuleFixtures } = useDesignStore();
   const mod = modules.find((m) => m.row === moduleRow && m.col === moduleCol);
   const [activeTab, setActiveTab] = useState<"layouts" | "materials" | "fixtures" | "review">("layouts");
@@ -78,13 +83,13 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
       {/* Header */}
       <div className="border-b border-gray-200 p-5">
         <div className="text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-          Module Configuration
+          {tx("Module Configuration")}
         </div>
         <h2 className="mt-1 text-xl font-bold text-brand-teal-800">
-          {mod.label.replace(/(\d+)/, " Module $1") || mod.label + " Module"}
+          {roomLabel(mod.moduleType, mod.label)}
         </h2>
         <div className="mt-1 text-xs text-gray-400">
-          3×3m Studio Module
+          {tx("3×3m Studio Module")}
         </div>
       </div>
 
@@ -102,7 +107,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
               }`}
             >
               <span className="text-base">{tab.icon}</span>
-              {tab.label}
+              {tx(tab.label)}
             </button>
           ))}
         </div>
@@ -114,7 +119,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
           <div>
             <ModuleHeightPicker mod={mod} />
             <h4 className="mb-3 text-xs font-bold text-gray-500 uppercase tracking-wider">
-              Preset Layouts
+              {tx("Preset Layouts")}
             </h4>
             <div className="space-y-2">
               {presets.map((preset) => {
@@ -147,7 +152,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
                         </span>
                         {preset.tier === "premium" && (
                           <span className="rounded bg-brand-amber-100 px-1.5 py-0.5 text-[9px] font-bold text-brand-amber-700 uppercase">
-                            Premium
+                            {tx("Premium")}
                           </span>
                         )}
                       </div>
@@ -185,7 +190,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
             {/* Floor Finish */}
             <div>
               <h4 className="mb-3 text-xs font-bold text-gray-500 uppercase tracking-wider">
-                Flooring Material
+                {tx("Flooring Material")}
               </h4>
               <div className="flex flex-wrap gap-3">
                 {FLOOR_MATERIALS.map((f) => (
@@ -207,7 +212,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
                       style={{ backgroundColor: f.color }}
                     />
                     <span className="text-[10px] font-bold text-gray-600 uppercase">
-                      {f.label}
+                      {tx(f.label)}
                     </span>
                   </button>
                 ))}
@@ -217,7 +222,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
             {/* Wall Color */}
             <div>
               <h4 className="mb-3 text-xs font-bold text-gray-500 uppercase tracking-wider">
-                Wall Color
+                {tx("Wall Color")}
               </h4>
               <div className="flex flex-wrap gap-3">
                 {WALL_MATERIALS.map((w) => (
@@ -239,7 +244,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
                       style={{ backgroundColor: w.color }}
                     />
                     <span className="text-[10px] font-bold text-gray-600 uppercase">
-                      {w.label}
+                      {tx(w.label)}
                     </span>
                   </button>
                 ))}
@@ -251,17 +256,17 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
         {activeTab === "fixtures" && (
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-              Fixtures & Installations
+              {tx("Fixtures & Installations")}
             </h4>
             <p className="text-[10px] text-gray-400">
-              Toggle fixtures for this module. These affect cost and technical drawings.
+              {tx("Toggle fixtures for this module. These affect cost and technical drawings.")}
             </p>
             {(["electrical", "plumbing", "smart"] as const).map((cat) => {
               const items = FIXTURE_OPTIONS.filter((f) => f.category === cat);
               return (
                 <div key={cat}>
                   <h5 className="mb-2 text-[10px] font-bold text-brand-amber-600 uppercase tracking-wider">
-                    {cat === "electrical" ? "Electrical" : cat === "plumbing" ? "Plumbing" : "Smart Home"}
+                    {cat === "electrical" ? tx("Electrical") : cat === "plumbing" ? tx("Plumbing") : tx("Smart Home")}
                   </h5>
                   <div className="space-y-1.5">
                     {items.map((fixture) => {
@@ -271,8 +276,8 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
                       return (
                         <div key={fixture.id} className="flex items-center justify-between rounded-lg border border-gray-100 bg-white p-3">
                           <div>
-                            <div className="text-sm font-semibold text-brand-teal-800">{fixture.label}</div>
-                            <div className="text-[10px] text-gray-500">{fixture.description}</div>
+                            <div className="text-sm font-semibold text-brand-teal-800">{tx(fixture.label)}</div>
+                            <div className="text-[10px] text-gray-500">{tx(fixture.description)}</div>
                           </div>
                           <button
                             onClick={() => {
@@ -296,37 +301,37 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
         {activeTab === "review" && (
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-              Configuration Summary
+              {tx("Configuration Summary")}
             </h4>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-500">Module Type</span>
+                <span className="text-gray-500">{tx("Module Type")}</span>
                 <span className="font-medium text-brand-teal-800">
-                  {mod.moduleType.charAt(0).toUpperCase() + mod.moduleType.slice(1)}
+                  {typeName(mod.moduleType)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Layout</span>
+                <span className="text-gray-500">{tx("Layout")}</span>
                 <span className="font-medium text-brand-teal-800">
-                  {(() => { const p = getPreset(mod.moduleType, mod.layoutPreset) || fallbackPreset(mod.moduleType); return p ? presetText(p, lang).name : "Default"; })()}
+                  {(() => { const p = getPreset(mod.moduleType, mod.layoutPreset) || fallbackPreset(mod.moduleType); return p ? presetText(p, lang).name : tx("Default"); })()}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Floor</span>
+                <span className="text-gray-500">{tx("Floor")}</span>
                 <span className="font-medium text-brand-teal-800">
-                  {FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish)?.label || "Oak"}
+                  {tx(FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish)?.label || "Oak")}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Walls</span>
+                <span className="text-gray-500">{tx("Walls")}</span>
                 <span className="font-medium text-brand-teal-800">
-                  {WALL_MATERIALS.find((w) => w.id === mod.wallColor)?.label || "Alabaster"}
+                  {tx(WALL_MATERIALS.find((w) => w.id === mod.wallColor)?.label || "Alabaster")}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Finish Level</span>
+                <span className="text-gray-500">{tx("Finish Level")}</span>
                 <span className="font-medium text-brand-teal-800 capitalize">
-                  {finishLevel}
+                  {td(`finish_${finishLevel}`)}
                 </span>
               </div>
             </div>
@@ -339,16 +344,16 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
         <div className="flex items-center justify-between">
           <div>
             <div className="text-[10px] font-semibold text-gray-400 uppercase">
-              Current Configuration
+              {tx("Current Configuration")}
             </div>
             <div className="text-sm font-medium text-brand-teal-800">
-              {finishLevel.charAt(0).toUpperCase() + finishLevel.slice(1)}{" "}
-              {mod.moduleType.charAt(0).toUpperCase() + mod.moduleType.slice(1)}
+              {td(`finish_${finishLevel}`)} ·{" "}
+              {typeName(mod.moduleType)}
             </div>
           </div>
           <div className="text-right">
             <div className="text-[10px] font-semibold text-gray-400 uppercase">
-              Module Estimate
+              {tx("Module Estimate")}
             </div>
             <div className="text-xl font-bold text-brand-amber-600">
               €{formatNumber(modulePrice)}
