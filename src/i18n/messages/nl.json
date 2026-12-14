@@ -1249,6 +1249,8 @@
     "perModule": "{price} / module",
     "costBreakdown": "Kostenoverzicht",
     "modulesTimes": "{count, plural, one {# module} other {# modules}} × {price}",
+    "coveredTerracesTimes": "{count, plural, one {# terras} other {# terrassen}} met dak × {price}",
+    "openTerracesTimes": "{count, plural, one {# terras} other {# terrassen}} zonder dak × {price}",
     "sharedDiscount": "Korting gedeelde wanden (×{count})",
     "wallUpgrades": "Wandupgrades",
     "designFee": "Ontwerpkosten (8%)",

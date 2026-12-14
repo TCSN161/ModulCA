@@ -24,6 +24,10 @@ export interface FinishLevel {
   id: "basic" | "standard" | "premium";
   label: string;
   pricePerModule: number;
+  /** A terrace with a roof: floor, posts, roof (Costin, 15 Dec 2026). No wall or joint reductions on top. */
+  terraceCovered: number;
+  /** A terrace without a roof: only the deck. */
+  terraceOpen: number;
 }
 
 // ─── Business Constants ───────────────────────────────────────
@@ -160,9 +164,9 @@ export const BUILDING_PRESETS: BuildingPreset[] = [
 ];
 
 export const FINISH_LEVELS: FinishLevel[] = [
-  { id: "basic",    label: "Basic",    pricePerModule: 6010 },
-  { id: "standard", label: "Standard", pricePerModule: 9300 },
-  { id: "premium",  label: "Premium",  pricePerModule: 12600 },
+  { id: "basic",    label: "Basic",    pricePerModule: 6010, terraceCovered: 3600, terraceOpen: 1800 },
+  { id: "standard", label: "Standard", pricePerModule: 9300, terraceCovered: 5600, terraceOpen: 2800 },
+  { id: "premium",  label: "Premium",  pricePerModule: 12600, terraceCovered: 7600, terraceOpen: 3800 },
 ];
 
 export const SHARED_WALL_DISCOUNT = 1500;    // €1,500 per shared wall

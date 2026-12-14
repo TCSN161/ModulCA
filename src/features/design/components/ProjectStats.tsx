@@ -8,6 +8,7 @@ import { useModuleText } from "@/i18n/useModuleText";
 import { useProjectId } from "@/shared/hooks/useProjectId";
 import { DEFAULT_TIER, tierBuildUp } from "../specs/tierBuildUps";
 import { useMoney } from "@/i18n/useMoney";
+import { priceGroups } from "../terraceRoof";
 
 export default function ProjectStats() {
   const { eur, num } = useMoney();
@@ -17,6 +18,14 @@ export default function ProjectStats() {
   const stats = useDesignStats();
   const t = useTranslations("design");
   const { typeName, roomLabel } = useModuleText();
+
+  const finish = FINISH_LEVELS.find((f) => f.id === finishLevel) ?? FINISH_LEVELS[1];
+  const groups = priceGroups(modules);
+  const priceLines = [
+    ["modulesTimes", groups.rooms, finish.pricePerModule],
+    ["coveredTerracesTimes", groups.covered, finish.terraceCovered],
+    ["openTerracesTimes", groups.open, finish.terraceOpen],
+  ] as const;
 
   const selectedMod = selectedModule
     ? modules.find(
@@ -140,10 +149,12 @@ export default function ProjectStats() {
           {t("costBreakdown")}
         </h3>
         <div className="space-y-1.5 text-sm">
-          <div className="flex justify-between text-gray-600" suppressHydrationWarning>
-            <span>{t("modulesTimes", { count: stats.totalModules, price: eur(FINISH_LEVELS.find(f => f.id === finishLevel)!.pricePerModule) })}</span>
-            <span>{eur(stats.moduleCost)}</span>
-          </div>
+          {priceLines.map(([key, count, price]) => (count > 0 || (key === "modulesTimes" && modules.length === 0)) && (
+            <div key={key} className="flex justify-between text-gray-600" suppressHydrationWarning>
+              <span>{t(key, { count, price: eur(price) })}</span>
+              <span>{eur(count * price)}</span>
+            </div>
+          ))}
           {stats.sharedWalls > 0 && (
             <div className="flex justify-between text-green-600">
               <span>{t("sharedDiscount", { count: stats.sharedWalls })}</span>

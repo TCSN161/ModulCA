@@ -6,6 +6,7 @@ import { heightSpec } from "@/features/design/annex/moduleHeight";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
 import { FLOOR_MATERIALS, WALL_MATERIALS, presetText } from "@/features/design/layouts";
 import { getModuleLayout } from "@/features/design/layoutRotation";
+import { basePriceOf } from "@/features/design/terraceRoof";
 import { useLocale, useTranslations } from "next-intl";
 import { useUiText } from "@/i18n/useUiText";
 import { useModuleText } from "@/i18n/useModuleText";
@@ -247,7 +248,7 @@ export default function Inspector() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">{tx("Base Cost")}</span>
-                    <span className="font-medium text-brand-teal-800">{eur((FINISH_LEVELS.find((f) => f.id === finishLevel) ?? FINISH_LEVELS[1]).pricePerModule)}</span>
+                    <span className="font-medium text-brand-teal-800">{eur(basePriceOf(selectedMod, FINISH_LEVELS.find((f) => f.id === finishLevel) ?? FINISH_LEVELS[1]))}</span>
                   </div>
                 </div>
               </>

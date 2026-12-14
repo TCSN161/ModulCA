@@ -6,6 +6,7 @@
  */
 import { computeProjectCost } from "@/features/design/projectCost";
 import type { ModuleConfig } from "@/features/design/store";
+import { priceGroups } from "@/features/design/terraceRoof";
 import { FINISH_LEVELS, DESIGN_FEE_PERCENTAGE } from "@/shared/types";
 import type { PackageInputs } from "./types";
 
@@ -24,10 +25,15 @@ export function costLines(inp: PackageInputs, modules: ModuleConfig[]): { lines:
   const finishLevel = inp.finishLevel ?? "standard";
   const c = computeProjectCost({ modules, finishLevel });
   const finish = FINISH_LEVELS.find((f) => f.id === finishLevel) ?? FINISH_LEVELS[1];
-  const n = c.totalModules;
-  const lines: CostLine[] = [
-    { label: `${n === 1 ? "Modul" : `${n} module`} prefabricat${n === 1 ? "" : "e"}, finisaj ${FINISH_RO[finish.id] ?? finish.id} (${eurRo(finish.pricePerModule)} / modul)`, eur: c.moduleCost },
+  const { rooms: n, covered, open } = priceGroups(modules);
+  const lines: CostLine[] = !n ? [] : [
+    { label: `${n === 1 ? "Modul" : `${n} module`} prefabricat${n === 1 ? "" : "e"}, finisaj ${FINISH_RO[finish.id] ?? finish.id} (${eurRo(finish.pricePerModule)} / modul)`, eur: n * finish.pricePerModule },
   ];
+  const terraces = (k: number, what: string, each: number) => {
+    if (k) lines.push({ label: `${k === 1 ? "Terasă" : `${k} terase`} ${what} (${eurRo(each)} / terasă)`, eur: k * each });
+  };
+  terraces(covered, "cu acoperiș", finish.terraceCovered);
+  terraces(open, "fără acoperiș", finish.terraceOpen);
   if (c.sharedWallDiscount) lines.push({ label: "Reducere pentru pereții comuni între module", eur: -c.sharedWallDiscount });
   if (c.wallUpgradeCost + c.thicknessUpgradeCost) lines.push({ label: "Pereți cu ferestre / uși și grosimi alese", eur: c.wallUpgradeCost + c.thicknessUpgradeCost });
   lines.push({ label: `Proiectare și coordonare (${Math.round(DESIGN_FEE_PERCENTAGE * 100)} %)`, eur: c.designFee });

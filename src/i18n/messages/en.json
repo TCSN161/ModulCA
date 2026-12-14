@@ -1249,6 +1249,8 @@
     "perModule": "{price} / module",
     "costBreakdown": "Cost Breakdown",
     "modulesTimes": "{count} modules × {price}",
+    "coveredTerracesTimes": "{count, plural, one {# terrace} other {# terraces}} with a roof × {price}",
+    "openTerracesTimes": "{count, plural, one {# terrace} other {# terraces}} without a roof × {price}",
     "sharedDiscount": "Shared wall discount (×{count})",
     "wallUpgrades": "Wall upgrades",
     "designFee": "Design fee (8%)",

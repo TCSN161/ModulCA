@@ -13,7 +13,7 @@ import RotateLayoutControl from "../shared/RotateLayoutControl";
 import { useDesignStore } from "../../store";
 import type { WallSide, WallType, WallThickness, ModuleConfig } from "../../store";
 import { getEffectiveThickness, WALL_THICKNESS_SPECS } from "../../store";
-import { WALL_PRICES, moduleEstimate } from "./moduleEstimate";
+import { wallPrice, moduleEstimate } from "./moduleEstimate";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
 import { MODULE_TYPES } from "@/shared/types";
 import { presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
@@ -47,8 +47,8 @@ function wallLabel(type: WallType): string {
   }
 }
 
-function wallPriceLabel(type: WallType, eur: (n: number) => string, included: string): string {
-  const p = WALL_PRICES[type];
+function wallPriceLabel(moduleType: string, type: WallType, eur: (n: number) => string, included: string): string {
+  const p = wallPrice(moduleType, type);
   if (p === 0) return included;
   return `${p > 0 ? "+" : ""}${eur(p)}`;
 }
@@ -134,6 +134,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
         <div className="space-y-2">
           {WALL_SIDES.map((side) => {
             const current = mod.wallConfigs[side];
+            const price = wallPrice(mod.moduleType, current);
             const interior = isInterior[side];
             const options = interior ? INTERIOR_WALL_OPTIONS : EXTERIOR_WALL_OPTIONS;
             return (
@@ -145,8 +146,8 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
                       <span className="ml-1 text-amber-500 font-normal normal-case">{tx("(interior)")}</span>
                     )}
                   </span>
-                  <span className={`text-[10px] font-semibold ${WALL_PRICES[current] > 0 ? "text-red-500" : WALL_PRICES[current] < 0 ? "text-green-600" : "text-gray-400"}`}>
-                    {wallPriceLabel(current, eur, tx("included"))}
+                  <span className={`text-[10px] font-semibold ${price > 0 ? "text-red-500" : price < 0 ? "text-green-600" : "text-gray-400"}`}>
+                    {wallPriceLabel(mod.moduleType, current, eur, tx("included"))}
                   </span>
                 </div>
                 <select
@@ -156,7 +157,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
                 >
                   {options.map((opt) => (
                     <option key={opt} value={opt}>
-                      {tx(wallLabel(opt))} ({wallPriceLabel(opt, eur, tx("included"))})
+                      {tx(wallLabel(opt))} ({wallPriceLabel(mod.moduleType, opt, eur, tx("included"))})
                     </option>
                   ))}
                 </select>

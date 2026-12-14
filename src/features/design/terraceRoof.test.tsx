@@ -12,6 +12,9 @@ import TerraceRoofPicker from "./components/configure/TerraceRoofPicker";
 import FrontElevationDrawing from "./components/technical/drawings/ElevationDrawing";
 import SectionAADrawing from "./components/technical/drawings/SectionDrawing";
 import CombinedFloorPlanDrawing from "./components/technical/drawings/CombinedFloorPlanDrawing";
+import { moduleEstimate } from "./components/configure/moduleEstimate";
+import { costLines } from "@/features/permit-package/cost";
+import { SAMPLE_P2 } from "@/features/permit-package/sample";
 import { floorPlanDrawing } from "@/features/presentation/plan/floorPlan";
 
 const room: ModuleConfig = {
@@ -45,8 +48,21 @@ describe("terrace with or without a roof", () => {
     expect(open.sides.some((s) => s.roofEdge)).toBe(false);
   });
 
-  it("price, areas and module count are the same", () => {
-    expect(computeDesignStats([room, roofed()], "standard")).toEqual(computeDesignStats([room, terrace()], "standard"));
+  it("areas and module count are the same, the price is its own (Costin, 15 Dec 2026)", () => {
+    const alone = computeDesignStats([room], "standard");
+    const a = computeDesignStats([room, roofed()], "standard"), b = computeDesignStats([room, terrace()], "standard");
+    expect([a.totalArea, a.floorArea, a.totalModules]).toEqual([b.totalArea, b.floorArea, b.totalModules]);
+    expect([a.moduleCost - alone.moduleCost, b.moduleCost - alone.moduleCost]).toEqual([5600, 2800]);
+    // no reduction for the joint or for the missing walls on top
+    for (const s of [a, b]) expect([s.sharedWallDiscount, s.wallUpgradeCost]).toEqual([0, alone.wallUpgradeCost]);
+    expect(moduleEstimate(roofed(), "basic").total).toBe(3600);
+    expect(moduleEstimate(terrace(), "premium").total).toBe(3800);
+  });
+
+  it("the package lists terraces on their own lines and the lines add up", () => {
+    const { lines } = costLines({ ...SAMPLE_P2, finishLevel: "standard" }, [room, roofed(), terrace({ col: 2 })]);
+    expect(lines.map((l) => l.label)).toEqual(expect.arrayContaining(["Terasă cu acoperiș (5.600 € / terasă)", "Terasă fără acoperiș (2.800 € / terasă)"]));
+    expect(lines.slice(0, -1).reduce((s, l) => s + l.eur, 0)).toBeCloseTo(lines.at(-1)!.eur, 6);
   });
 
   it("the grill is left out under a roof (ANX-01)", () => {

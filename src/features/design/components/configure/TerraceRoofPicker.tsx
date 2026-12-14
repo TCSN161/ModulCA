@@ -2,6 +2,8 @@
 
 import { useLocale } from "next-intl";
 import { useDesignStore, type ModuleConfig } from "../../store";
+import { FINISH_LEVELS } from "@/shared/types";
+import { useMoney } from "@/i18n/useMoney";
 import { getPreset } from "../../layouts";
 import { uiLocale } from "../../rules/uiText";
 import { TERRACE_TEXT, isCoveredTerrace, isGrill, isTerrace } from "../../terraceRoof";
@@ -9,9 +11,12 @@ import { TERRACE_TEXT, isCoveredTerrace, isGrill, isTerrace } from "../../terrac
 /** Terrace only: with or without a roof (terraceRoof.ts). */
 export default function TerraceRoofPicker({ mod }: { mod: ModuleConfig }) {
   const updateModuleConfig = useDesignStore((s) => s.updateModuleConfig);
+  const finishLevel = useDesignStore((s) => s.finishLevel);
+  const { eur } = useMoney();
   const lang = uiLocale(useLocale());
   if (!isTerrace(mod.moduleType)) return null;
 
+  const finish = FINISH_LEVELS.find((f) => f.id === finishLevel) ?? FINISH_LEVELS[1];
   const covered = isCoveredTerrace(mod);
   const hasGrill = !!getPreset(mod.moduleType, mod.layoutPreset)?.furniture.some((f) => isGrill(f.label));
   return (
@@ -33,7 +38,7 @@ export default function TerraceRoofPicker({ mod }: { mod: ModuleConfig }) {
               <span className="block font-semibold">{TERRACE_TEXT[roof ? "covered" : "open"][lang]}</span>
               <span className="block text-[11px] text-gray-500">{TERRACE_TEXT[roof ? "coveredAbout" : "openAbout"][lang]}</span>
             </span>
-            {covered === roof && <span className="text-brand-amber-500">✓</span>}
+            <span className="ml-2 shrink-0 font-semibold">{eur(roof ? finish.terraceCovered : finish.terraceOpen)}</span>
           </button>
         ))}
       </div>
