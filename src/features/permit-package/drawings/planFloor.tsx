@@ -1,6 +1,7 @@
 /**
  * 5.27 — A-01 PLAN PARTER drawn for the package (architect feedback A3, A6,
- * A7, A8, A9): walls by layers (sandwich, layers.ts), openings with frames,
+ * A7, A8, A9): walls by layers (sandwich, layers.ts) that turn at the corners,
+ * the timber posts and frames inside them (structure.tsx), openings with frames,
  * door swing and exterior casing, entrance step, dimension chains (overall,
  * openings, interior + wall), axes, section line A-A, north arrow. Furniture
  * comes from the app layout preset (getModuleLayout), not from the app plan
@@ -13,12 +14,12 @@ import { roNum } from "../conformity";
 import { lowHeightWarningRo } from "../lowHeight";
 import { SUNK_PLAN } from "../sunkBase";
 import { MODULE_EXT_M, MODULE_INT_M } from "../projectData";
-import type { ProjectData } from "../types";
+import type { PackageLevel, ProjectData } from "../types";
 import { buildUp, doorOffset, entranceSteps, gridBox, moduleXY, paper, PITCH_M, sectionCut, spanM, WALL_M } from "./geometry";
-import { axisPositions, nodePosts, planSides, sharedSpan, wallBreaks, type PlanSides } from "./sharedPlan";
+import { axisPositions, planSides, sharedSpan, wallBreaks, type PlanSides } from "./sharedPlan";
 import { hingeAtLowEnd, resolveDoor } from "@/features/design/door";
 import { bandLinesRo, SHARED_FACE_M, SHARED_WALL_BANDS, wallBandsFit } from "./layers";
-import { LayeredRect } from "./layerKit";
+import { framePosts, frameSpan, TimberMark, wallEnd, WallLayers, wallTimbers } from "./structure";
 import { FURNITURE_RO } from "./roLabels";
 import { AREA, Caption, DimH, DimV, FS, levelRo, LW } from "./svgKit";
 
@@ -114,12 +115,27 @@ function OpeningSymbol({ o, at, steps, interior }: { o: PlanOpening; at: (s: num
   );
 }
 
+const ENDS: Record<WallSide, [WallSide, WallSide]> = { north: ["west", "east"], south: ["west", "east"], west: ["north", "south"], east: ["north", "south"] };
+
+/** Frame sides and panel uprights of a module's walls (drawn over all the layers, so a neighbour's wall never hides them). */
+function ModuleTimbers({ m, mx, my, denom, sides }: { m: ModuleConfig; mx: number; my: number; denom: number; sides: PlanSides }) {
+  const ops = moduleOpenings(m);
+  return (
+    <g>
+      {[...sides.ext, ...sides.shared].flatMap((s) => {
+        const at = wallFrame(s, mx, my, paper(MODULE_EXT_M, denom), denom);
+        return wallTimbers(sides.ext.includes(s) ? wallBandsFit() : SHARED_WALL_BANDS, ...frameSpan(sides, s), ops.filter((o) => o.side === s))
+          .map((t, i) => <TimberMark key={`${s}${i}`} at={at} t={t} />);
+      })}
+    </g>
+  );
+}
+
 function ModulePlan({ m, mx, my, denom, sides, steps }: {
   m: ModuleConfig; mx: number; my: number; denom: number; sides: PlanSides; steps: ReturnType<typeof entranceSteps>;
 }) {
   const p = (v: number) => paper(v, denom);
   const P = p(MODULE_EXT_M);
-  const t = p(WALL_M);
   const bands = wallBandsFit();
   // 5.33e: exterior walls as before; a shared wall only on its owner (sharedPlan.ts).
   const walls = sides.ext;
@@ -127,11 +143,6 @@ function ModulePlan({ m, mx, my, denom, sides, steps }: {
   const sharedOps = moduleOpenings(m).filter((o) => sides.shared.includes(o.side));
   const { furniture } = getModuleLayout(m);
   const label = ANNEX_TYPES.find((a) => a.roomType === m.moduleType)?.label.ro ?? m.moduleType;
-  const yN = walls.includes("north") ? t : 0;
-  const yS = walls.includes("south") ? t : 0;
-  // 5.33e: an exterior wall runs on into the neighbour's (overlapping 25 cm): no cut line across it there.
-  const joined = (s: WallSide) => sides.walls[s].role !== "exterior";
-  const runsOn = (a: WallSide, b: WallSide) => (joined(a) || joined(b) ? { start: joined(a), end: joined(b) } : undefined);
   return (
     <g>
       {furniture.map((f) => {
@@ -146,15 +157,13 @@ function ModulePlan({ m, mx, my, denom, sides, steps }: {
           </g>
         );
       })}
-      {walls.includes("north") && <LayeredRect x={mx} y={my} w={P} h={t} bands={bands} outside="top" openEnds={runsOn("west", "east")} />}
-      {walls.includes("south") && <LayeredRect x={mx} y={my + P - t} w={P} h={t} bands={bands} outside="bottom" openEnds={runsOn("west", "east")} />}
-      {walls.includes("west") && <LayeredRect x={mx} y={my + yN} w={t} h={P - yN - yS} bands={bands} outside="left" openEnds={runsOn("north", "south")} />}
-      {walls.includes("east") && <LayeredRect x={mx + P - t} y={my + yN} w={t} h={P - yN - yS} bands={bands} outside="right" openEnds={runsOn("north", "south")} />}
+      {walls.map((s) => {
+        const [a, b] = ENDS[s];
+        return <WallLayers key={s} at={wallFrame(s, mx, my, P, denom)} from={0} to={MODULE_EXT_M} bands={bands} start={wallEnd(sides, a)} end={wallEnd(sides, b)} />;
+      })}
       {sides.shared.map((s) => {
         const [a, c] = sharedSpan(sides, s);
-        return s === "north" || s === "south"
-          ? <LayeredRect key={s} x={mx + p(a)} y={s === "north" ? my : my + P - t} w={p(c - a)} h={t} bands={SHARED_WALL_BANDS} outside="top" />
-          : <LayeredRect key={s} x={s === "west" ? mx : mx + P - t} y={my + p(a)} w={t} h={p(c - a)} bands={SHARED_WALL_BANDS} outside="left" />;
+        return <WallLayers key={s} at={wallFrame(s, mx, my, P, denom)} from={a} to={c} bands={SHARED_WALL_BANDS} start="open" end="open" />;
       })}
       {/* Open joint (same room, no wall): the grid axis, dashed. */}
       {sides.open.map((s) => {
@@ -268,7 +277,7 @@ function Notes({ x, y, lines, bold = [0] }: { x: number; y: number; lines: strin
 }
 
 /** 5.33e: the shared-wall note on a multi-module plan (short lines: right column). */
-export function sharedNoteRo(posts: boolean): string[] {
+export function sharedNoteRo(): string[] {
   const f = roNum(SHARED_FACE_M * 100, 1);
   return [
     "",
@@ -276,13 +285,21 @@ export function sharedNoteRo(posts: boolean): string[] {
     `simetric față de ax: ${f} panou + finisaj | 10 cadru C24`,
     `pe ax | ${f} panou + finisaj; fără placare exterioară.`,
     `Pas între module ${roNum(PITCH_M)} m: L = N × ${roNum(PITCH_M)} + ${roNum(WALL_M)} m.`,
-    ...(posts ? ["Stâlp 10×10 la fiecare nod (pătrat plin)."] : []),
   ];
 }
 
-const splitNote = (t: string) => t.split(" — ").map((p, i, a) => (i < a.length - 1 ? `${p} —` : p));
+/** Lines of at most 62 characters: the column left of the plan. */
+function splitNote(t: string): string[] {
+  const out = [""];
+  for (const w of t.split(" ")) {
+    const last = out[out.length - 1];
+    if (last && last.length + 1 + w.length > 62) out.push(w);
+    else out[out.length - 1] = last ? `${last} ${w}` : w;
+  }
+  return out;
+}
 
-export function FloorPlanSheet({ modules, project, denom }: { modules: ModuleConfig[]; project: ProjectData; denom: number }) {
+export function FloorPlanSheet({ modules, project, denom, level }: { modules: ModuleConfig[]; project: ProjectData; denom: number; level?: PackageLevel }) {
   const p = (v: number) => paper(v, denom);
   const b = gridBox(modules);
   const cols = b.maxCol - b.minCol + 1, rows = b.maxRow - b.minRow + 1;
@@ -290,7 +307,7 @@ export function FloorPlanSheet({ modules, project, denom }: { modules: ModuleCon
   const W = p(Wm), H = p(Hm);
   const ox = AREA.cx - 25 - W / 2, oy = AREA.cy - 8 - H / 2;
   const sides = planSides(modules);
-  const posts = nodePosts(modules);
+  const posts = framePosts(modules);
   const steps = entranceSteps(buildUp(project));
   const stepOut = p(steps.treads.length * steps.depth);
   const doorOn = (s: WallSide) => modules.some((m) => moduleOpenings(m).some((o) => o.side === s && o.kind === "door"));
@@ -316,8 +333,12 @@ export function FloorPlanSheet({ modules, project, denom }: { modules: ModuleCon
           </g>
         );
       })}
+      {modules.map((m) => {
+        const o = moduleXY(m, b);
+        return <ModuleTimbers key={`t${m.row},${m.col}`} m={m} mx={ox + p(o.x)} my={oy + p(o.y)} denom={denom} sides={sides.get(`${m.row},${m.col}`)!} />;
+      })}
       {posts.map((q, i) => (
-        <rect key={`post${i}`} x={ox + p(q.x - 0.05)} y={oy + p(q.y - 0.05)} width={p(0.1)} height={p(0.1)} fill="#333" stroke="#000" strokeWidth={LW.thin} />
+        <TimberMark key={`post${i}`} at={(s, d) => [ox + p(q.x + s), oy + p(q.y + d)]} t={{ s0: -0.05, s1: 0.05, d0: -0.05, d1: 0.05, kind: "post" }} />
       ))}
       {/* Outer chains: openings + overall (A6). */}
       {<Chain pts={chains.north} at={oy - 8} horizontal denom={denom} o={ox} />}
@@ -352,8 +373,11 @@ export function FloorPlanSheet({ modules, project, denom }: { modules: ModuleCon
         ...bandLinesRo(wallBandsFit()),
         "panou exterior = șipci + fibră de lemn; cadru C24 10 cm",
         "cu vată minerală; panou interior subțire + finisaj.",
+        "Structura: stâlpi 10×10 la colțuri și noduri, cadre cu",
+        "laturi 5×10 între stâlpi, montanți 5 și 10 cm pe panouri.",
+        ...(level === "P0" || level === "P1" ? [] : ["Detalii 1:5: planșele A-08 și A-09."]),
         "Alcătuire orientativă (R10), de confirmat de inginer.",
-        ...(modules.length > 1 ? sharedNoteRo(posts.length > 0) : []),
+        ...(modules.length > 1 ? sharedNoteRo() : []),
       ]} />
     </g>
   );

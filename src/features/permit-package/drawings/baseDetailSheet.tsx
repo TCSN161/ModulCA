@@ -18,7 +18,7 @@ const DENOM = 10;
 const p = (m: number) => (m * 1000) / DENOM;
 
 /** Numbered mark (circle) with a leader to a point. */
-function Mark({ n, x, y, tx, ty }: { n: number; x: number; y: number; tx: number; ty: number }) {
+export function Mark({ n, x, y, tx, ty }: { n: number; x: number; y: number; tx: number; ty: number }) {
   return (
     <g>
       <circle cx={x} cy={y} r={0.5} fill="#000" />

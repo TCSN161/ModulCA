@@ -116,7 +116,7 @@ describe("5.33e sheets of a two-module package", () => {
     expect(a01).toContain(">575<");
     expect(a01).not.toContain(">600<");
     expect(a01).toContain("Perete comun între module 25 cm");
-    expect(a01).toContain("Stâlp 10×10");
+    expect(a01).toContain("stâlpi 10×10 la colțuri și noduri");
   });
   it("P3 sample (open plan, 2 medium modules): every sheet uses 5.75 m", () => {
     expect(SAMPLE_P3.project.builtAreaM2).toBe(17.25);

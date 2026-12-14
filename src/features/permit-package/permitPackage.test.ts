@@ -60,7 +60,7 @@ describe("buildProjectData", () => {
   });
   it("formats dates and lists the site plan + 6 sheets for P2 (+ IE-01 with electricity)", () => {
     expect(roDate("2026-12-08")).toBe("08.12.2026");
-    expect(sheetsFor("P2", 25).map((s) => s.number)).toEqual(["A-00", "A-01", "A-02", "A-03", "A-04", "A-05", "A-06"]);
+    expect(sheetsFor("P2", 25).map((s) => s.number)).toEqual(["A-00", "A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "A-08", "A-09"]);
     expect(sheetsFor("P2", 25)[1].scale).toBe("1:25");
     expect(sheetsFor("P2", 25, { siteDenom: 200 })[0].scale).toBe("1:200");
     expect(sheetsFor("P2", 25, { electrical: true }).at(-1)?.number).toBe("IE-01");

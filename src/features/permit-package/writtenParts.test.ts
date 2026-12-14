@@ -88,11 +88,11 @@ describe("PV recepție / carte tehnică / ghid RNC", () => {
     expect(intro).toContain("art. 299 alin. 5");
     expect(pvChecks(SAMPLE_P2).some((c) => c.text.includes("2,50 m"))).toBe(true);
   });
-  it("carte tehnică: 4 chapters (art. 530), lists the 8 sheets (A-00 … A-06, IE-01); piles add the town-hall answer", () => {
+  it("carte tehnică: 4 chapters (art. 530), lists the 10 sheets (A-00 … A-06, A-08, A-09, IE-01); piles add the town-hall answer", () => {
     const ct = carteTehnica(SAMPLE_P2);
     expect(ct.map((c) => c.title[0])).toEqual(["A", "B", "C", "D"]);
     const sheets = ct[0].items.filter((i) => i.title.startsWith("Planșa")).map((i) => i.title);
-    expect(sheets).toHaveLength(8);
+    expect(sheets).toHaveLength(10);
     expect(sheets[0]).toBe("Planșa A-00 — Plan de situație");
     expect(sheets.at(-1)).toMatch(/^Planșa IE-01 — Schemă electrică monofilară/);
     expect(carteTehnica({ ...SAMPLE_P2, project: { ...SAMPLE_P2.project, electrical: false } })[0].items.some((i) => /IE-01/.test(i.title))).toBe(false);

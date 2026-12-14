@@ -22,7 +22,7 @@ export interface PvCheck { text: string }
 export function pvChecks(inp: PackageInputs): PvCheck[] {
   const p = inp.project;
   return [
-    { text: `Lucrarea este executată conform documentației (planșele A-01 … ${sunkProject(p) ? "A-07" : "A-06"} și memoriul tehnic).` },
+    { text: `Lucrarea este executată conform documentației (planșele A-01 … A-09 și memoriul tehnic).` },
     ...(sunkProject(p) ? [
       { text: "Modul jos îngropat: cuva are geotextil, piatră spartă și pietriș pe toată suprafața; drenul are ieșire (puț de infiltrare sau aer liber) și apa turnată de probă s-a scurs." },
       { text: "Sub casetă rămân ≈ 15 cm ventilați deasupra pietrișului; fusta perforată, șorțul cu lacrimar, tabla sub prag și grătarul de la ușă sunt montate." },

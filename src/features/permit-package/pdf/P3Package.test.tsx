@@ -97,7 +97,7 @@ describe("level switch", () => {
     expect(ids).not.toContain("cerere-art295-9");
   });
   it("P3 sheets open with U-01, U-02, A-00 (proposed); P2 unchanged", () => {
-    expect(sheetsFor("P3", 50, { electrical: true }).map((s) => s.number)).toEqual(["U-01", "U-02", "A-00", "A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "IE-01"]);
+    expect(sheetsFor("P3", 50, { electrical: true }).map((s) => s.number)).toEqual(["U-01", "U-02", "A-00", "A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "A-08", "A-09", "IE-01"]);
     expect(sheetsFor("P2", 25, { electrical: true })[0].number).toBe("A-00");
   });
   it("title block: 4 empty designer rows for P3, 3 for P2", () => {

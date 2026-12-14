@@ -6,7 +6,7 @@
 import type { Band } from "./layers";
 import { LW } from "./svgKit";
 
-const FILL: Record<Band["kind"], string> = {
+export const FILL: Record<Band["kind"], string> = {
   cladding: "#E3C9A1", batten: "#FFFFFF", fibre: "#D8C39A", frame: "#FFFFFF", wool: "#FFFFFF",
   osb: "#C4BBA8", board: "#E9E9E9", joist: "#FFFFFF", pir: "#F2E6A6", deck: "#C4BBA8",
   membrane: "#222222", cavity: "#FFFFFF", finish: "#B88A5A",

@@ -87,7 +87,7 @@ describe("5.28 R11 §5 site checklist", () => {
 
 describe("5.28 drawings and written parts", () => {
   it("adds A-07, the 1:10 base detail, only for the sunk module", () => {
-    expect(sheetsFor("P2", 25, { sunk: true }).map((s) => s.number)).toEqual(["A-00", "A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "A-07"]);
+    expect(sheetsFor("P2", 25, { sunk: true }).map((s) => s.number)).toEqual(["A-00", "A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "A-07", "A-08", "A-09"]);
     expect(sheetsFor("P2", 25, { sunk: true })[7].scale).toBe("1:10");
     expect(drawingSheets(SAMPLE_P2_SUNK, sunk).map((s) => s.info.number)).toContain("A-07");
   });

@@ -121,6 +121,11 @@ export function sheetsFor(level: PackageLevel, denom = 50, o: { sunk?: boolean; 
     { number: "A-05", titleRo: "Fațade Est și Vest", scale: sc, format: "A3" },
     { number: "A-06", titleRo: "Plan acoperiș", scale: sc, format: "A3" },
     ...(o.sunk ? [{ number: "A-07", titleRo: "Detaliu bază modul îngropat", scale: "1:10", format: "A3" } as SheetInfo] : []),
+    // 1.08: how the module is built (posts, frames, layers at corners, base, roof edge), same number with or without A-07.
+    ...(p2up ? [
+      { number: "A-08", titleRo: "Detalii în plan: colț, gol, îmbinare", scale: "1:5", format: "A3" } as SheetInfo,
+      { number: "A-09", titleRo: "Detalii în secțiune: bază, grinzi, acoperiș", scale: "1:5", format: "A3" } as SheetInfo,
+    ] : []),
     ...(p2up && o.electrical ? [{ number: "IE-01", titleRo: "Schemă electrică monofilară și amplasarea aparatelor", scale: sc, format: "A3" } as SheetInfo] : []),
   ];
 }

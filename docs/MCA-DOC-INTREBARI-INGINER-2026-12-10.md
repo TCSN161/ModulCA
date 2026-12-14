@@ -17,6 +17,7 @@
 4. **Contravântuirea**: OSB 12 mm pe cadru ajunge (vânt, transport, ridicare) sau trebuie 15 / 18 mm? Dacă trebuie mai gros, cum păstrăm 5 cm spre interior?
 5. **Ancorarea la vânt fără fundație**: smulgere și alunecare pentru un modul de 3 × 3 m. Câte ancore înșurubate și unde (zona de vânt după CR 1-1-4)?
 6. **Stâlpii de 10 × 10 la colțuri**: prinderea cadrelor de stâlpi și a modulelor între ele (două cadre alăturate).
+6a. **Planșele A-08 și A-09** (detalii 1:5, 14 dec): sunt corecte secțiunile și ordinea straturilor la colț, la bază și la marginea acoperișului? Fibra de lemn de 55 mm stă **între** montanții panoului exterior (cum e desenat) sau **continuă peste ei** (rupe puntea termică, dar schimbă grosimea)? Grinzile de acoperiș: 5 × 12 sau 8 × 12 cm?
 
 ## B. Baza îngropată (R11)
 
