@@ -69,6 +69,7 @@ describe("decideFriendGrant", () => {
   });
   it("beta period from env", () => {
     expect(isBetaPeriod({}, NOW)).toBe(true);
+    expect(isBetaPeriod({}, new Date("2027-02-01T10:00:00Z"))).toBe(false);
     expect(isBetaPeriod({ BETA_PERIOD_ENDS: "2026-12-01" }, NOW)).toBe(false);
   });
 });

@@ -7,7 +7,10 @@ import { useAuthStore } from "@/features/auth/store";
 import { listProjectsSettled, deleteProject, type ProjectRecord } from "@/features/auth/projectService";
 import { useAuthReady } from "@/features/design/hooks/useAuthReady";
 import { computeProjectCostFromData } from "@/features/design/projectCost";
-import { getTierConfig } from "@/features/auth/types";
+import { getBetaPromoDaysLeft, getEffectiveTier, getTierConfig, isBonusPremiumActive } from "@/features/auth/types";
+import { getStyleDirection } from "@/features/design/styles";
+import { formatEurInt } from "@/shared/lib/format";
+import { useUiText } from "@/i18n/useUiText";
 import { openCustomerPortal, portalFallbackMessage } from "@/shared/lib/stripe";
 import { BUILDING_PRESETS } from "@/shared/types";
 import { useTranslations } from "next-intl";
@@ -19,13 +22,12 @@ import { PlanBanners } from "@/features/plan-limits/components/PlanBanners";
 /**
  * Curated showcase templates for the dashboard — mapped to real BUILDING_PRESETS
  * so that clicking one pre-selects the template on /project/new via URL params.
- * Each entry's `presetId` MUST match a preset id in BUILDING_PRESETS for the
- * carry-over to work. If missing, the template becomes a plain link (safe fallback).
+ * Names come from the `buildingPresets` messages. An id missing from BUILDING_PRESETS is not shown.
  */
 const TEMPLATES = [
-  { presetId: "house-family",  name: "Family House",  desc: "9 modules — spacious living", gradient: "from-emerald-800 to-emerald-600" },
-  { presetId: "studio-loft",   name: "Loft Studio",   desc: "3 modules — compact living",  gradient: "from-slate-700 to-slate-500" },
-  { presetId: "house-lshape",  name: "L-Shape Villa", desc: "9 modules — courtyard style", gradient: "from-amber-800 to-amber-600" },
+  { presetId: "house-family", gradient: "from-emerald-800 to-emerald-600" },
+  { presetId: "studio-loft", gradient: "from-slate-700 to-slate-500" },
+  { presetId: "house-lshape", gradient: "from-amber-800 to-amber-600" },
 ];
 
 export default function DashboardPage() {
@@ -33,6 +35,7 @@ export default function DashboardPage() {
   const searchParams = useSearchParams();
   const {
     isAuthenticated, userId, userName, userEmail, userTier,
+    betaInvitedAt, bonusPremiumUntil,
     monthlyRenderCount, aiCallsToday, stripeCustomerId,
     signOut, loadSession,
   } = useAuthStore();
@@ -44,9 +47,16 @@ export default function DashboardPage() {
   const [upgradeMsg, setUpgradeMsg] = useState<string | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
   // 4.05 item 3: portal result shown inline (was an alert).
+  const [now] = useState(() => Date.now());
   const [portalMsg, setPortalMsg] = useState<string | null>(null);
 
-  const tierConfig = getTierConfig(userTier);
+  const tx = useUiText();
+  const tPreset = useTranslations("buildingPresets");
+  const tBeta = useTranslations("pricing.beta");
+  // The plan the person really has now: free Premium (beta or the first month) counts
+  const tierConfig = getTierConfig(getEffectiveTier(userTier, betaInvitedAt, bonusPremiumUntil));
+  const freeDaysLeft = getBetaPromoDaysLeft(userTier, betaInvitedAt)
+    || (isBonusPremiumActive(userTier, bonusPremiumUntil) ? Math.ceil((new Date(bonusPremiumUntil!).getTime() - now) / 86_400_000) : 0);
   const maxProjects = tierConfig.features.maxProjects;
   const maxRenders = tierConfig.features.aiRendersPerMonth;
   // 5.14: locked projects (PLAN_LIMITS_ENFORCE on + migration 017); none while enforcement is off.
@@ -166,12 +176,12 @@ export default function DashboardPage() {
                 onClick={handleSignOut}
                 className="text-xs text-brand-gray hover:text-red-500 transition-colors"
               >
-                Sign out
+                {tx("Sign out")}
               </button>
             </div>
           ) : (
             <Link href="/login" className="text-sm text-brand-gray hover:text-brand-olive-700 transition-colors">
-              Log in
+              {tx("Log in")}
             </Link>
           )}
           <div className="h-8 w-8 rounded-full bg-brand-bone-200 flex items-center justify-center">
@@ -191,7 +201,7 @@ export default function DashboardPage() {
               <svg className="w-5 h-5 text-green-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <p className="text-sm text-green-800 font-medium">{upgradeMsg}</p>
+              <p className="text-sm text-green-800 font-medium">{tx(upgradeMsg)}</p>
             </div>
           )}
 
@@ -213,7 +223,7 @@ export default function DashboardPage() {
           <div className="mb-8">
             <p className="label-caps mb-1">Beta</p>
             <h1 className="text-2xl md:text-3xl font-bold text-brand-charcoal tracking-heading mb-1">
-              Welcome back,<br />{authReady ? (userName || "Architect") : <span className="inline-block h-4 w-20 rounded bg-brand-bone-200 animate-pulse align-middle" aria-hidden="true" />}
+              {tx("Hello,")}<br />{authReady ? (userName || userEmail || tx("Guest")) : <span className="inline-block h-4 w-20 rounded bg-brand-bone-200 animate-pulse align-middle" aria-hidden="true" />}
             </h1>
           </div>
 
@@ -224,7 +234,7 @@ export default function DashboardPage() {
                 <svg className="w-5 h-5 text-brand-olive-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                 </svg>
-                <span className="text-[10px] font-bold text-brand-gray uppercase tracking-[0.05em]">Projects</span>
+                <span className="text-[10px] font-bold text-brand-gray uppercase tracking-[0.05em]">{tx("Projects")}</span>
               </div>
               <span className="text-2xl font-bold text-brand-charcoal">
                 {loaded ? shownCount : "--"}
@@ -239,7 +249,7 @@ export default function DashboardPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
                 </svg>
-                <span className="text-[10px] font-bold text-brand-gray uppercase tracking-[0.05em]">AI Renders</span>
+                <span className="text-[10px] font-bold text-brand-gray uppercase tracking-[0.05em]">{tx("AI Renders")}</span>
               </div>
               <span className="text-2xl font-bold text-brand-charcoal">
                 {authReady ? monthlyRenderCount : "--"}
@@ -253,7 +263,7 @@ export default function DashboardPage() {
                 <svg className="w-5 h-5 text-brand-olive-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
                 </svg>
-                <span className="text-[10px] font-bold text-brand-gray uppercase tracking-[0.05em]">AI Today</span>
+                <span className="text-[10px] font-bold text-brand-gray uppercase tracking-[0.05em]">{tx("AI Today")}</span>
               </div>
               <span className="text-2xl font-bold text-brand-charcoal">
                 {authReady ? aiCallsToday : "--"}
@@ -264,7 +274,7 @@ export default function DashboardPage() {
                 <svg className="w-5 h-5 text-brand-olive-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
                 </svg>
-                <span className="text-[10px] font-bold text-brand-gray uppercase tracking-[0.05em]">Plan</span>
+                <span className="text-[10px] font-bold text-brand-gray uppercase tracking-[0.05em]">{tx("Plan")}</span>
               </div>
               <span className="text-sm font-bold" style={{ color: tierConfig.color }}>
                 {authReady ? tierConfig.label : <span className="inline-block h-4 w-20 rounded bg-brand-bone-200 animate-pulse align-middle" aria-hidden="true" />}
@@ -274,7 +284,7 @@ export default function DashboardPage() {
                   href="/pricing"
                   className="mt-2 inline-block text-[10px] font-bold text-brand-amber-600 hover:text-brand-amber-700 transition-colors"
                 >
-                  Upgrade →
+                  {tx("Upgrade")} →
                 </Link>
               )}
             </div>
@@ -295,21 +305,18 @@ export default function DashboardPage() {
           {/* Start from Template */}
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-brand-charcoal">Start from Template</h2>
-              <button className="text-xs font-semibold text-brand-olive-600 hover:text-brand-olive-800 transition-colors">
-                View All
-              </button>
+              <h2 className="text-base font-bold text-brand-charcoal">{tx("Start from a template")}</h2>
+              <Link href="/project/new" className="text-xs font-semibold text-brand-olive-600 hover:text-brand-olive-800 transition-colors">
+                {tx("View All")}
+              </Link>
             </div>
             <div className="flex gap-3 overflow-x-auto scrollbar-none pb-1 -mx-1 px-1">
-              {TEMPLATES.map((t) => {
-                // Verify preset exists; fall back to plain /project/new if not found (safe)
-                const presetExists = BUILDING_PRESETS.some((bp) => bp.id === t.presetId);
-                const href = presetExists
-                  ? `/project/new?preset=${encodeURIComponent(t.presetId)}&name=${encodeURIComponent(t.name)}`
-                  : "/project/new";
+              {TEMPLATES.filter((t) => BUILDING_PRESETS.some((bp) => bp.id === t.presetId)).map((t) => {
+                const name = tPreset(`${t.presetId}.label`);
+                const href = `/project/new?preset=${encodeURIComponent(t.presetId)}&name=${encodeURIComponent(name)}`;
                 return (
                   <Link
-                    key={t.name}
+                    key={t.presetId}
                     href={href}
                     className="flex-shrink-0 w-64 rounded-[16px] overflow-hidden shadow-card hover:shadow-subtle transition-all group"
                   >
@@ -319,8 +326,8 @@ export default function DashboardPage() {
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                         </svg>
                       </div>
-                      <h3 className="text-sm font-bold text-white">{t.name}</h3>
-                      <p className="text-xs text-white/70">{t.desc}</p>
+                      <h3 className="text-sm font-bold text-white">{name}</h3>
+                      <p className="text-xs text-white/70">{tPreset(`${t.presetId}.description`)}</p>
                     </div>
                   </Link>
                 );
@@ -330,7 +337,7 @@ export default function DashboardPage() {
 
           {/* Recent Projects */}
           <div>
-            <h2 className="text-base font-bold text-brand-charcoal mb-4">Recent Projects</h2>
+            <h2 className="text-base font-bold text-brand-charcoal mb-4">{tx("Your projects")}</h2>
 
             {!loaded ? (
               <div className="flex items-center justify-center py-16">
@@ -343,10 +350,10 @@ export default function DashboardPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                   </svg>
                 </div>
-                <h3 className="text-sm font-bold text-brand-charcoal mb-1">No projects yet</h3>
-                <p className="text-xs text-brand-gray mb-5">Start designing your first modular building</p>
+                <h3 className="text-sm font-bold text-brand-charcoal mb-1">{tx("No projects yet")}</h3>
+                <p className="text-xs text-brand-gray mb-5">{tx("Start with an annex or a house")}</p>
                 <Link href="/project/new" className="btn-primary text-sm">
-                  Create Your First Project
+                  {tx("Create your first project")}
                 </Link>
               </div>
             ) : (
@@ -392,24 +399,24 @@ export default function DashboardPage() {
                       <div className="flex-1 min-w-0">
                         <h3 className="text-sm font-semibold text-brand-charcoal truncate">{project.name}</h3>
                         <div className="flex items-center gap-2 text-[11px] text-brand-gray">
-                          <span>{modules} Modules</span>
+                          <span>{modules} {tx(modules === 1 ? "Module" : "Modules").toLowerCase()}</span>
                           {cost > 0 && (
                             <>
                               <span className="text-brand-bone-400">|</span>
-                              <span>&euro;{cost.toLocaleString()}</span>
+                              <span>&euro;{formatEurInt(cost)}</span>
                             </>
                           )}
                           {style && (
                             <>
                               <span className="text-brand-bone-400">|</span>
-                              <span className="capitalize">{style}</span>
+                              <span>{tx(getStyleDirection(style)?.label ?? style)}</span>
                             </>
                           )}
                           <span className="text-brand-bone-400">|</span>
                           {project.id.startsWith("local-") ? (
-                            <span className="text-amber-500" title="Saved locally only">Local</span>
+                            <span className="text-amber-500" title={tx("Saved only in this browser")}>{tx("In this browser")}</span>
                           ) : (
-                            <span className="text-emerald-500" title="Synced to cloud">Cloud</span>
+                            <span className="text-emerald-500" title={tx("Saved in your account")}>{tx("In your account")}</span>
                           )}
                         </div>
                       </div>
@@ -419,13 +426,13 @@ export default function DashboardPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (confirm("Delete this project? This cannot be undone.")) {
+                            if (confirm(tx("Delete this project? This cannot be undone."))) {
                               handleDelete(project.id);
                             }
                           }}
                           disabled={deletingId === project.id}
                           className="p-1.5 rounded-lg text-brand-bone-400 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"
-                          title="Delete project"
+                          title={tx("Delete project")}
                         >
                           {deletingId === project.id ? (
                             <div className="h-4 w-4 animate-spin rounded-full border-2 border-red-400 border-t-transparent" />
@@ -452,7 +459,7 @@ export default function DashboardPage() {
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    New Project
+                    {tx("New Project")}
                   </Link>
                 )}
 
@@ -470,7 +477,7 @@ export default function DashboardPage() {
                 {/* Delete is available via long-press/right-click — keeping it subtle */}
                 {projects.length > 0 && (
                   <p className="text-[10px] text-brand-gray/40 text-center pt-2">
-                    {shownCount}{shownMax !== -1 ? `/${shownMax}` : ""} project{shownCount !== 1 ? "s" : ""}
+                    {shownCount}{shownMax !== -1 ? `/${shownMax}` : ""} {tx(shownCount === 1 ? "project saved" : "projects saved")}
                   </p>
                 )}
               </div>
@@ -480,13 +487,18 @@ export default function DashboardPage() {
           {/* Subscription Management */}
           {isAuthenticated && (
             <div className="mt-10 rounded-[12px] bg-white border border-brand-bone-300/60 p-5">
-              <h2 className="text-base font-bold text-brand-charcoal mb-3">Subscription</h2>
+              <h2 className="text-base font-bold text-brand-charcoal mb-3">{tx("Your plan")}</h2>
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-sm font-medium" style={{ color: tierConfig.color }}>
                     {tierConfig.label}
                   </span>
-                  <p className="text-xs text-brand-gray mt-0.5">{tierConfig.description}</p>
+                  <p className="text-xs text-brand-gray mt-0.5">{tx(tierConfig.description)}</p>
+                  {freeDaysLeft > 0 && (
+                    <p className="text-xs text-brand-olive-700 mt-1" data-testid="dashboard-free-premium">
+                      {tBeta("daysLeft", { days: freeDaysLeft })} {tx("No card. Afterwards you stay on Explorer, for free.")}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   {stripeCustomerId ? (
@@ -501,7 +513,7 @@ export default function DashboardPage() {
                       disabled={portalLoading}
                       className="text-xs font-medium text-brand-olive-700 hover:text-brand-olive-900 border border-brand-olive-300 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
                     >
-                      {portalLoading ? "Loading..." : "Manage"}
+                      {portalLoading ? tx("Loading...") : tx("Manage")}
                     </button>
                   ) : null}
                   {userTier !== "architect" && userTier !== "constructor" && (
@@ -509,7 +521,7 @@ export default function DashboardPage() {
                       href="/pricing"
                       className="text-xs font-bold text-white bg-brand-olive-700 hover:bg-brand-olive-800 rounded-lg px-3 py-1.5 transition-colors"
                     >
-                      Upgrade
+                      {tx("Upgrade")}
                     </Link>
                   )}
                 </div>

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render as rtlRender, screen, act } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import en from "@/i18n/messages/en.json";
+import ro from "@/i18n/messages/ro.json";
 import type { ReactElement } from "react";
 
 const render = (ui: ReactElement) =>
@@ -92,5 +93,23 @@ describe("Dashboard locked projects (5.14)", () => {
     expect(screen.queryByTestId("locked-project-card")).toBeNull();
     expect(screen.getByText("Casa B")).toBeTruthy();
     localStorage.removeItem("mca_plan_mock");
+  });
+});
+
+describe("Dashboard in Romanian with free Premium (1.07)", () => {
+  it("shows the plan and limits the person really has", async () => {
+    useAuthStore.setState({
+      isAuthenticated: true, sessionChecked: true, userTier: "free", userId: "u1", userName: "Ana",
+      betaInvitedAt: new Date().toISOString(), bonusPremiumUntil: null,
+    });
+    await act(async () => {
+      rtlRender(<NextIntlClientProvider locale="ro" messages={ro}><DashboardPage /></NextIntlClientProvider>);
+    });
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Premium");
+    expect(text).not.toContain("Explorer/");
+    expect(screen.getByTestId("dashboard-free-premium").textContent).toMatch(/gratuit încă (89|9\d) zile/);
+    for (const old of ["Welcome", "Recent Projects", "Start from", "Subscription", "Sign out", "modules"]) expect(text).not.toContain(old);
+    useAuthStore.setState({ betaInvitedAt: null });
   });
 });

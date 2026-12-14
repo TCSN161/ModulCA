@@ -34,7 +34,7 @@ export { deleteSavedRender } from "./renderSync";
 export const UNLIMITED_RENDER_CAP = 40;
 
 export function savedRenderLimit(): number {
-  const limit = getTierConfig(useAuthStore.getState().userTier).features.savedRenders;
+  const limit = getTierConfig(useAuthStore.getState().getEffectiveTier()).features.savedRenders;
   return limit === -1 ? UNLIMITED_RENDER_CAP : limit;
 }
 

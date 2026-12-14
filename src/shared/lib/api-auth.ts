@@ -19,6 +19,8 @@ export interface AuthenticatedUser {
   email: string | null;
   /** ISO date the email was confirmed (OAuth users are confirmed), null = not verified. */
   emailConfirmedAt?: string | null;
+  /** ISO sign-up date from the auth system (profiles.created_at can be edited by its owner). */
+  createdAt?: string | null;
 }
 
 /**
@@ -66,7 +68,7 @@ export async function getAuthenticatedUser(req: NextRequest): Promise<Authentica
   const { data, error } = await sb.auth.getUser(token);
   if (error || !data.user) return null;
 
-  return { id: data.user.id, email: data.user.email ?? null, emailConfirmedAt: data.user.email_confirmed_at ?? null };
+  return { id: data.user.id, email: data.user.email ?? null, emailConfirmedAt: data.user.email_confirmed_at ?? null, createdAt: data.user.created_at ?? null };
 }
 
 /**

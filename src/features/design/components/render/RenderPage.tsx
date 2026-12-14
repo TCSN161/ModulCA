@@ -98,7 +98,7 @@ export default function RenderPage() {
   const [shownSavedId, setShownSavedId] = useState<string | null>(null);
 
   // Tier-based render limits
-  const userTier = useAuthStore((s) => s.userTier);
+  const userTier = useAuthStore((s) => s.getEffectiveTier());
   const tierConfig = useMemo(() => getTierConfig(userTier), [userTier]);
   const maxRendersPerMonth = tierConfig.features.aiRendersPerMonth;
   const tierResolution = tierConfig.features.renderResolution;

@@ -225,12 +225,12 @@
     "title": "Choose Your Plan",
     "subtitle": "Start free. Upgrade when you need more power.",
     "beta": {
-      "banner": "Beta bonus: 3 months Premium free for all new accounts",
+      "banner": "3 months of Premium for free when you sign up by 31 January 2027",
       "active": "Beta Bonus Active",
       "daysLeft": "You have Premium features free for {days} more days!",
-      "bonusTitle": "Beta Bonus — 3 Months Free Premium",
-      "bonusDescription": "All new free accounts get Premium-level features for 3 months during our beta phase. Design with HD renders, all drawings, PDF export, and more — completely free. After 3 months, choose to upgrade or continue with the Explorer plan.",
-      "registerNote": "No card needed. After 3 months you choose: upgrade, or keep the free Explorer plan."
+      "bonusTitle": "3 months of Premium for free",
+      "bonusDescription": "Accounts created until 31 January 2027 get the Premium features for 3 months, for free. Accounts created from 1 February 2027 get 1 month. It counts from the day you sign up, once per account, no card. Afterwards you move to the free Explorer plan or choose another one.",
+      "registerNote": "No card, no automatic payment. Accounts created from 1 February 2027 get 1 month. Afterwards keep the free Explorer plan or choose another one."
     },
     "billing": {
       "monthly": "Monthly",
@@ -302,7 +302,7 @@
         "4": "Knowledge base (free articles)",
         "5": "AI consultant (basic, 1 country)",
         "6": "{projects} saved projects",
-        "7": "3-month Premium beta bonus"
+        "7": "Free Premium to start: 3 months until 31 January 2027, then 1 month"
       },
       "premium": {
         "0": "Up to {modules} modules per project",
@@ -388,7 +388,7 @@
       },
       "q2": {
         "question": "What's the Beta Bonus?",
-        "answer": "New free accounts get 3 months of Premium features during our beta phase. No credit card needed. After 3 months, you can upgrade or continue with Explorer."
+        "answer": "Accounts created until 31 January 2027 get 3 months of Premium features for free. Accounts created from 1 February 2027 get 1 month. No card needed and nothing is charged automatically: afterwards you continue for free with Explorer or choose another plan."
       },
       "q3": {
         "question": "What payment methods do you accept?",
@@ -573,7 +573,7 @@
         },
         "q3": {
           "question": "Is there a free trial or beta discount?",
-          "answer": "During the beta, new free accounts get 3 months of Premium features. After that the Explorer plan stays free."
+          "answer": "Accounts created until 31 January 2027 get 3 months of Premium features for free. Accounts created from 1 February 2027 get 1 month. No card needed and nothing is charged automatically: afterwards you continue for free with Explorer or choose another plan."
         },
         "q4": {
           "question": "Can I cancel anytime?",

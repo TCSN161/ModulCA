@@ -44,7 +44,7 @@ export default function LandDesigner() {
   const d = useDataText();
   const { typeName } = useModuleText();
   const { phase, gridCells, setGridCells, setPhase } = useLandStore();
-  const userTier = useAuthStore((s) => s.userTier);
+  const userTier = useAuthStore((s) => s.getEffectiveTier());
   const maxModules = getTierConfig(userTier).features.maxModules;
   const placedModules = gridCells.filter((c) => c.moduleType !== null);
   const usage = moduleUsage(placedModules); // 8.05: one terrace free per 3 rooms
