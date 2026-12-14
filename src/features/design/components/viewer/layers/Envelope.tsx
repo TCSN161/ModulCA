@@ -94,6 +94,14 @@ export function Envelope({ house, facade, roof = true }: { house: ModuleInfo[]; 
           if (o.u1 - o.u0 > 1) bar({ u0: (o.u0 + o.u1) / 2 - 0.02, u1: (o.u0 + o.u1) / 2 + 0.02, y0: o.y0, y1: o.y1 });
         }
       }
+      // 1.08: corner battens: without them a white slit showed between the boards of two façades
+      const clad = new Set(h.sides.filter((s) => s.exterior && hasWall(s.type)).map((s) => s.side));
+      for (const [a, b, x, z] of [["north", "west", 0, 0], ["north", "east", M, 0], ["south", "west", 0, M], ["south", "east", M, M]] as const) {
+        if (!clad.has(a) || !clad.has(b)) continue;
+        const mid = (v: number) => (v === 0 ? -0.006 : M + 0.006);
+        const tall = FLOOR_CASSETTE_M + clear + FLAT_ROOF_M + 0.01;
+        boards.push({ p: [h.x + mid(x), floor - FLOOR_CASSETTE_M + tall / 2, h.z + mid(z)], s: [0.038, tall, 0.038] });
+      }
       const sl = slabRect(h);
       roofs.push({ p: [h.x + (sl.x0 + sl.x1) / 2, floor + clear + FLAT_ROOF_M / 2, h.z + (sl.z0 + sl.z1) / 2], s: [sl.x1 - sl.x0, FLAT_ROOF_M, sl.z1 - sl.z0] });
       // posts where two open sides meet (gazebo)

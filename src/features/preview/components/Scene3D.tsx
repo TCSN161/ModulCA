@@ -1,82 +1,23 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback, useMemo } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, PerspectiveCamera, ContactShadows, Environment } from "@react-three/drei";
+import { Canvas, useThree } from "@react-three/fiber";
+import { OrbitControls, PerspectiveCamera, Environment } from "@react-three/drei";
 import { useDesignStore, type ModuleConfig } from "@/features/design/store";
-import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
+import { MODULE_TYPES } from "@/shared/types";
 import { FLOOR_MATERIALS, WALL_MATERIALS } from "@/features/design/layouts";
 import * as THREE from "three";
 import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
-import GardenScene from "./GardenScene";
+import HouseScene from "./HouseScene";
+import { moduleEstimate } from "@/features/design/components/configure/moduleEstimate";
 import { hasWebGL, WebGLBoundary } from "@/shared/lib/webgl";
 import { heightSpec } from "@/features/design/annex/moduleHeight";
 import { useUiText } from "@/i18n/useUiText";
 import { useModuleText } from "@/i18n/useModuleText";
 import { useMoney } from "@/i18n/useMoney";
 
-const MODULE_SIZE = 3;
+/** The height the camera looks at is half of this. */
 const MODULE_HEIGHT = 2.8;
-const GAP = 0.05;
-
-interface ModuleBoxProps {
-  position: [number, number, number];
-  color: string;
-  isSelected: boolean;
-  onClick: (nativeEvent: MouseEvent) => void;
-  onContextMenu: (nativeEvent: MouseEvent) => void;
-}
-
-function ModuleBox({ position, color, isSelected, onClick, onContextMenu }: ModuleBoxProps) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const [hovered, setHovered] = useState(false);
-
-  useFrame(() => {
-    if (meshRef.current) {
-      const target = isSelected ? 0.15 : hovered ? 0.05 : 0;
-      meshRef.current.position.y +=
-        (position[1] + MODULE_HEIGHT / 2 + target - meshRef.current.position.y) * 0.1;
-    }
-  });
-
-  return (
-    <mesh
-      ref={meshRef}
-      position={[position[0], position[1] + MODULE_HEIGHT / 2, position[2]]}
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick(e.nativeEvent);
-      }}
-      onContextMenu={(e) => {
-        e.stopPropagation();
-        onContextMenu(e.nativeEvent);
-      }}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        setHovered(true);
-        document.body.style.cursor = "pointer";
-      }}
-      onPointerOut={() => {
-        setHovered(false);
-        document.body.style.cursor = "default";
-      }}
-    >
-      <boxGeometry args={[MODULE_SIZE - GAP, MODULE_HEIGHT, MODULE_SIZE - GAP]} />
-      <meshStandardMaterial
-        color={color}
-        transparent
-        opacity={isSelected ? 1 : hovered ? 0.9 : 0.85}
-      />
-      {/* Selection wireframe */}
-      {isSelected && (
-        <lineSegments>
-          <edgesGeometry args={[new THREE.BoxGeometry(MODULE_SIZE - GAP, MODULE_HEIGHT, MODULE_SIZE - GAP)]} />
-          <lineBasicMaterial color="#E8913A" linewidth={2} />
-        </lineSegments>
-      )}
-    </mesh>
-  );
-}
 
 const GRASS_COLOR = new THREE.Color("#4a7c3f");
 const GRASS_COLOR_LIGHT = new THREE.Color("#5a9a4a");
@@ -142,11 +83,11 @@ function GrassGrid() {
 
 const DEFAULT_POS: [number, number, number] = [12, 10, 12];
 
-/** 5.38: with a garden the view starts further back, so the garden shows too. */
-function gardenPos(modules: { row: number; col: number }[]): [number, number, number] {
+/** Start view: the whole house; 5.38: with a garden further back, so the garden shows too. */
+function startPos(modules: { row: number; col: number }[], garden: boolean): [number, number, number] {
   const span = (v: number[]) => Math.max(...v) - Math.min(...v) + 1;
   const half = (Math.max(span(modules.map((m) => m.row)), span(modules.map((m) => m.col))) * 3) / 2;
-  const k = (18 + 2.2 * half) / Math.hypot(...DEFAULT_POS);
+  const k = ((garden ? 18 : 10) + 2.2 * half) / Math.hypot(...DEFAULT_POS);
   return [DEFAULT_POS[0] * k, DEFAULT_POS[1] * k, DEFAULT_POS[2] * k];
 }
 
@@ -206,8 +147,7 @@ function ModuleInfoPanel({
   const [activeSection, setActiveSection] = useState<InfoSection | null>(null);
   const mt = MODULE_TYPES.find((m) => m.id === mod.moduleType);
   const finishLevel = useDesignStore((s) => s.finishLevel);
-  const finish = FINISH_LEVELS.find((f) => f.id === finishLevel);
-  const cost = finish?.pricePerModule ?? 0;
+  const cost = moduleEstimate(mod, finishLevel).total; // the same amount as in Configure
 
   const floorMat = FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish);
   const wallMat = WALL_MATERIALS.find((w) => w.id === mod.wallColor);
@@ -217,7 +157,7 @@ function ModuleInfoPanel({
   const sides = ["north", "south", "east", "west"] as const;
   const wallCount = wc ? sides.filter((s) => wc[s] === "solid").length : 4;
   const doorCount = wc ? sides.filter((s) => wc[s] === "door").length : 0;
-  const windowCount = wc ? sides.filter((s) => wc[s] === "window").length : 0;
+  const windowCount = wc ? sides.filter((s) => wc[s] === "window" || wc[s] === "window-high").length : 0;
 
   const toggleSection = (section: InfoSection) => {
     setActiveSection((prev) => (prev === section ? null : section));
@@ -365,7 +305,7 @@ export default function Scene3D() {
   const [swapSource, setSwapSource] = useState<SwapState>(null);
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const garden = useSiteLayout(); // 5.38
-  const home = useMemo(() => (garden && modules.length > 0 ? gardenPos(modules) : DEFAULT_POS), [garden, modules]);
+  const home = useMemo(() => (modules.length > 0 ? startPos(modules, !!garden) : DEFAULT_POS), [garden, modules]);
 
   useEffect(() => setWebgl(hasWebGL()), []);
 
@@ -401,14 +341,6 @@ export default function Scene3D() {
     window.addEventListener("click", close);
     return () => window.removeEventListener("click", close);
   }, []);
-
-  // Compute center offset so the building is centered at origin
-  const minRow = modules.length > 0 ? Math.min(...modules.map((m) => m.row)) : 0;
-  const maxRow = modules.length > 0 ? Math.max(...modules.map((m) => m.row)) : 0;
-  const minCol = modules.length > 0 ? Math.min(...modules.map((m) => m.col)) : 0;
-  const maxCol = modules.length > 0 ? Math.max(...modules.map((m) => m.col)) : 0;
-  const centerX = ((minCol + maxCol) / 2) * MODULE_SIZE;
-  const centerZ = ((minRow + maxRow) / 2) * MODULE_SIZE;
 
   const handlePick = (mod: ModuleConfig, nativeEvent: MouseEvent) => {
     // If we're in swap mode, complete the swap
@@ -475,13 +407,17 @@ export default function Scene3D() {
         {/* Lighting */}
         <ambientLight intensity={0.5} />
         <directionalLight
-          key={garden ? "garden" : "plain"}
           position={[10, 15, 10]}
           intensity={1.2}
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
-          {...(garden ? { "shadow-camera-left": -18, "shadow-camera-right": 18, "shadow-camera-top": 18, "shadow-camera-bottom": -18, "shadow-camera-far": 60, "shadow-normalBias": 0.04 } : {})}
+          shadow-camera-left={-18}
+          shadow-camera-right={18}
+          shadow-camera-top={18}
+          shadow-camera-bottom={-18}
+          shadow-camera-far={60}
+          shadow-normalBias={0.04}
         />
 
         {/* Sky / environment */}
@@ -492,44 +428,10 @@ export default function Scene3D() {
         {/* Grass ground */}
         {!garden && <GrassGround />}
         {!garden && <GrassGrid />}
-        {garden && (
-          <GardenScene modules={modules} layout={garden} selected={selectedModule} onPick={handlePick} onMenu={(m, e) => handleContextMenu(m.row, m.col, e)} />
-        )}
+        <HouseScene modules={modules} layout={garden ?? null} selected={selectedModule} onPick={handlePick} onMenu={(m, e) => handleContextMenu(m.row, m.col, e)} />
 
         {/* Invisible click catcher for deselection */}
         <ClickCatcher onDeselect={handleDeselect} />
-
-        {/* Contact shadows */}
-        {!garden && (
-          <ContactShadows
-            position={[0, 0, 0]}
-            opacity={0.3}
-            scale={30}
-            blur={2}
-            far={10}
-          />
-        )}
-
-        {/* Module boxes */}
-        {!garden && modules.map((mod) => {
-          const mt = MODULE_TYPES.find((m) => m.id === mod.moduleType);
-          const color = mt?.color || "#888";
-          const x = mod.col * MODULE_SIZE - centerX;
-          const z = mod.row * MODULE_SIZE - centerZ;
-          const isSelected =
-            selectedModule?.row === mod.row && selectedModule?.col === mod.col;
-
-          return (
-            <ModuleBox
-              key={`${mod.row}-${mod.col}`}
-              position={[x, 0, z]}
-              color={color}
-              isSelected={isSelected}
-              onClick={(nativeEvent: MouseEvent) => handlePick(mod, nativeEvent)}
-              onContextMenu={(nativeEvent: MouseEvent) => handleContextMenu(mod.row, mod.col, nativeEvent)}
-            />
-          );
-        })}
 
       </Canvas>
       </WebGLBoundary>

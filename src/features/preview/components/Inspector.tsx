@@ -18,7 +18,7 @@ export default function Inspector() {
   const td = useTranslations("design");
   const lang = useLocale();
   const { typeName, roomLabel } = useModuleText();
-  const { selectedModule, modules } = useDesignStore();
+  const { selectedModule, modules, finishLevel } = useDesignStore();
   const stats = useDesignStats();
   const [activeTab, setActiveTab] = useState<InspectorTab>("geometry");
 
@@ -49,7 +49,7 @@ export default function Inspector() {
   const wallCounts = wc
     ? {
         solid: Object.values(wc).filter((v) => v === "solid").length,
-        window: Object.values(wc).filter((v) => v === "window").length,
+        window: Object.values(wc).filter((v) => v === "window" || v === "window-high").length,
         door: Object.values(wc).filter((v) => v === "door").length,
         none: Object.values(wc).filter((v) => v === "none").length,
         shared: Object.values(wc).filter((v) => v === "shared").length,
@@ -247,7 +247,7 @@ export default function Inspector() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">{tx("Base Cost")}</span>
-                    <span className="font-medium text-brand-teal-800">{eur(FINISH_LEVELS[1].pricePerModule)}</span>
+                    <span className="font-medium text-brand-teal-800">{eur((FINISH_LEVELS.find((f) => f.id === finishLevel) ?? FINISH_LEVELS[1]).pricePerModule)}</span>
                   </div>
                 </div>
               </>
