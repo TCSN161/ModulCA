@@ -35,6 +35,12 @@ export function eyeRange(camera: CameraPreset, clearM = 2.7): { min: number; max
   return camera === "exterior" || camera === "garden-eye" ? { min: EYE_HEIGHT, max: 6 } : null;
 }
 
+/**
+ * Lowest angle the user can orbit to, rad from straight up. The garden eye view
+ * looks exactly level: a limit above the horizon lifted its camera to 2 m.
+ */
+export const maxPolarFor = (camera: CameraPreset): number => (camera === "garden-eye" ? Math.PI / 2 : Math.PI / 2.05);
+
 export const WALL_HEIGHT_M = 2.7;
 /** Interior wall face inset from the module edge (0.3 m walls). */
 const WALL_INSET = 0.3;
