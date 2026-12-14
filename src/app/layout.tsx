@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope, Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { clientMessages } from "@/i18n/clientMessages";
 import { AuthHydrator } from "@/features/auth/components/AuthHydrator";
 import { Analytics } from "@/shared/components/Analytics";
 import { organizationSchema, websiteSchema, jsonLdScript } from "@/shared/lib/schema";
@@ -127,7 +128,7 @@ export default async function RootLayout({
 }) {
   // Locale resolved by next-intl from cookie / Accept-Language / domain
   const locale = await getLocale();
-  const messages = await getMessages();
+  const messages = clientMessages(await getMessages());
 
   return (
     <html lang={locale} className={`${manrope.variable} ${inter.variable}`}>
