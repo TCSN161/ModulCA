@@ -24,7 +24,7 @@ export interface FinishLevel {
   id: "basic" | "standard" | "premium";
   label: string;
   pricePerModule: number;
-  /** A terrace with a roof: floor, posts, roof (Costin, 15 Dec 2026). No wall or joint reductions on top. */
+  /** A terrace with a roof or a gazebo: floor, posts, roof (Costin, 15 Dec 2026). No wall or joint reductions on top. */
   terraceCovered: number;
   /** A terrace without a roof: only the deck. */
   terraceOpen: number;

@@ -7,6 +7,7 @@ import {
   type FloorMat,
 } from "../drawingConstants";
 import type { WallConfigs, WallType } from "../../../store";
+import PortalView from "./PortalView";
 import type { ModuleCover } from "../../../terraceRoof";
 
 interface SectionAAProps {
@@ -87,9 +88,7 @@ export default function SectionAADrawing({ floorColor, wallColor, floorMat, wall
         {floorMat?.label || "Floor Finish"} 20mm
       </text>
 
-      {cover === "posts" && [secX, secX + sw - 120 * secS].map((x) => (
-        <rect key={x} data-testid="terrace-post" x={x} y={baseY - floorSlabH - ceilH} width={120 * secS} height={ceilH} fill="#E3C9A1" stroke="#000" strokeWidth="1" />
-      ))}
+      {cover === "posts" && <PortalView x={secX} y={baseY - floorSlabH - ceilH} width={sw} height={ceilH} mm={secS} mmV={hScale} />}
 
       {cover === "walls" && <>
       {/* ═══ LEFT WALL (West) ═══ */}

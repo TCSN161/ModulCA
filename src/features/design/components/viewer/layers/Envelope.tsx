@@ -3,6 +3,7 @@
 /** 5.20: what is seen from outside: raised base, deck, vertical timber cladding, window frames, flat roof. */
 import { useMemo } from "react";
 import { FLAT_ROOF_M, FLOOR_CASSETTE_M } from "../../../annex/moduleHeight";
+import { openPortals } from "../frameModel";
 import { InstancedBoxes } from "../InstancedBoxes";
 import { M, hasWall, sideBox, slabRect, subtractRect, type Box, type ModuleInfo, type Rect, type SideInfo } from "../houseModel";
 
@@ -50,6 +51,13 @@ export function Base({ house }: { house: ModuleInfo[] }) {
   );
 }
 
+/** The roof as seen from above: slabRect, but out to its own edge board where the next terrace has no roof. */
+function roofRect(h: ModuleInfo) {
+  const edge = new Set(h.sides.filter((s) => s.roofEdge).map((s) => s.side));
+  const cut = slabRect(h);
+  return { x0: edge.has("west") ? 0 : cut.x0, x1: edge.has("east") ? M : cut.x1, z0: edge.has("north") ? 0 : cut.z0, z1: edge.has("south") ? M : cut.z1 };
+}
+
 /** Boards on one side: full height where there is a wall, only the floor and roof bands where open. */
 function boardRects(h: ModuleInfo, s: SideInfo): Rect[] {
   const clear = h.heights.clearM;
@@ -61,10 +69,10 @@ function boardRects(h: ModuleInfo, s: SideInfo): Rect[] {
     ? [{ u0: 0, u1: M, y0: -FLOOR_CASSETTE_M, y1: top }]
     : [floorBand, { u0: 0, u1: M, y0: clear, y1: top }];
   // 5.33: along a façade, stop on the axis of a shared joint (the neighbour clads the rest)
-  const sl = slabRect(h);
-  const [ua, ub] = s.side === "north" || s.side === "south" ? [sl.x0, sl.x1] : [sl.z0, sl.z1];
   const out: Rect[] = [];
   for (const area of areas) {
+    const sl = area.y0 >= clear ? roofRect(h) : slabRect(h);
+    const [ua, ub] = s.side === "north" || s.side === "south" ? [sl.x0, sl.x1] : [sl.z0, sl.z1];
     for (let u = ua; u < ub - 0.01; u += BOARD_PITCH) {
       const board = { ...area, u0: u, u1: Math.min(ub, u + BOARD_W) };
       out.push(...(s.opening ? subtractRect(board, s.opening) : [board]));
@@ -102,12 +110,12 @@ export function Envelope({ house, facade, roof = true }: { house: ModuleInfo[]; 
         const tall = FLOOR_CASSETTE_M + clear + FLAT_ROOF_M + 0.01;
         boards.push({ p: [h.x + mid(x), floor - FLOOR_CASSETTE_M + tall / 2, h.z + mid(z)], s: [0.038, tall, 0.038] });
       }
-      const sl = slabRect(h);
+      const sl = roofRect(h);
       roofs.push({ p: [h.x + (sl.x0 + sl.x1) / 2, floor + clear + FLAT_ROOF_M / 2, h.z + (sl.z0 + sl.z1) / 2], s: [sl.x1 - sl.x0, FLAT_ROOF_M, sl.z1 - sl.z0] });
-      // posts where two open sides meet (gazebo, covered terrace)
-      const open = new Set(h.sides.filter((s) => s.type === "none" || s.roofEdge).map((s) => s.side));
-      for (const [a, b, x, z] of [["north", "west", 0.1, 0.1], ["north", "east", M - 0.1, 0.1], ["south", "west", 0.1, M - 0.1], ["south", "east", M - 0.1, M - 0.1]] as const) {
-        if (open.has(a) && open.has(b)) posts.push({ p: [h.x + x, floor + clear / 2, h.z + z], s: [0.12, clear, 0.12] });
+      // open sides (gazebo, covered terrace): posts, frame sides and top beam
+      for (const t of openPortals(h)) {
+        if (t.hidden) continue;
+        posts.push({ p: [h.x + (t.x0 + t.x1) / 2, floor + (t.y0 + t.y1) / 2, h.z + (t.z0 + t.z1) / 2], s: [t.x1 - t.x0, t.y1 - t.y0, t.z1 - t.z0] });
       }
     }
     return { boards, frames, roofs, posts };

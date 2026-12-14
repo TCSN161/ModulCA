@@ -7,8 +7,9 @@ import { applyOverride } from "../../../rules/adapt";
 import type { ModuleConfig, WallSide } from "../../../store";
 import { cellKey } from "../../../houseWalls";
 import { deriveWalls, drawnWallType, footprint, moduleOrigin, ROOM_INTERIOR_M } from "../../../sharedWalls";
-import { isCoveredTerrace } from "../../../terraceRoof";
-import { buildHouse, freeCorners } from "../../viewer/houseModel";
+import { coverOf, isCoveredTerrace } from "../../../terraceRoof";
+import { portalPlan } from "../../viewer/frameModel";
+import { buildHouse } from "../../viewer/houseModel";
 import { WALL_THICKNESS } from "../drawingConstants";
 import CombinedWall from "./CombinedWall";
 import { cellCentreMm, gridAxesMm, gridSpanMm } from "./pitchGrid";
@@ -62,8 +63,8 @@ export default function CombinedFloorPlanDrawing({ modules: rawModules }: Combin
 
   // 5.36: every wall once (exterior as itself, shared by its owner, open joint dashed)
   const walls = deriveWalls(modules);
-  // covered terraces: posts and the roof edge above (dashed)
-  const posts = new Map(buildHouse(rawModules).filter((h) => isCoveredTerrace(h.module)).map((h) => [h.key, freeCorners(h)]));
+  // covered terraces and gazebos: posts with their frame sides, and the roof edge above (dashed)
+  const posts = new Map(buildHouse(rawModules).filter((h) => coverOf(h.module) === "posts").map((h) => [h.key, portalPlan(h)]));
 
   // Total area: outside footprint (one module 9, two in a row 17.25)
   const totalArea = footprint(modules).builtArea;
@@ -246,8 +247,9 @@ export default function CombinedFloorPlanDrawing({ modules: rawModules }: Combin
             {posts.has(cellKey(mod.row, mod.col)) && (
               <g data-testid="covered-terrace">
                 <rect x={mx} y={my} width={modW} height={modW} fill="none" stroke="#000" strokeWidth="0.6" strokeDasharray="8,3" />
-                {posts.get(cellKey(mod.row, mod.col))!.map(([px, pz]) => (
-                  <rect key={`${px}-${pz}`} x={mx + (px - 0.06) * 1000 * S} y={my + (pz - 0.06) * 1000 * S} width={120 * S} height={120 * S} fill="#000" />
+                {posts.get(cellKey(mod.row, mod.col))!.map((t) => (
+                  <rect key={`${t.kind}-${t.x0}-${t.z0}`} x={mx + t.x0 * 1000 * S} y={my + t.z0 * 1000 * S} width={(t.x1 - t.x0) * 1000 * S} height={(t.z1 - t.z0) * 1000 * S}
+                    fill={t.kind === "post" ? "#000" : "#999"} stroke="#000" strokeWidth="0.3" />
                 ))}
               </g>
             )}

@@ -1,5 +1,5 @@
 import { FINISH_LEVELS } from "@/shared/types";
-import { basePriceOf, isTerrace } from "../../terraceRoof";
+import { basePriceOf, pricedWithoutWalls } from "../../terraceRoof";
 import { getEffectiveThickness, WALL_THICKNESS_SPECS } from "../../store";
 import type { ModuleConfig, WallSide, WallType } from "../../store";
 
@@ -13,8 +13,8 @@ export const WALL_PRICES: Record<WallType, number> = {
   shared: 0,
 };
 
-/** A terrace's price already leaves the walls out. */
-export const wallPrice = (moduleType: string, type: WallType) => (type === "none" && isTerrace(moduleType) ? 0 : WALL_PRICES[type]);
+/** A terrace's or gazebo's price already leaves the walls out. */
+export const wallPrice = (moduleType: string, type: WallType) => (type === "none" && pricedWithoutWalls(moduleType) ? 0 : WALL_PRICES[type]);
 
 const WALL_SIDES: WallSide[] = ["north", "south", "east", "west"];
 

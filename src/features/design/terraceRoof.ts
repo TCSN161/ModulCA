@@ -17,13 +17,16 @@ export const isCoveredTerrace = (m: TerraceLike) => isTerrace(m.moduleType) && m
 /** Only a deck: no posts, no roof. Every other module has a roof. */
 export const isUncovered = (m: TerraceLike) => isTerrace(m.moduleType) && m.terraceRoof !== true;
 
+/** Types sold without walls: their price already leaves the walls out. A gazebo is a covered terrace (Costin, 15 Dec 2026). */
+export const pricedWithoutWalls = (moduleType: string) => isTerrace(moduleType) || moduleType === "gazebo";
+
 /** Price of one module at a finish level, before its windows and doors. */
 export const basePriceOf = (m: TerraceLike, f: FinishLevel) =>
-  !isTerrace(m.moduleType) ? f.pricePerModule : isCoveredTerrace(m) ? f.terraceCovered : f.terraceOpen;
+  ({ walls: f.pricePerModule, posts: f.terraceCovered, deck: f.terraceOpen })[coverOf(m)];
 
 /** Terraces next to the modules on a price list: how many of each, for the cost lines. */
 export function priceGroups(modules: TerraceLike[]) {
-  const covered = modules.filter(isCoveredTerrace).length, open = modules.filter(isUncovered).length;
+  const covered = modules.filter((m) => coverOf(m) === "posts").length, open = modules.filter(isUncovered).length;
   return { rooms: modules.length - covered - open, covered, open };
 }
 

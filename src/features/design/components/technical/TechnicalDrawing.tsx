@@ -9,6 +9,8 @@ import { DRAWING_LABELS, DRAWING_SCALES } from "./drawingConstants";
 import CombinedFloorPlanDrawing from "./drawings/CombinedFloorPlanDrawing";
 import FloorPlanDrawing from "./drawings/FloorPlanDrawing";
 import { coverOf } from "../../terraceRoof";
+import { portalPlan } from "../viewer/frameModel";
+import { buildHouse } from "../viewer/houseModel";
 import { moduleWithHouseDoors } from "../../houseDoors";
 import { applyOverride, moduleDoors } from "../../rules/adapt";
 import SectionAADrawing from "./drawings/SectionDrawing";
@@ -25,6 +27,9 @@ interface Props {
   /** 5.23: R10 tier for the Wall Detail drawing (default T3 = MVP 25 cm wall). */
   wallTier?: TierId;
 }
+
+const portalOf = (house: ModuleConfig[], m: ModuleConfig) =>
+  buildHouse(house).filter((h) => h.module.row === m.row && h.module.col === m.col).flatMap(portalPlan);
 
 export default function TechnicalDrawing({
   module,
@@ -100,6 +105,7 @@ export default function TechnicalDrawing({
           doors={doors}
           moduleTypeLabel={moduleType?.label}
           moduleLabel={module.label}
+          portal={coverOf(module) === "posts" ? portalOf(allModules ?? [module], module) : undefined}
         />
       )}
       {drawingType === "section-aa" && (

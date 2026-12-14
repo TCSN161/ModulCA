@@ -1249,7 +1249,7 @@
     "perModule": "{price} / modul",
     "costBreakdown": "Detalierea costului",
     "modulesTimes": "{count, plural, one {# modul} few {# module} other {# de module}} × {price}",
-    "coveredTerracesTimes": "{count, plural, one {# terasă} few {# terase} other {# de terase}} cu acoperiș × {price}",
+    "coveredTerracesTimes": "{count, plural, one {# terasă} few {# terase} other {# de terase}} cu acoperiș / foișor × {price}",
     "openTerracesTimes": "{count, plural, one {# terasă} few {# terase} other {# de terase}} fără acoperiș × {price}",
     "sharedDiscount": "Reducere pereți comuni (×{count})",
     "wallUpgrades": "Îmbunătățiri pereți",
