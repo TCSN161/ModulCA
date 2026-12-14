@@ -20,7 +20,7 @@ import type { HeightVariant } from "./annex/moduleHeight";
 import { normalizeRotation, toPresetFrame, type LayoutRotation } from "./layoutRotation";
 import { addSavedView, removeSavedView, cleanViewerPrefs, type SavedView, type ViewerPrefs } from "./viewerPrefs";
 import { cleanDoorSpec, type DoorSpec } from "./door";
-import type { GardenStyle } from "@/features/site-layout/types";
+import type { ExtraId, GardenStyle } from "@/features/site-layout/types";
 
 /** 5.29: stored door choices, invalid values dropped (non-destructive load). */
 function cleanDoors(v: unknown): ModuleConfig["doors"] {
@@ -245,6 +245,8 @@ interface DesignStore {
   setFacadeColor: (id: string) => void;
   /** 5.38: garden sketch; null = none */
   setGarden: (style: GardenStyle | null) => void;
+  /** 5.39: recommended garden elements; [] = only the essentials */
+  setGardenExtras: (extras: ExtraId[]) => void;
   saveViewForRender: (view: SavedView) => void;
   removeViewForRender: (id: string) => void;
   setModuleFixtures: (row: number, col: number, fixtures: string[]) => void;
@@ -432,6 +434,14 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
       const { garden: _old, ...rest } = s.viewerPrefs;
       void _old;
       return { viewerPrefs: style ? { ...rest, garden: style } : rest };
+    });
+    get().saveToLocalStorage();
+  },
+  setGardenExtras: (extras) => {
+    set((s) => {
+      const { gardenExtras: _old, ...rest } = s.viewerPrefs;
+      void _old;
+      return { viewerPrefs: extras.length ? { ...rest, gardenExtras: extras } : rest };
     });
     get().saveToLocalStorage();
   },

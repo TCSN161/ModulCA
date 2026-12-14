@@ -1,7 +1,7 @@
 /** 5.38: the garden sketch as plain plan shapes (same list for the slide, the PDF and the small pictures of the chooser). */
 import type { Shape } from "@/features/presentation/plan/shapes";
 import { add, dist, perp, rectAt, sub, unit } from "./geometry";
-import { COLORS } from "./palette";
+import { COLORS, DECK } from "./palette";
 import type { Item, Path, Pt, SiteLayout } from "./types";
 
 type Map = (p: Pt) => Pt;
@@ -39,7 +39,7 @@ export function gardenShapes(g: SiteLayout, at: Map, u: number): Shape[] {
   for (const a of g.areas) {
     if (a.kind === "bed") poly(a.pts, C.bed);
     else if (a.kind === "veg") { poly(a.pts, C.soil, C.timber, 0.35); rows(a.pts).forEach(([p, q]) => line(p, q, C.leaf, 0.22)); }
-    else poly(a.pts, a.kind === "parking" ? C.parking : a.kind === "play" ? C.play : a.kind === "seat" ? C.seat : C.landing, C.edge);
+    else poly(a.pts, a.kind === "parking" ? C.parking : a.kind === "play" ? C.play : a.kind === "seat" ? C.seat : a.kind === "deck" ? DECK : C.landing, C.edge);
   }
   for (const b of g.barriers) {
     if (b.kind === "hedge") poly(rectAt(add(b.a, sub(b.b, b.a), 0.5), dist(b.a, b.b) + b.width, b.width, unit(sub(b.b, b.a))), C.hedge);
@@ -47,7 +47,14 @@ export function gardenShapes(g: SiteLayout, at: Map, u: number): Shape[] {
   }
   for (const i of g.items) {
     if (i.kind === "light") out.push({ k: "path", d: circle(at(i.at), 0.16), fill: "#F2B544" });
-    else if (i.kind !== "step") poly(itemCorners(i), i.kind === "sandpit" ? "#EAD9A8" : "#FFFFFF", C.timber);
+    else if (i.kind === "barrel") out.push({ k: "path", d: circle(at(i.at), i.w / 2), fill: "#7FA3B5", stroke: C.timber, width: 0.15 * u });
+    else if (i.kind !== "step" && i.kind !== "pergola") poly(itemCorners(i), i.kind === "sandpit" ? "#EAD9A8" : "#FFFFFF", C.timber);
+  }
+  // drawn over the furniture: one sees it from above
+  for (const i of g.items) if (i.kind === "pergola") {
+    const [a, b, c, d] = itemCorners(i), n = Math.round(i.w / 0.6);
+    for (let k = 0; k <= n; k++) line(add(a, sub(b, a), k / n), add(d, sub(c, d), k / n), C.timber, 0.07);
+    line(a, b, C.timber, 0.12); line(d, c, C.timber, 0.12);
   }
   for (const p of g.plants) if (p.kind === "shrub") out.push({ k: "path", d: circle(at(p.at), p.r), fill: C.leaf, opacity: 0.85 });
   for (const p of g.plants) {

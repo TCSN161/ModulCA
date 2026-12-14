@@ -11,6 +11,9 @@ const BASE: GardenColors = {
   hedge: "#5F7F4C", leaf: "#6F9256", crown: "#86A66A", timber: "#7A5A3E", edge: "#B5AC9B",
 };
 
+/** 5.39: the second deck is timber in every style. */
+export const DECK = "#C9A57C";
+
 /** Lawn in 3D: daylight washes the pale paper green of the plan out to grey. */
 export const LAWN_3D = "#8FAE66";
 

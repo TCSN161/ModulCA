@@ -18,6 +18,7 @@ import { plotMetres, toMap } from "../plot";
 import { GARDEN_TEXT as T, STYLE_HINT, STYLE_TEXT } from "../text";
 import { GARDEN_STYLES, type GardenStyle, type SiteLayout } from "../types";
 import { useSiteLayout } from "../useSiteLayout";
+import GardenExtras from "./GardenExtras";
 
 const NO_TEXT = { plot: "", house: "", north: "", metres: () => "" };
 
@@ -34,6 +35,7 @@ function thumbOf(args: Parameters<typeof generateSite>[0], g: SiteLayout): Drawi
 /** The three pictures, one per tick, so a phone stays responsive. */
 function useThumbs(open: boolean): Partial<Record<GardenStyle, Drawing>> {
   const modules = useDesignStore((s) => s.modules);
+  const extras = useDesignStore((s) => s.viewerPrefs.gardenExtras);
   const polygon = useLandStore((s) => s.polygon);
   const rotationDeg = useLandStore((s) => s.gridRotation);
   const [thumbs, setThumbs] = useState<Partial<Record<GardenStyle, Drawing>>>({});
@@ -43,14 +45,14 @@ function useThumbs(open: boolean): Partial<Record<GardenStyle, Drawing>> {
     const next = (i: number) => {
       timer = setTimeout(() => {
         const style = GARDEN_STYLES[i], args = { modules, polygon, rotationDeg };
-        const g = generateSite(args, style);
+        const g = generateSite(args, style, extras);
         if (g) setThumbs((t) => ({ ...t, [style]: thumbOf(args, g) }));
         if (i + 1 < GARDEN_STYLES.length) next(i + 1);
       }, 60);
     };
     next(0);
     return () => clearTimeout(timer);
-  }, [open, modules, polygon, rotationDeg]);
+  }, [open, modules, polygon, rotationDeg, extras]);
   return thumbs;
 }
 
@@ -102,6 +104,7 @@ export default function GardenPicker() {
           ))}
         </div>
       )}
+      {chosen && open && <div className="px-1 pt-1"><GardenExtras layout={layout} /></div>}
       {chosen && (
         <p className="px-1 pt-1 text-[11px] leading-snug text-gray-600">
           {open ? (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useDesignStore } from "@/features/design/store";
 import { useLandStore } from "@/features/land/store";
+import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
 import { getStyleDirection } from "@/features/design/styles";
 import StepNav from "@/features/design/components/shared/StepNav";
 import FeatureGate from "@/shared/components/FeatureGate";
@@ -79,6 +80,7 @@ const MATERIAL_TEXTURES: Record<string, string> = {
 export default function PresentationPage() {
   const projectId = useProjectId();
   const { gridRotation, polygon, mapCenter } = useLandStore();
+  const garden = useSiteLayout();
   const { modules, styleDirection, finishLevel, moodboardPins, savedRenders } = useDesignStore();
 
   const userTier = useAuthStore((s) => s.getEffectiveTier());
@@ -240,6 +242,7 @@ export default function PresentationPage() {
               finishLevel={finishLevel}
               polygon={polygon}
               gridRotation={gridRotation}
+              garden={garden}
               mapCenter={mapCenter}
               savedRenders={savedRenders}
               nextSteps={nextSteps}

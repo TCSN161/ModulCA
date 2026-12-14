@@ -1,6 +1,7 @@
 /** 5.38: the garden sketch as simple boxes, blobs and flat pieces for 3D. No Three.js here. House frame, y up, ground = 0. */
+import { D } from "./dims";
 import { add, dist, lerp, noise, perp, sub, unit } from "./geometry";
-import { LAWN_3D, COLORS } from "./palette";
+import { LAWN_3D, COLORS, DECK } from "./palette";
 import { rows, strip } from "./planShapes";
 import type { Item, Path, Pt, SiteLayout } from "./types";
 
@@ -46,7 +47,8 @@ export function gardenModel(g: SiteLayout): Garden3DModel {
           m.blobs.push({ p: [c[0], 0.3 + k * 0.8, c[1]], r: [k, k * 1.1, k], yaw: 0, color: shade(C.leaf, r === 1 ? 0.22 : 0.05) });
         }
       });
-    } else if (g.style === "modern") tiles(p0, p1, p3, C.seat, m.boxes);
+    } else if (a.kind === "deck") deck(p0, p1, p3, DECK, m.boxes);
+    else if (g.style === "modern") tiles(p0, p1, p3, C.seat, m.boxes);
     else deck(p0, p1, p3, C.seat, m.boxes);
   }
   for (const b of g.barriers) {
@@ -157,6 +159,18 @@ function furniture(i: Item, timber: string, m: Garden3DModel) {
     case "light":
       box(0, 0, 0, i.w, i.h - 0.1, i.d, "#4A4A46");
       box(0, i.h - 0.1, 0, i.w, 0.1, i.d, "#FFE3A3");
+      break;
+    case "pergola": {
+      // open: posts inside the sitting area, two beams, slats on edge; no roof
+      const x = i.w / 2 - 0.08, z = i.d / 2 - 0.08, n = Math.round((i.w - 0.16) / D.pergolaSlat);
+      for (const a of [1, -1]) for (const b of [1, -1]) box(a * x, 0, b * z, 0.1, i.h - 0.12, 0.1, wood);
+      for (const b of [1, -1]) box(0, i.h - 0.26, b * z, i.w, 0.14, 0.06, wood);
+      for (let k = 0; k <= n; k++) box(-x + (2 * x * k) / n, i.h - 0.12, 0, 0.045, 0.12, i.d, shade(wood, 0.12));
+      break;
+    }
+    case "barrel":
+      m.trunks.push({ p: [i.at[0], i.h / 2, i.at[1]], r: i.w / 2, h: i.h, color: shade(timber, 0.1) });
+      box(0, i.h, 0, i.w * 0.5, 0.03, i.d * 0.5, "#4A4A46");
       break;
     case "step":
       box(0, 0, 0, i.w, i.h, i.d, "#B89B78");

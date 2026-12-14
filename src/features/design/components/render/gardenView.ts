@@ -2,7 +2,7 @@
  * 1.08: the "with garden" view of the Render step: the whole house in its
  * garden sketch (5.38), seen from above. Pure maths and text.
  */
-import type { GardenStyle, SiteLayout } from "@/features/site-layout/types";
+import type { ExtraId, GardenStyle, SiteLayout } from "@/features/site-layout/types";
 import { boundsCenter, type CameraPose, type FootprintBounds } from "./cameraPresets";
 
 /** Garden shown at most this far around the house, m: on a large plot the house must stay readable. */
@@ -38,9 +38,13 @@ const STYLE_WORDS: Record<GardenStyle, string> = {
 export function gardenWords(layout: SiteLayout): string {
   const area = (k: string) => layout.areas.some((a) => a.kind === k);
   const item = (k: string) => layout.items.some((i) => i.kind === k);
+  const extra = (k: ExtraId) => !!layout.extras?.includes(k);
   const parts = [
     layout.paths.some((p) => p.main) ? "a paved path from the gate to the door" : layout.paths.length ? "paved paths" : "",
-    area("seat") ? (item("lounger") ? "a terrace with loungers" : "a terrace with a table and seats") : "",
+    area("seat") ? (item("lounger") ? "a terrace with loungers" : "a terrace with a table and seats") + (extra("pergola") ? " under an open slatted pergola" : "") : "",
+    extra("deck") ? "a second timber deck" : "",
+    extra("screen") ? "a timber screen" : "",
+    extra("barrel") ? "a rain barrel" : "",
     area("bed") ? "planting beds" : "",
     area("veg") ? "raised vegetable beds" : "",
     item("sandpit") ? "a sandpit" : "",

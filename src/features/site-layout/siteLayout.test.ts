@@ -10,12 +10,13 @@ import { generateDesign } from "@/features/wizard/generator";
 import { pathBlobs } from "./board";
 import { D, DIMS } from "./dims";
 import { exitsOf, outFrom } from "./exits";
+import { possibleExtras, recommendedExtras } from "./extras";
 import { generateSite } from "./generate";
 import { box, dist, dot, gap, insetIn, pointToSegment, rectAt, sub, unit, type Blob } from "./geometry";
 import { gardenModel } from "./model3d";
 import { withDefaultWalls } from "./testDesigns";
-import { GARDEN_TEXT, STYLE_HINT, STYLE_TEXT } from "./text";
-import { GARDEN_STYLES, type Pt, type SiteLayout } from "./types";
+import { EXTRA_TEXT, GARDEN_TEXT, STYLE_HINT, STYLE_TEXT } from "./text";
+import { EXTRA_IDS, GARDEN_STYLES, type Pt, type SiteLayout } from "./types";
 
 const LAT = 46.77;
 const plot = (pts: Pt[]) => pts.map(([x, y]) => ({ lat: LAT - y / 111_320, lng: 23.6 + x / (111_320 * Math.cos((LAT * Math.PI) / 180)) }));
@@ -37,7 +38,9 @@ const PLOTS: Record<string, { polygon: { lat: number; lng: number }[]; rotationD
   "L-shaped": { polygon: plot([[0, 0], [40, 0], [40, 40], [22, 40], [22, 30], [0, 30]]), rotationDeg: 0 },
 };
 const CASES = Object.entries(DESIGNS).flatMap(([d, modules]) => Object.entries(PLOTS).flatMap(([p, site]) =>
-  GARDEN_STYLES.map((style) => ({ name: `${d} · ${p} · ${style}`, modules, style, g: generateSite({ modules, ...site }, style)! }))));
+  GARDEN_STYLES.flatMap((style) => [false, true].map((extras) => ({
+    name: `${d} · ${p} · ${style}${extras ? " · all extras" : ""}`, modules, style, extras, g: generateSite({ modules, ...site }, style, extras ? EXTRA_IDS : undefined)!,
+  })))));
 
 const modulesOf = (m: ModuleConfig[]): Blob[] => m.map((c) => { const { x, z } = moduleOrigin(c.row, c.col); return { pts: box(x, z, x + 3, z + 3), r: 0 }; });
 /** Everything that stands or lies on the ground, with a name. */
@@ -99,6 +102,49 @@ describe.each(CASES)("$name", ({ modules, g }) => {
     else expect(kinds).toContain("hedge");
     if (g.style === "family") { expect(kinds).toContain("veg"); expect(kinds).toContain("swing"); }
     expect(g.plants.some((p) => p.kind !== "shrub")).toBe(true);
+  });
+});
+
+describe("recommended elements (5.39)", () => {
+  const withExtras = CASES.filter((c) => c.extras);
+  it("none asked for = the sketch of before, also with an empty list", () => {
+    for (const c of CASES.filter((k) => !k.extras)) expect("extras" in c.g, c.name).toBe(false);
+    const input = { modules: DESIGNS.workshop, ...PLOTS.none };
+    expect(generateSite(input, "modern", [])).toEqual(generateSite(input, "modern"));
+  });
+  it("says exactly what is drawn", () => {
+    for (const { g, name } of withExtras) {
+      expect(g.areas.filter((a) => a.kind === "deck").length, name).toBe(g.extras!.includes("deck") ? 1 : 0);
+      for (const k of ["pergola", "barrel"] as const) expect(g.items.filter((i) => i.kind === k).length, name).toBe(g.extras!.includes(k) ? 1 : 0);
+    }
+  });
+  it("on the example plot every recommended element finds a place", () => {
+    for (const [name, modules] of Object.entries(DESIGNS)) {
+      if (name === "gazebo") continue; // no closed wall to lean a deck or a barrel on
+      for (const style of GARDEN_STYLES) {
+        const want = recommendedExtras(modules), g = generateSite({ modules, ...PLOTS.none }, style, want)!;
+        expect([...g.extras!].sort(), `${name} ${style}`).toEqual([...want].sort());
+      }
+    }
+  });
+  it("each element can be left out", () => {
+    for (const e of EXTRA_IDS) {
+      const g = generateSite({ modules: DESIGNS["house 6"], ...PLOTS["30 × 40"] }, "natural", EXTRA_IDS.filter((x) => x !== e))!;
+      expect(g.extras).not.toContain(e);
+    }
+  });
+  it("the sauna keeps its one screen; at most four elements", () => {
+    expect(possibleExtras(DESIGNS.sauna)).not.toContain("screen");
+    for (const c of withExtras.filter((k) => k.name.startsWith("sauna"))) expect(c.g.barriers.filter((b) => b.kind === "screen"), c.name).toHaveLength(1);
+    for (const m of Object.values(DESIGNS)) expect(recommendedExtras(m).length).toBeLessThanOrEqual(4);
+  });
+  it("no furniture, plant or fence inside the deck's way: the deck keeps 0.5 m to the sitting area", () => {
+    for (const { g, name } of withExtras) {
+      const deck = g.areas.find((a) => a.kind === "deck"), seat = g.areas.find((a) => a.kind === "seat");
+      if (!deck || !seat) continue;
+      expect(gap({ pts: deck.pts, r: 0 }, { pts: seat.pts, r: 0 }), name).toBeGreaterThanOrEqual(0.5 - 1e-6);
+      for (const p of g.plants) expect(gap({ pts: [p.at], r: 0 }, { pts: deck.pts, r: 0 }), name).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -167,13 +213,19 @@ describe("drawing, storage, words", () => {
     expect(cleanViewerPrefs({ garden: "modern" })).toEqual({ garden: "modern" });
     expect(cleanViewerPrefs({ garden: "jungle" })).toEqual({});
     expect(cleanViewerPrefs({})).toEqual({});
+    expect(cleanViewerPrefs({ garden: "modern", gardenExtras: ["barrel", "pool", "deck", "deck"] })).toEqual({ garden: "modern", gardenExtras: ["deck", "barrel"] });
+    expect(cleanViewerPrefs({ gardenExtras: "deck" })).toEqual({});
+    useDesignStore.getState().setGardenExtras(["deck"]);
+    expect(useDesignStore.getState().viewerPrefs.gardenExtras).toEqual(["deck"]);
+    useDesignStore.getState().setGardenExtras([]);
+    expect("gardenExtras" in useDesignStore.getState().viewerPrefs).toBe(false);
     useDesignStore.getState().setGarden("family");
     expect(useDesignStore.getState().viewerPrefs.garden).toBe("family");
     useDesignStore.getState().setGarden(null);
     expect("garden" in useDesignStore.getState().viewerPrefs).toBe(false);
   });
   it("every text has RO, EN and NL; every dimension names its source", () => {
-    for (const x of [...Object.values(GARDEN_TEXT), ...Object.values(STYLE_TEXT), ...Object.values(STYLE_HINT)]) for (const l of ["ro", "en", "nl"] as const) expect(x[l]).toBeTruthy();
+    for (const x of [...Object.values(GARDEN_TEXT), ...Object.values(STYLE_TEXT), ...Object.values(STYLE_HINT), ...Object.values(EXTRA_TEXT)]) for (const l of ["ro", "en", "nl"] as const) expect(x[l]).toBeTruthy();
     for (const d of Object.values(DIMS)) expect(d.source).toMatch(/^(Neufert p\. \d+|OWN|CC)/);
   });
 });

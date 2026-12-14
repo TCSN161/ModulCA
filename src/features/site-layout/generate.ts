@@ -13,12 +13,13 @@ import type { ModuleConfig } from "@/features/design/store";
 import { Board, type Clear } from "./board";
 import { D } from "./dims";
 import { exitsOf, outFrom, programFor, type Program } from "./exits";
+import { extraScreen, placeExtras } from "./extras";
 import { furnish } from "./furnish";
 import { add, bounds, dist, dot, edges, lerp, perp, rectAt, signedArea, sub, unit } from "./geometry";
 import { plantGarden } from "./planting";
 import { siteFrame } from "./plot";
 import { along, route } from "./route";
-import type { Exit, GardenStyle, Path, Pt, SiteLayout } from "./types";
+import type { Exit, ExtraId, GardenStyle, Path, Pt, SiteLayout } from "./types";
 
 export interface SiteInput {
   modules: ModuleConfig[];
@@ -37,12 +38,15 @@ export interface Draft extends SiteLayout {
   gardenExit: Exit | null;
   /** Middle of the sitting area. */
   seat: { c: Pt; w: number; d: number; u: Pt } | null;
+  /** 5.39: elements asked for; the second deck once it is placed. */
+  wanted: ExtraId[];
+  deck: { c: Pt; w: number; d: number; u: Pt; wall: Pt } | null;
 }
 
 /** Edge margin of a path, m. */
 const PATH_MARGIN = 0.4;
 
-export function generateSite({ modules, polygon, rotationDeg }: SiteInput, style: GardenStyle): SiteLayout | null {
+export function generateSite({ modules, polygon, rotationDeg }: SiteInput, style: GardenStyle, wanted: ExtraId[] = []): SiteLayout | null {
   if (modules.length === 0) return null;
   const program = programFor(modules);
   const frame = siteFrame(modules, polygon, rotationDeg, program.annex);
@@ -52,7 +56,7 @@ export function generateSite({ modules, polygon, rotationDeg }: SiteInput, style
   const draft: Draft = {
     style, frame, exits, board, program, gate: null, areas: [], paths: [], plants: [], barriers: [], items: [], unreached: 0,
     south: [-frame.north[0], -frame.north[1]], houseAt: [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2],
-    gardenExit: null, seat: null,
+    gardenExit: null, seat: null, wanted, deck: null, ...(wanted.length ? { extras: [] } : {}),
   };
   const landed = placeLandings(draft);
   draft.gardenExit = landed.find((e) => e.kind === "terrace") ?? landed.find((e) => e.moduleType === "living") ?? landed.find((e) => e.kind === "open") ?? landed[0] ?? null;
@@ -61,10 +65,11 @@ export function generateSite({ modules, polygon, rotationDeg }: SiteInput, style
   placePaths(draft, landed);
   draft.unreached += exits.length - landed.length;
   placeSeat(draft);
-  plantGarden(draft);
+  if (wanted.length) placeExtras(draft, modules, (c, d, pts) => joinToPaths(draft, c, d, pts, gateSide(draft)));
+  plantGarden(draft, extraScreen);
   furnish(draft);
-  const { board: _b, program: _p, south: _s, houseAt: _h, gardenExit: _g, seat: _c, ...layout } = draft;
-  void [_b, _p, _s, _h, _g, _c];
+  const { board: _b, program: _p, south: _s, houseAt: _h, gardenExit: _g, seat: _c, wanted: _w, deck: _d, ...layout } = draft;
+  void [_b, _p, _s, _h, _g, _c, _w, _d];
   return layout;
 }
 
@@ -194,15 +199,19 @@ function placeSeat(g: Draft) {
   if (!best) return;
   g.seat = best;
   g.areas.push({ kind: "seat", pts: best.pts });
-  // joined to the garden exit by its own narrow path, unless it already touches paving
-  const touches = Math.min(g.board.distance("landing", best.c), g.board.distance("path", best.c)) < best.d / 2 + 0.5;
-  if (!touches && g.paths.length) {
-    const net = g.paths.flatMap((p) => along(p.pts, 0.4));
-    const door = [...best.pts.map((p, i, a) => lerp(p, a[(i + 1) % 4], 0.5))].sort((a, b) => dist(a, from) - dist(b, from))[0];
-    const out = unit(sub(door, best.c));
-    const pts = reach(g, net, add(door, out, 0.3), D.gardenPathW);
-    if (pts) addPath(g, { pts: [...pts, add(door, out, -0.1)], width: D.gardenPathW, main: false });
-  }
+  joinToPaths(g, best.c, best.d, best.pts, from);
   g.board.add("seat", { pts: best.pts, r: 0 });
 }
+
+/** Joined by its own narrow path from the side nearest to `from`, unless it already touches paving. */
+function joinToPaths(g: Draft, c: Pt, d: number, pts: Pt[], from: Pt) {
+  const touches = Math.min(g.board.distance("landing", c), g.board.distance("path", c)) < d / 2 + 0.5;
+  if (touches || !g.paths.length) return;
+  const net = g.paths.flatMap((p) => along(p.pts, 0.4));
+  const door = [...pts.map((p, i, a) => lerp(p, a[(i + 1) % 4], 0.5))].sort((a, b) => dist(a, from) - dist(b, from))[0];
+  const out = unit(sub(door, c));
+  const line = reach(g, net, add(door, out, 0.3), D.gardenPathW);
+  if (line) addPath(g, { pts: [...line, add(door, out, -0.1)], width: D.gardenPathW, main: false });
+}
+const gateSide = (g: Draft): Pt => g.gate?.at ?? g.houseAt;
 

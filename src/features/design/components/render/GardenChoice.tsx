@@ -5,12 +5,15 @@ import { useLocale } from "next-intl";
 import { uiLocale } from "../../rules/uiText";
 import { useDesignStore } from "../../store";
 import { GARDEN_TEXT, STYLE_TEXT } from "@/features/site-layout/text";
+import GardenExtras from "@/features/site-layout/components/GardenExtras";
+import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
 import { GARDEN_STYLES } from "@/features/site-layout/types";
 
 export default function GardenChoice() {
   const lang = uiLocale(useLocale());
   const chosen = useDesignStore((s) => s.viewerPrefs.garden);
   const setGarden = useDesignStore((s) => s.setGarden);
+  const layout = useSiteLayout();
   return (
     <div data-testid="garden-choice" role="group" aria-label={GARDEN_TEXT.title[lang]}>
       <div className="flex gap-1">
@@ -21,6 +24,7 @@ export default function GardenChoice() {
           </button>
         ))}
       </div>
+      {chosen && <div className="mt-1.5"><GardenExtras layout={layout} /></div>}
       <p className="mt-1 text-[10px] leading-snug text-gray-500">{GARDEN_TEXT.short[lang]}</p>
     </div>
   );

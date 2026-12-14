@@ -2,6 +2,7 @@ import type { ModuleConfig, SavedRender } from "@/features/design/store";
 import type { StyleDirection } from "@/features/design/styles";
 import type { ProjectCost } from "@/features/design/projectCost";
 import type { PresentationT } from "../../i18n";
+import type { SiteLayout } from "@/features/site-layout/types";
 import type { DataText } from "../../i18n/dataText";
 import type { PdfStyles, PdfTheme } from "./theme";
 
@@ -27,6 +28,8 @@ export interface PdfDocumentProps {
   mapCenter: { lat: number; lng: number };
   /** Rotation of the house on the plot, degrees (Land step) */
   gridRotation?: number;
+  /** 5.39: garden sketch on the site plan, as on the slide; null = none chosen */
+  garden?: SiteLayout | null;
   savedRenders: SavedRender[];
   /** Edited "Next steps" from the slide; defaults to the translated ones */
   nextSteps?: NextStep[];

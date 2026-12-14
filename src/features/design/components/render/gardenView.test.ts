@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PerspectiveCamera, Vector3 } from "three";
 import { generateSite } from "@/features/site-layout/generate";
 import { withDefaultWalls } from "@/features/site-layout/testDesigns";
-import { GARDEN_STYLES } from "@/features/site-layout/types";
+import { EXTRA_IDS, GARDEN_STYLES } from "@/features/site-layout/types";
 import { buildHouse, houseBounds } from "../viewer/houseModel";
 import { focalToVerticalFov, PRESET_FOCAL_MM } from "./cameraPresets";
 import { gardenPose, gardenWords } from "./gardenView";
@@ -31,6 +31,18 @@ describe("garden view", () => {
       });
     }
   }
+
+  it("names the recommended elements that are drawn and still fits the limit in every style", () => {
+    for (const style of GARDEN_STYLES) for (const modules of [annex, home]) {
+      const site = generateSite({ modules, polygon: [], rotationDeg: 0 }, style, EXTRA_IDS)!;
+      const words = gardenWords(site);
+      expect(words).toContain("pergola");
+      expect(words).toContain("second timber deck");
+      expect(gardenWords({ ...site, extras: undefined })).not.toContain("pergola");
+      const p = buildViewPrompt({ view: "garden", moduleLabels: ["Living room", "Kitchen", "Bedroom"], styleName: "Scandinavian Minimalism", lighting: "daylight", garden: words, templateSuffix: PROMPT_TEMPLATES.magazine.suffix });
+      expect(p.slice(0, IMG2IMG_PROMPT_MAX), style).toContain("without any text or lettering");
+    }
+  });
 
   it("the prompt says it is a view from above, what the garden has, and fits the engine's limit", () => {
     const site = generateSite({ modules: annex, polygon: [], rotationDeg: 0 }, "natural")!;

@@ -1,6 +1,6 @@
 # R15 · Grădina ca valoare adăugată: elemente recomandate, plan, peisagist (14 dec 2026)
 
-Cerut de Costin pe 14 dec. **Stare: propunere, așteaptă decizia lui.** Fără prețuri și fără nume de firme (repo public); notele de preț sunt în folderul privat (`4-venituri/`).
+Cerut de Costin pe 14 dec. **Stare: aprobat de Costin pe 14 dec; etapa A făcută (5.39).** Fără prețuri și fără nume de firme (repo public); notele de preț sunt în folderul privat (`4-venituri/`).
 
 ## 1. Decizii propuse
 
@@ -18,7 +18,7 @@ Cerut de Costin pe 14 dec. **Stare: propunere, așteaptă decizia lui.** Fără 
 
 ## 3. Ce avem deja
 
-- Schiță deterministă cu 3 stiluri (`src/features/site-layout/`), dimensiuni cu surse în `dims.ts`, în 3D, în Randare și **deja pe planul de situație din prezentarea PDF** (`presentation/plan/sitePlan.ts`).
+- Schiță deterministă cu 3 stiluri (`src/features/site-layout/`), dimensiuni cu surse în `dims.ts`, în 3D, în Randare și pe planul de situație din prezentarea de pe ecran (`presentation/plan/sitePlan.ts`). În PDF-ul descărcat lipsea; adăugată la etapa A.
 - Bibliotecă: 6 articole în `src/knowledge/11-landscape/` (grădină, garduri, drenaj, zone de plantare).
 - Lipsesc: elementele opționale, lista cu cantități, speciile legate de poziții, exportul DXF (nu e construit).
 
@@ -45,7 +45,7 @@ Regulă: cel mult 3–4 elemente odată, după utilizarea modulului (birou: umbr
 |---|---|---|---|
 | **A** | Alegerea „Cu elemente recomandate” + primele 4: terasă, pergolă, paravan, butoi de apă; în 3D, Randare, promptul AI și planul din PDF; RO / EN / NL | W51, cât permite restul planului | proiectele vechi nu se schimbă; teste că nimic nu se suprapune, în toate stilurile |
 | **B** | Pagina „Grădina” în PDF: plan cotat, cantități (m² de pavaj, m de gard viu, număr de arbori), 15–20 de specii orientative pe zone din România | ianuarie, înainte de lansare | un peisagist a citit lista de specii |
-| **C** | Butonul „Vreau un peisagist” = cerere prin formularul de contact | odată cu B, doar dacă există un partener | cererea ajunge, cu acordul clientului pentru datele trimise |
+| **C** | Butonul „Vreau un peisagist” = cerere prin formularul de contact, spre peisagiștii parteneri (Costin îi are deja; fără nume în repo) | odată cu B, în ianuarie | cererea ajunge, cu acordul clientului pentru datele trimise |
 | **D** | Export DXF pe straturi | după lansare | fișierul se deschide corect în două programe CAD |
 | **E** | Specii pe poziții, irigații, iluminat, teren în pantă, deviz | după primele cereri reale | decis după cerere |
 
