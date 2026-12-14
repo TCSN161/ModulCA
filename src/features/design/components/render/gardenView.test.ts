@@ -42,14 +42,20 @@ describe("garden view", () => {
         expect(x > b.minX - 1 && x < b.maxX + 1 && z > b.minZ - 1 && z < b.maxZ + 1).toBe(false);
         for (const p of site.plants) expect(Math.hypot(p.at[0] - x, p.at[1] - z), p.kind).toBeGreaterThan(p.r);
         const cam = new PerspectiveCamera(focalToVerticalFov(PRESET_FOCAL_MM["garden-eye"]), 16 / 9, 0.05, 300);
+        expect(target[1]).toBe(y); // level camera: walls stay vertical in the picture
         cam.position.set(x, y, z);
         cam.lookAt(...target);
         cam.updateMatrixWorld(true);
+        const xs: number[] = [];
         for (const bx of [b.minX, b.maxX]) for (const bz of [b.minZ, b.maxZ]) for (const by of [0, b.maxY]) {
           const p = new Vector3(bx, by, bz).project(cam);
-          expect(Math.abs(p.x)).toBeLessThan(1);
-          expect(Math.abs(p.y)).toBeLessThan(1);
+          expect(Math.abs(p.x)).toBeLessThan(0.95);
+          expect(Math.abs(p.y)).toBeLessThan(0.85);
+          xs.push(p.x);
         }
+        const part = (Math.max(...xs) - Math.min(...xs)) / 2; // of the picture's width
+        expect(part).toBeGreaterThan(0.25);
+        expect(part).toBeLessThan(0.75);
       });
     }
   }

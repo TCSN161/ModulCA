@@ -38,10 +38,15 @@ function toSegment(p: V, a: V, b: V): number {
 const side = (a: V, b: V, c: V) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
 const crosses = (a: V, b: V, c: V, d: V) => side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
 
+/** How far the picture turns from the house towards the terrace, so the house is not dead centre. */
+const TURN_TO_GARDEN = 0.4;
+
 /**
- * What a person standing in the garden sees: eyes at 1.60 m, on the side of the
- * entrances, where trees and screens hide the house least. The spot is tried on
- * an arc, so it is the same for the same garden.
+ * The garden as an architecture photographer takes it: eyes at 1.60 m, camera
+ * level (walls stay vertical), two facades in view on the side of the
+ * entrances, far enough for the garden around the house, where trees, screens
+ * and furniture hide the house least. The spot is tried on an arc, so it is
+ * the same for the same garden.
  */
 export function gardenEyePose(house: FootprintBounds, layout: SiteLayout): CameraPose {
   const { cx, cz, span } = boundsCenter(house);
@@ -51,10 +56,10 @@ export function gardenEyePose(house: FootprintBounds, layout: SiteLayout): Camer
   const looks = (a: number): V[] => [-0.4, 0, 0.4].map((k) => [cx - Math.sin(a) * span * k, cz + Math.cos(a) * span * k]);
   const g = gardenBounds(house, layout);
   let best: { cost: number; at: V } | null = null;
-  for (const far of [0, 1, 2]) for (const turn of [35, -35, 20, -20, 50, -50, 5, -5, 65, -65]) {
-    const a = front + (turn * Math.PI) / 180, d = span * 1.15 + 3.2 + far;
+  for (const far of [0, 1, -1, 2]) for (const turn of [35, -35, 20, -20, 50, -50, 5, -5, 65, -65]) {
+    const a = front + (turn * Math.PI) / 180, d = span * 1.3 + 5.6 + far;
     const at: V = [cx + Math.cos(a) * d, cz + Math.sin(a) * d];
-    let cost = Math.abs(Math.abs(turn) - 35) / 100 + far * 0.15;
+    let cost = Math.abs(Math.abs(turn) - 35) / 100 + Math.abs(far) * 0.15;
     if (at[0] < g.minX || at[0] > g.maxX || at[1] < g.minZ || at[1] > g.maxZ) cost += 0.5;
     for (const p of layout.plants) {
       if (Math.hypot(p.at[0] - at[0], p.at[1] - at[1]) < p.r + 0.6) cost += 10; // standing in the leaves
@@ -67,11 +72,21 @@ export function gardenEyePose(house: FootprintBounds, layout: SiteLayout): Camer
     for (const i of layout.items) {
       const r = Math.hypot(i.w, i.d) / 2;
       if (Math.hypot(i.at[0] - at[0], i.at[1] - at[1]) < r + 0.4) cost += 4;
-      if (i.kind === "pergola") for (const l of looks(a)) if (toSegment(i.at, at, l) < r * 0.7) cost += 0.5;
+      for (const l of looks(a)) if (toSegment(i.at, at, l) < r * 0.7) cost += i.kind === "pergola" ? 0.8 : 0.3;
     }
     if (!best || cost < best.cost - 1e-9) best = { cost, at };
   }
-  return { position: [best!.at[0], EYE_HEIGHT, best!.at[1]], target: [cx, 1.3, cz], firstPerson: false };
+  const at = best!.at;
+  const near = layout.items.filter((i) => Math.hypot(i.at[0] - cx, i.at[1] - cz) < span + 5);
+  const mean = (k: 0 | 1, c: number) => (near.length ? near.reduce((s, i) => s + i.at[k], 0) / near.length : c);
+  // turn only sideways, at most so much that the whole house stays well inside the picture
+  const dx = (cx - at[0]), dz = (cz - at[1]), len = Math.hypot(dx, dz) || 1;
+  const aside = (mean(0, cx) - cx) * (-dz / len) + (mean(1, cz) - cz) * (dx / len);
+  const move = Math.max(-0.12 * len, Math.min(0.12 * len, aside * TURN_TO_GARDEN));
+  return {
+    position: [at[0], EYE_HEIGHT, at[1]], target: [cx - (dz / len) * move, EYE_HEIGHT, cz + (dx / len) * move],
+    firstPerson: false,
+  };
 }
 
 const STYLE_WORDS: Record<GardenStyle, string> = {

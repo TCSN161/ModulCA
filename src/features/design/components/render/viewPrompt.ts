@@ -64,7 +64,7 @@ export function viewSentence(i: ViewPromptInput): string {
     case "garden":
       return `Turn this 3D bird's-eye view of ${house} in its garden into a photorealistic aerial architectural photograph. Keep the exact camera and the place, size and shape of the building, flat roof, openings, paths and plants. ${i.garden ? `A ${i.garden}. ` : ""}Realistic plants and lawn, no other buildings, without any text or lettering.`;
     case "garden-eye":
-      return `Turn this 3D ${i.raised ? "slightly elevated" : "eye-level"} view of ${house} seen from its garden into a photorealistic architectural photograph. Keep the exact camera and the place, size and shape of the building, flat roof, openings, paths and plants. ${i.garden ? `A ${i.garden}. ` : ""}Realistic plants and lawn, no other buildings, without any text or lettering.`;
+      return `Turn this 3D ${i.raised ? "slightly elevated" : "eye-level"} view of ${house} seen from its garden into a photorealistic architectural photograph with straight vertical lines. Keep the exact camera and the place, size and shape of the building, flat roof, openings, paths and plants. ${i.garden ? `A ${i.garden}. ` : ""}Realistic plants and lawn, no other buildings, without any text or lettering.`;
     case "upload":
       return "Turn this image into a photorealistic architectural render; keep the exact camera, the walls, every opening and every furniture position.";
   }
