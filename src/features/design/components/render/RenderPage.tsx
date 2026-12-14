@@ -376,6 +376,9 @@ export default function RenderPage() {
     });
   }, []);
 
+  // in AI mode the live 3D view is the input, so the finished 3D image does not cover it
+  const templateImage = renderMode === "ai" ? null : renderedImage;
+
   if (!projectReady) return <StepSkeleton />;
 
   if (modules.length === 0) {
@@ -760,19 +763,22 @@ export default function RenderPage() {
               {/* Render viewport — fixed 16:9 aspect ratio */}
               <div className="relative mx-auto w-full overflow-hidden rounded-2xl shadow-lg" style={{ maxWidth: 800 }}>
                 <div style={{ aspectRatio: "16/9", position: "relative" }}>
-                  {renderedImage ? (
-                    <img src={renderedImage} alt={tx("Generated render")} className="h-full w-full object-contain bg-gray-900 rounded-2xl" />
-                  ) : (
-                    <RenderHouseScene
-                      key={viewMode}
-                      modules={previewModules}
-                      lighting={lighting}
-                      camera={camera}
-                      focalMm={focalMm}
-                      showPlants={viewMode === "single" && atmosphere.plants}
-                      showPeople={viewMode === "single" && (atmosphere.people || includePeople)}
-                      onReady={handleSceneReady}
-                    />
+                  {/* 1.08: the 3D view stays mounted under the finished image. Replacing it left the
+                      capture on a dead canvas, so the AI got a blank picture and drew another house. */}
+                  <RenderHouseScene
+                    key={viewMode}
+                    modules={previewModules}
+                    lighting={lighting}
+                    camera={camera}
+                    focalMm={focalMm}
+                    showPlants={viewMode === "single" && atmosphere.plants}
+                    showPeople={viewMode === "single" && (atmosphere.people || includePeople)}
+                    onReady={handleSceneReady}
+                  />
+                  {templateImage && (
+                    <div className="absolute inset-0">
+                      <img src={templateImage} alt={tx("Generated render")} className="h-full w-full object-contain bg-gray-900 rounded-2xl" />
+                    </div>
                   )}
 
                   {/* A saved render picked from the strip below (BUG-ST36) */}
@@ -803,7 +809,7 @@ export default function RenderPage() {
                 aiMode={renderMode === "ai"}
                 loading={aiLoading}
                 error={planBlockFromRender(aiErrorInfo?.status ?? 0, aiErrorInfo?.code) ? tPlan("locked.renderBlocked") : aiError}
-                showPreviewHint={!renderedImage && !(renderMode === "ai" && (aiImageUrl || shownSaved))}
+                showPreviewHint={!templateImage && !(renderMode === "ai" && (aiImageUrl || shownSaved))}
                 engineLabel={aiEngine === "auto" ? "AI" : AI_ENGINES[aiEngine].label}
                 elapsed={aiElapsed}
                 quotaError={quotaError}
