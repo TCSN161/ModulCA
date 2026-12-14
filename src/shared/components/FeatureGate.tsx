@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/features/auth/store";
 import type { FeatureAccess } from "@/features/auth/types";
-import { getTierConfig } from "@/features/auth/types";
+import { getEffectiveTier, getTierConfig, hasFeature } from "@/features/auth/types";
 
 /**
  * Wraps any feature with a tier-based access check.
@@ -37,7 +37,9 @@ export default function FeatureGate({
 }: FeatureGateProps) {
   // 1.08: select the result, not the function. The function never changes, so a gate stayed
   // locked for a Premium account when the plan arrived after the first render (page reload).
-  const allowed = useAuthStore((s) => s.canAccess(requires));
+  // Read it from the snapshot `s`, not through canAccess() (which reads the live state): while the page
+  // hydrates the two differ and React had to redraw the whole page.
+  const allowed = useAuthStore((s) => hasFeature(getEffectiveTier(s.userTier, s.betaInvitedAt, s.bonusPremiumUntil), requires));
   const sessionChecked = useAuthStore((s) => s.sessionChecked);
   const t = useTranslations("featureGate");
   if (allowed) {
