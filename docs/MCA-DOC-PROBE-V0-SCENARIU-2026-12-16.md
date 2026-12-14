@@ -1,4 +1,4 @@
-# Proba însoțită V0: scenariu (16–22 dec 2026)
+# Proba însoțită V0: scenariu (4–10 ian 2027)
 
 O pagină de ținut lângă tine. Un om, un calculator (sau telefonul lui), **45 de minute**. Numele oamenilor nu se scriu în acest fișier.
 
@@ -6,7 +6,7 @@ O pagină de ținut lângă tine. Un om, un calculator (sau telefonul lui), **45
 
 ## Înainte (5 minute)
 - Deschide `https://www.modulca.eu`, în limba română, într-o fereastră fără cont. Omul își face singur contul (3 luni Premium gratuit, fără card).
-- Pregătește foaia cu tabelul de mai jos și un ceas. Nu face probe marți 15 dec, 16:15–17:15.
+- Pregătește foaia cu tabelul de mai jos și un ceas.
 
 ## Ce îi spui
 > „Vrei o cameră în plus în grădină, de exemplu un birou. Folosește site-ul ca și cum ai fi acasă, singur. Spune cu voce tare ce vezi și ce crezi că urmează. Nu poți greși: dacă ceva e neclar, e vina site-ului. Eu tac și notez.”

@@ -6,7 +6,7 @@ Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**. MAIN verif
 
 ## 1. Obiectivele săptămânii
 
-1. **Probele însoțite (V0)**, 16–22 dec: 3–5 cunoscuți ai lui Costin, pe rând, câte 45 min, pe traseul de **anexă**. Țintă: 4 din 5 ajung la preț și la traseul legal fără ajutor, zero erori care blochează.
+1. **Probele însoțite (V0)**, mutate pe **4–10 ian** (decis de Costin, 14 dec: nu a găsit încă oameni): 3–5 cunoscuți, pe rând, câte 45 min, față în față sau prin apel video, pe traseul de **anexă**. **Până atunci:** Costin pe telefonul lui săptămâna asta + 2–3 probe scurte de 15 min de sărbători (`MCA-DOC-PROBE-SCURTA-15MIN-2026-12-14.md`). Dacă până pe 10 ian nu sunt măcar 3 probe, propunerea MAIN e o beta cu puțini invitați urmăriți îndeaproape, nu deschisă tuturor (decide Costin). Țintă: 4 din 5 ajung la preț și la traseul legal fără ajutor, zero erori care blochează.
 2. **Reparațiile din probe**, în aceeași zi când se poate.
 3. **P2 gata de dat**: a doua citire a arhitectului, testul 4 pe un teren real. Plățile reale rămân oprite până răspunde contabilul.
 4. **Grădina în randare și PDF** (5.38, partea a doua) și decizia despre configurator (5.37).
@@ -17,8 +17,8 @@ Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**. MAIN verif
 |---|---|---|
 | **Lun 14** | ✅ reparații V0 (#74), securitate (#73), Premium gratuit (#75), Termeni (#76), predare W50 → W51 | login Google ca administrator; alege 3–5 oameni; trimite mesajele către arhitect și contabil |
 | **Mar 15** | ✅ scenariul probelor (`MCA-DOC-PROBE-V0-SCENARIU-2026-12-16.md`, #79, făcut luni); verificarea finală a traseului de anexă pe prod. **Fără teste 16:15–17:15** (mentenanță Supabase); după, `/api/health` | un mesaj și o abonare de probă de pe `/contact` |
-| **Mie 16** | repară ce iese la probe | prima probă |
-| **Joi 17** | 5.38 partea 2 (grădina în randare, Express, PDF); testul 4 | poza unui teren real + anexa dorită; a doua probă |
+| **Mie 16** | reparațiile mici din §4.2 (prețuri în format românesc, texte rămase în engleză) | verificarea pe telefonul lui (20 min) |
+| **Joi 17** | 5.38 partea 2 (grădina în randare, Express, PDF); testul 4 | poza unui teren real + anexa dorită |
 | **Vin 18** | 9.05 Radar; 3.x exporturile ArchiCAD comparate cu modelul Blender; închidere W51 + plan W52; resurse PC | exporturile ArchiCAD pe module (jos întâi) |
 | **Sâm–Dum** | R14 prioritatea 2 (2.24), dacă probele sunt curate | — |
 
@@ -27,7 +27,7 @@ Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**. MAIN verif
 | # | Ce | Termen |
 |---|---|---|
 | 1 | Login cu Google pe `/login` cu contul de administrator, apoi `/admin/analytics` și `/admin/gallery` | Lun 14 |
-| 2 | 3–5 oameni pentru probe (numele nu intră în repo) | Lun 14 seara |
+| 2 | Verificarea pe telefonul lui; 2–3 probe scurte de sărbători; 3–5 oameni pentru probele complete (numele nu intră în repo) | W51 · până pe 3 ian · 4–10 ian |
 | 3 | Mesajele către arhitect și contabil (ciorne private, `5-parteneri`) | Lun 14 – Mar 15 |
 | 4 | Un mesaj și o abonare reale de pe `/contact` | Mar 15 |
 | 5 | Părerea despre configurator (PR #67, vezi §4.2) și despre cele 3 schițe de grădină | Joi 17 |
@@ -81,3 +81,4 @@ Copii automate ale bazei · verificare completă · invitațiile · ciorne de co
 |---|---|
 | Lun 14 | **1.07 MAIN.** Parcurs complet al traseului de anexă; cinci reparații urgente unite (#74: pași în română, traseul legal probabil, înscriere înainte de proiect) și securitatea rutelor de e-mail și admin (#73). Cont de probă făcut de Costin pe prod: înscrierea și e-mailul de bun venit merg. Găsit: site-ul promitea 3 luni Premium tuturor, dar le primeau doar cei de pe listă → regula nouă (#75), cu panoul de proiecte în RO / EN / NL și limitele corecte; Termenii §5 (#76, text aprobat de Costin). Verificat pe prod: contul de probă are Premium 90 de zile, 10 proiecte, 50 imagini. Formularul de contact și abonarea nu au încă nicio înregistrare. **W50 închis**; restul mutat în §4. |
 | Lun 14 (seara) | **1.08 MAIN preia.** Scenariul probelor, o pagină (#79). Traseul de anexă parcurs pe prod cu contul de probă, pe desktop și la lățime de telefon: se ajunge până la prezentare, dar opt lucruri puteau opri un om, reparate în #78: lacătul „Treci la Premium” rămânea după reîncărcarea paginii la un cont Premium; pe telefon butoanele rotunde acopereau „mai departe”, prețul și traseul legal; „Ce acte îmi trebuie?” era ascuns jos (acum e sus, în pasul Tehnic); „Înainte: desenează terenul” scotea omul din alegerea anexei; pasul 2 se deschidea la mijloc pe telefon; randarea AI desena altă clădire dacă apăsai întâi „Creează imaginea” (motorul primea o poză goală); Configurare arăta două prețuri pentru același modul; la Randare și Produse rândurile nu dădeau totalul (lipseau pereții). Niciun preț schimbat. |
+| Lun 14 (noaptea) | **Probele complete mutate pe 4–10 ian**, cu acordul lui Costin. Varianta scurtă, 15 min pe telefon, prin proiectul demo fără cont: verificat local ca vizitator, la lățime de telefon, că se ajunge la preț și la „Probabil: Notificare”. De urmărit: pe telefon, în pasul Plan, prețul stă în spatele unui buton rotund fără text. |
