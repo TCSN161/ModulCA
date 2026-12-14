@@ -1,0 +1,26 @@
+{
+  "note": "Public sources for the radar. Checked on 2026-12-14: each one answered and the channel really belongs to the company. Costin's own playlist link is NOT here (repo is public): it lives in the private folder, see docs/radar/README.md.",
+  "sources": [
+    { "id": "yt-anthropic", "name": "Anthropic", "kind": "youtube-channel", "ref": "UCrDwWp7EBBv4NwvScIpBDOA", "group": "ai" },
+    { "id": "yt-claude", "name": "Claude", "kind": "youtube-channel", "ref": "UCV03SRZXJEz-hchIAogeJOg", "group": "ai" },
+    { "id": "yt-openai", "name": "OpenAI", "kind": "youtube-channel", "ref": "UCXZCJLdBC09xxGZ6gcdrc6A", "group": "ai" },
+    { "id": "yt-deepmind", "name": "Google DeepMind", "kind": "youtube-channel", "ref": "UCP7jMXSY2xbc3KCAE0MHQ-A", "group": "ai" },
+    { "id": "yt-google-dev", "name": "Google for Developers", "kind": "youtube-channel", "ref": "UC_x5XG1OV2P6uZZ5FSM9Ttw", "group": "ai" },
+    { "id": "yt-github", "name": "GitHub", "kind": "youtube-channel", "ref": "UC7c3Kb6jYCRj4JOHHZTxKsQ", "group": "tools" },
+    { "id": "yt-vercel", "name": "Vercel", "kind": "youtube-channel", "ref": "UCLq8gNoee7oXM7MvTdjyQvA", "group": "tools" },
+    { "id": "yt-supabase", "name": "Supabase", "kind": "youtube-channel", "ref": "UCNTVzV1InxHV-YR0fSajqPQ", "group": "tools" },
+    { "id": "yt-cloudflare", "name": "Cloudflare Developers", "kind": "youtube-channel", "ref": "UC3QIolTSR29ba4_u15vtEUQ", "group": "tools" },
+    { "id": "yt-stripe", "name": "Stripe Developers", "kind": "youtube-channel", "ref": "UCd1HAa7hlN5SCQjgCcGnsxw", "group": "tools" },
+    { "id": "yt-blender", "name": "Blender", "kind": "youtube-channel", "ref": "UCSMOQeBJ2RAnuFungnQOxLg", "group": "3d" },
+
+    { "id": "claude-code", "name": "Claude Code: releases", "kind": "feed", "ref": "https://github.com/anthropics/claude-code/releases.atom", "group": "ai" },
+    { "id": "claude-api", "name": "Claude API: release notes", "kind": "dated-markdown", "ref": "https://platform.claude.com/docs/en/release-notes/overview.md", "group": "ai" },
+    { "id": "claude-skills", "name": "Anthropic skills: changes", "kind": "feed", "ref": "https://github.com/anthropics/skills/commits/main.atom", "group": "ai" },
+    { "id": "openai-news", "name": "OpenAI: news", "kind": "feed", "ref": "https://openai.com/news/rss.xml", "group": "ai" },
+    { "id": "deepmind-blog", "name": "Google DeepMind: blog", "kind": "feed", "ref": "https://deepmind.google/blog/rss.xml", "group": "ai" },
+    { "id": "deepseek", "name": "DeepSeek: API change log", "kind": "page", "ref": "https://api-docs.deepseek.com/updates", "group": "ai" },
+    { "id": "cf-workers-ai", "name": "Cloudflare Workers AI: changes", "kind": "feed", "ref": "https://developers.cloudflare.com/changelog/rss/workers-ai.xml", "group": "tools" },
+    { "id": "nextjs", "name": "Next.js: releases", "kind": "feed", "ref": "https://github.com/vercel/next.js/releases.atom", "group": "tools" },
+    { "id": "r3f", "name": "React Three Fiber: releases", "kind": "feed", "ref": "https://github.com/pmndrs/react-three-fiber/releases.atom", "group": "3d" }
+  ]
+}
