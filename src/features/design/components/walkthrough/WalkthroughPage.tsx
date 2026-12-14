@@ -780,7 +780,7 @@ export default function WalkthroughPage() {
       </div>
 
       {/* Mobile floating controls — visible only on small screens */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 flex gap-2 md:hidden z-40">
+      <div className="fixed bottom-36 left-1/2 -translate-x-1/2 flex gap-2 md:hidden z-40">
         <button
           onClick={handleStartTour}
           className="rounded-full bg-brand-amber-500 px-5 py-3 text-sm font-bold text-white shadow-lg"

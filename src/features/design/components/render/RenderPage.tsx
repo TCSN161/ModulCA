@@ -48,6 +48,7 @@ export default function RenderPage() {
   const lang = useLocale();
   const projectId = useProjectId();
   const tPlan = useTranslations("plan");
+  const tDesign = useTranslations("design");
   // Granular selectors — each subscribes to one slice, avoiding whole-store re-renders
   const modules = useDesignStore((s) => s.modules);
   const selectedModule = useDesignStore((s) => s.selectedModule);
@@ -375,6 +376,9 @@ export default function RenderPage() {
       return next;
     });
   }, []);
+
+  // in AI mode the live 3D view is the input, so the finished 3D image does not cover it
+  const templateImage = renderMode === "ai" ? null : renderedImage;
 
   if (!projectReady) return <StepSkeleton />;
 
@@ -760,19 +764,22 @@ export default function RenderPage() {
               {/* Render viewport — fixed 16:9 aspect ratio */}
               <div className="relative mx-auto w-full overflow-hidden rounded-2xl shadow-lg" style={{ maxWidth: 800 }}>
                 <div style={{ aspectRatio: "16/9", position: "relative" }}>
-                  {renderedImage ? (
-                    <img src={renderedImage} alt={tx("Generated render")} className="h-full w-full object-contain bg-gray-900 rounded-2xl" />
-                  ) : (
-                    <RenderHouseScene
-                      key={viewMode}
-                      modules={previewModules}
-                      lighting={lighting}
-                      camera={camera}
-                      focalMm={focalMm}
-                      showPlants={viewMode === "single" && atmosphere.plants}
-                      showPeople={viewMode === "single" && (atmosphere.people || includePeople)}
-                      onReady={handleSceneReady}
-                    />
+                  {/* 1.08: the 3D view stays mounted under the finished image. Replacing it left the
+                      capture on a dead canvas, so the AI got a blank picture and drew another house. */}
+                  <RenderHouseScene
+                    key={viewMode}
+                    modules={previewModules}
+                    lighting={lighting}
+                    camera={camera}
+                    focalMm={focalMm}
+                    showPlants={viewMode === "single" && atmosphere.plants}
+                    showPeople={viewMode === "single" && (atmosphere.people || includePeople)}
+                    onReady={handleSceneReady}
+                  />
+                  {templateImage && (
+                    <div className="absolute inset-0">
+                      <img src={templateImage} alt={tx("Generated render")} className="h-full w-full object-contain bg-gray-900 rounded-2xl" />
+                    </div>
                   )}
 
                   {/* A saved render picked from the strip below (BUG-ST36) */}
@@ -803,7 +810,7 @@ export default function RenderPage() {
                 aiMode={renderMode === "ai"}
                 loading={aiLoading}
                 error={planBlockFromRender(aiErrorInfo?.status ?? 0, aiErrorInfo?.code) ? tPlan("locked.renderBlocked") : aiError}
-                showPreviewHint={!renderedImage && !(renderMode === "ai" && (aiImageUrl || shownSaved))}
+                showPreviewHint={!templateImage && !(renderMode === "ai" && (aiImageUrl || shownSaved))}
                 engineLabel={aiEngine === "auto" ? "AI" : AI_ENGINES[aiEngine].label}
                 elapsed={aiElapsed}
                 quotaError={quotaError}
@@ -899,6 +906,13 @@ export default function RenderPage() {
                     <span className="font-medium">-&euro;{formatNumber(stats.sharedWallDiscount)}</span>
                   </div>
                 )}
+                {/* 1.08: without this line the rows did not add up to the total */}
+                {stats.wallUpgradeCost + stats.thicknessUpgradeCost !== 0 && (
+                  <div className="flex justify-between text-xs text-gray-600">
+                    <span>{tDesign("wallUpgrades")}</span>
+                    <span className="font-medium">&euro;{formatNumber(stats.wallUpgradeCost + stats.thicknessUpgradeCost)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-xs text-gray-600">
                   <span>{tx("Design fee (8%)")}</span>
                   <span className="font-medium">&euro;{formatNumber(stats.designFee)}</span>
@@ -918,7 +932,7 @@ export default function RenderPage() {
         </aside>
 
         {/* Mobile FAB to toggle sidebars */}
-        <div className="md:hidden fixed bottom-4 right-4 flex flex-col gap-2 z-50">
+        <div className="md:hidden fixed bottom-36 right-3 flex flex-col gap-2 z-50">
           <button
             onClick={() => setMobileSidebar(mobileSidebar === "left" ? null : "left")}
             className="h-12 w-12 rounded-full bg-brand-teal-800 text-white shadow-lg flex items-center justify-center"

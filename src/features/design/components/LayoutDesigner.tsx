@@ -64,7 +64,7 @@ export default function LayoutDesigner() {
       </div>
 
       {/* Mobile FABs */}
-      <div className="fixed bottom-4 right-4 flex flex-col gap-2 md:hidden z-40">
+      <div className="fixed bottom-36 right-3 flex flex-col gap-2 md:hidden z-40">
         <button
           onClick={() => setMobilePanel(mobilePanel === "layers" ? "none" : "layers")}
           aria-label={t("showLayers")}

@@ -30,7 +30,7 @@ export default function StylePage() {
   const [activeTab, setActiveTab] = useState<"style" | "moodboard">("style");
   const [mobileSidebar, setMobileSidebar] = useState<"left" | "right" | null>(null);
 
-  const canAccess = useAuthStore((s) => s.canAccess);
+  const canUploadStyle = useAuthStore((s) => s.canAccess("customStyleUpload"));
   const betaPromoActive = useAuthStore((s) => s.betaPromoActive);
 
   const selectedStyle = styleDirection
@@ -38,7 +38,7 @@ export default function StylePage() {
     : null;
 
   // Check if user can use premium styles (premium tier, architect, constructor, or beta promo)
-  const canUsePremiumStyles = canAccess("customStyleUpload") || betaPromoActive;
+  const canUsePremiumStyles = canUploadStyle || betaPromoActive;
 
   const handlePhotoUpload = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {

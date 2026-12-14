@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import { uiLocale } from "../../rules/uiText";
@@ -36,6 +36,13 @@ export default function AnnexEntryFlow({ projectId, onBack }: { projectId: strin
   // read once: the stores hold this project's data when the Choose step renders
   const [existing] = useState(() => placedModuleCount());
 
+  // each step starts from its title (on a phone step 2 opened in the middle)
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0;
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+  }, [step]);
+
   const annex = ANNEX_ENTRY_TYPES.find((a) => a.kind === kind) ?? null;
   const presets = useMemo(() => (annex?.roomType ? getPresetsForType(annex.roomType) : []), [annex]);
 
@@ -56,7 +63,7 @@ export default function AnnexEntryFlow({ projectId, onBack }: { projectId: strin
   const back = () => (step === 1 ? onBack() : setStep((step - 1) as Step));
 
   return (
-    <div className="flex-1 overflow-y-auto bg-brand-bone-100 p-6 md:p-8" data-testid="annex-entry">
+    <div ref={scroller} className="flex-1 overflow-y-auto bg-brand-bone-100 p-6 md:p-8" data-testid="annex-entry">
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 flex items-center justify-between">
           <button type="button" onClick={back} className="text-sm text-brand-teal-800 hover:underline">

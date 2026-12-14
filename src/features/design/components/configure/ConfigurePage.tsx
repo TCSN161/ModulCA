@@ -12,10 +12,11 @@ import { ROOM_UI, uiLocale } from "../../rules/uiText";
 import { useLocale, useTranslations } from "next-intl";
 import RotateLayoutControl from "../shared/RotateLayoutControl";
 import { useDesignStore } from "../../store";
-import type { WallSide, WallType, WallThickness, WallConfigs, ModuleConfig } from "../../store";
+import type { WallSide, WallType, WallThickness, ModuleConfig } from "../../store";
 import { getEffectiveThickness, WALL_THICKNESS_SPECS } from "../../store";
+import { WALL_PRICES, moduleEstimate } from "./moduleEstimate";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
-import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
+import { MODULE_TYPES } from "@/shared/types";
 import { getPreset, fallbackPreset, presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import StepNav from "../shared/StepNav";
 import MobileStepFooter from "../shared/MobileStepFooter";
@@ -28,16 +29,6 @@ import { useUiText } from "@/i18n/useUiText";
 import { useModuleText } from "@/i18n/useModuleText";
 
 type ViewMode = "single" | "all";
-
-/** Wall upgrade pricing (EUR) — mirrors store constants */
-const WALL_PRICES: Record<WallType, number> = {
-  solid: 0,
-  window: 800,
-  "window-high": 350,
-  door: 600,
-  none: -200,
-  shared: 0,
-};
 
 const WALL_SIDES: WallSide[] = ["north", "south", "east", "west"];
 const EXTERIOR_WALL_OPTIONS: WallType[] = ["solid", "window", "window-high", "door", "none"];
@@ -62,13 +53,6 @@ function wallPriceLabel(type: WallType): string {
   return "included";
 }
 
-/** Compute the wall-upgrade cost delta for one module */
-function moduleWallCost(wc: WallConfigs): number {
-  let cost = 0;
-  for (const s of WALL_SIDES) cost += WALL_PRICES[wc[s]];
-  return cost;
-}
-
 /** Sidebar section: Wall configuration dropdowns + module inspection */
 const THICKNESS_OPTIONS: WallThickness[] = [15, 25, 30];
 
@@ -90,11 +74,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
   const floorMat = FLOOR_MATERIALS.find((f) => f.id === mod.floorFinish);
   const wallMat = WALL_MATERIALS.find((w) => w.id === mod.wallColor);
   const furnitureCount = preset?.furniture.length ?? 0;
-  const finish = FINISH_LEVELS.find((f) => f.id === finishLevel);
-  const basePrice = finish?.pricePerModule ?? 0;
-  const wallCost = moduleWallCost(mod.wallConfigs);
-  const thicknessCost = WALL_SIDES.reduce((sum, s) => sum + WALL_THICKNESS_SPECS[thickness[s]].costPerWall, 0);
-  const estimatedCost = basePrice + wallCost + thicknessCost;
+  const { wallCost, thicknessCost, total: estimatedCost } = moduleEstimate(mod, finishLevel);
 
   // Detect interior walls
   const occupied = new Set(modules.map((m) => `${m.row},${m.col}`));
@@ -413,7 +393,7 @@ export default function ConfigurePage() {
         </aside>
 
         {/* Mobile FAB to toggle sidebars */}
-        <div className="md:hidden fixed bottom-4 right-4 flex flex-col gap-2 z-50">
+        <div className="md:hidden fixed bottom-36 right-3 flex flex-col gap-2 z-50">
           <button
             onClick={() => setMobileSidebar(mobileSidebar === "left" ? null : "left")}
             className="h-12 w-12 rounded-full bg-brand-teal-800 text-white shadow-lg flex items-center justify-center"

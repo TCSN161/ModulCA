@@ -73,9 +73,12 @@ export default function MarketplacePage() {
           </span>
         </Link>
         <StepNav activeStep={0} />
-        <Link href={`/project/${projectId}/land`} className="shrink-0 rounded-lg bg-brand-olive-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-olive-800 transition-colors">
-          {tx("nextDrawLand")}
-        </Link>
+        {/* 1.08: the annex entry needs no land; this button took people off the route */}
+        {mode !== "annex" && (
+          <Link href={`/project/${projectId}/land`} className="shrink-0 rounded-lg bg-brand-olive-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-olive-800 transition-colors">
+            {tx("nextDrawLand")}
+          </Link>
+        )}
       </header>
 
       {/* Mode Chooser — shown initially */}
@@ -235,7 +238,7 @@ export default function MarketplacePage() {
           )}
         </>
       ) : null}
-      <MobileStepFooter activeStep={0} />
+      {mode === "annex" ? <div className="h-16 shrink-0 md:hidden" /> : <MobileStepFooter activeStep={0} />}
     </div>
   );
 }

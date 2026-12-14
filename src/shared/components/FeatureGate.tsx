@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/features/auth/store";
 import type { FeatureAccess } from "@/features/auth/types";
-import { getTierConfig } from "@/features/auth/types";
+import { getEffectiveTier, getTierConfig, hasFeature } from "@/features/auth/types";
 
 /**
  * Wraps any feature with a tier-based access check.
@@ -35,13 +35,23 @@ export default function FeatureGate({
   hideIfLocked = false,
   fallback,
 }: FeatureGateProps) {
-  const canAccess = useAuthStore((s) => s.canAccess);
+  // 1.08: select the result, not the function. The function never changes, so a gate stayed
+  // locked for a Premium account when the plan arrived after the first render (page reload).
+  // Read it from the snapshot `s`, not through canAccess() (which reads the live state): while the page
+  // hydrates the two differ and React had to redraw the whole page.
+  const allowed = useAuthStore((s) => hasFeature(getEffectiveTier(s.userTier, s.betaInvitedAt, s.bonusPremiumUntil), requires));
+  const sessionChecked = useAuthStore((s) => s.sessionChecked);
   const t = useTranslations("featureGate");
-  if (canAccess(requires)) {
+  if (allowed) {
     return <>{children}</>;
   }
 
   if (hideIfLocked) return null;
+
+  // The plan is not known yet: no upgrade prompt until it is.
+  if (!sessionChecked) {
+    return <div className="h-11 w-full animate-pulse rounded-xl bg-gray-100" aria-busy="true" data-testid="feature-gate-loading" />;
+  }
 
   if (fallback) return <>{fallback}</>;
 

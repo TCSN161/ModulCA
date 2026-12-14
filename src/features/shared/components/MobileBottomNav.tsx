@@ -63,6 +63,9 @@ export default function MobileBottomNav() {
   const pathname = usePathname();
   const t = useTranslations("nav.bottom");
 
+  // inside a project the AI link opens the consultant of that project
+  const openProject = pathname?.match(/^\/project\/([^/]+)\//)?.[1];
+
   const isActive = (item: typeof NAV_ITEMS[0]) => {
     if (item.href === "/" && pathname === "/") return true;
     return item.matchPaths.some((p) => p !== "/" && pathname?.startsWith(p));
@@ -76,7 +79,7 @@ export default function MobileBottomNav() {
           return (
             <Link
               key={item.key}
-              href={item.href}
+              href={item.key === "ai" && openProject ? `/project/${openProject}/consultant` : item.href}
               className={cn(
                 "flex flex-col items-center justify-center gap-0.5 min-w-[60px] py-1 transition-colors",
                 item.isMain ? "-mt-4" : "",
