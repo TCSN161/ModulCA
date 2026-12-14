@@ -23,7 +23,9 @@ export interface ViewPromptInput {
   raised?: boolean;
   /** Finish details for interior views, e.g. "oak flooring", "white walls". */
   finishes?: string[];
-  /** People / plants / other extras. */
+  /** Scene with people and pets (lifeWords). */
+  life?: string;
+  /** Plants / other extras. */
   extras?: string[];
   /** Prompt-template suffix (magazine, cozy, …). */
   templateSuffix?: string;
@@ -70,9 +72,22 @@ export function viewSentence(i: ViewPromptInput): string {
   }
 }
 
+/** 1.08: an empty sky looks like a computer model. Only where the sky is in the picture. */
+export function skyWords(view: RenderView, lighting: string): string {
+  if (view !== "exterior" && view !== "garden-eye") return "";
+  if (lighting === "night") return "A night sky with a few thin clouds and stars.";
+  if (lighting === "evening") return "An evening sky with soft thin clouds lit by the last light.";
+  return "A natural blue sky with soft scattered white clouds.";
+}
+
 /** Full prompt: view sentence first (engines weigh the start most), then style. */
 export function buildViewPrompt(i: ViewPromptInput): string {
-  return `${viewSentence(i)} ${styleTail(i)}`;
+  // 1.08: the scene goes right after "what the picture is". At the end, after the
+  // sky and the garden, the engine left the people out (trials of 14 Dec 2026).
+  const scene = [i.life, skyWords(i.view, i.lighting)].filter(Boolean).join(" ");
+  const [what, ...keep] = viewSentence(i).split(" Keep ");
+  const view = keep.length ? [what, scene, `Keep ${keep.join(" Keep ")}`] : [what, scene];
+  return [...view, styleTail(i)].filter(Boolean).join(" ");
 }
 
 /** Keeps prompt text safe for the route's filters; img2img prompts are longer. */

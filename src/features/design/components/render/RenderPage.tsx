@@ -27,6 +27,8 @@ import CameraControls from "./CameraControls";
 import { heightSpec } from "../../annex/moduleHeight";
 import { EYE_HEIGHT, PRESET_FOCAL_MM, PRESET_LABELS, isGardenCamera, type CameraPreset } from "./cameraPresets";
 import { gardenWords } from "./gardenView";
+import { lifeByDefault, lifeScenes, lifeWords } from "./renderLife";
+import PeopleChoice from "./PeopleChoice";
 import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
 import { moduleWithHouseDoors } from "../../houseDoors";
 import { buildViewPrompt, type RenderView } from "./viewPrompt";
@@ -87,7 +89,9 @@ export default function RenderPage() {
   const [aiPrompt, setAiPrompt] = useState("");
   const [promptTemplate, setPromptTemplate] = useState<PromptTemplate>("magazine");
   const [renderResolution, setRenderResolution] = useState<RenderResolution>("standard");
-  const [includePeople, setIncludePeople] = useState(false);
+  // 1.08: life in the pictures; null = the user has not chosen, so the view decides
+  const [peopleChosen, setPeopleChosen] = useState<boolean | null>(null);
+  const [sceneNo, setSceneNo] = useState(0);
   const [includePlants, setIncludePlants] = useState(false);
   const [aiEngine, setAiEngine] = useState<AiEngine>("auto");
   // 5.03-A: "Randează ce vezi" (the 3D frame) is the default AI input
@@ -274,6 +278,19 @@ export default function RenderPage() {
     [styleDirection],
   );
 
+  const lifeView: RenderView = inputMode === "upload" ? "upload" : camera;
+  const includePeople = peopleChosen ?? lifeByDefault(lifeView);
+  const scenes = useMemo(
+    () => lifeScenes({ view: lifeView, lighting, garden: garden?.style, roomType: viewMode === "single" || lifeView === "interior" ? currentMod?.moduleType : undefined }),
+    [lifeView, lighting, garden, viewMode, currentMod],
+  );
+  const lifeScene = scenes.length ? scenes[sceneNo % scenes.length] : null;
+  const life = includePeople && lifeScene ? lifeWords(lifeScene) : "";
+  const peopleChoice = (
+    <PeopleChoice on={includePeople} onToggle={() => setPeopleChosen(!includePeople)} scene={lifeScene}
+      onNext={scenes.length > 1 ? () => setSceneNo((n) => n + 1) : undefined} />
+  );
+
   // Build default AI prompt from module data
   useEffect(() => {
     if (promptTemplate === "custom") return; // Don't overwrite custom prompts
@@ -286,7 +303,6 @@ export default function RenderPage() {
       const view: RenderView = inputMode === "upload" ? "upload" : camera;
       const inGarden = view !== "upload" && isGardenCamera(view);
       const extras: string[] = [];
-      if (includePeople) extras.push(inGarden ? "people in the garden" : "people living in the space");
       if (includePlants) extras.push(inGarden ? "lush greenery" : "indoor plants, greenery");
       const finishes: string[] = [];
       if (currentMod && view === "interior") {
@@ -304,6 +320,7 @@ export default function RenderPage() {
         lighting,
         finishes,
         extras,
+        life,
         templateSuffix,
         raised: eyeM > 2.2,
         garden: inGarden && garden ? gardenWords(garden) : undefined,
@@ -318,7 +335,7 @@ export default function RenderPage() {
       });
       const uniqueLabels = [...new Set(moduleLabels)];
       const extras: string[] = [];
-      if (includePeople) extras.push("people living in the space, lifestyle photography");
+      if (life) extras.push(life);
       if (includePlants) extras.push("indoor plants, greenery, biophilic design");
       setAiPrompt(
         `Photorealistic exterior and interior render of a modern modular building with ${uniqueLabels.join(", ")} modules, ${styleName} design style, ${lighting} lighting, professional architectural photography, interior design magazine, 8k, photorealistic, soft natural lighting${extras.length ? ", " + extras.join(", ") : ""}${templateSuffix ? ", " + templateSuffix : ""}`
@@ -346,7 +363,7 @@ export default function RenderPage() {
 
     // People and plants toggles
     const extras: string[] = [];
-    if (includePeople) extras.push("people living in the space, lifestyle photography");
+    if (life) extras.push(life);
     if (includePlants) extras.push("indoor plants, greenery, biophilic design");
 
     const parts = [
@@ -363,7 +380,7 @@ export default function RenderPage() {
     ].filter(Boolean);
 
     setAiPrompt(parts.join(", "));
-  }, [currentMod, styleDirection, lighting, viewMode, modules, promptTemplate, includePeople, includePlants, preset, inputMode, camera, eyeM, garden]);
+  }, [currentMod, styleDirection, lighting, viewMode, modules, promptTemplate, life, includePlants, preset, inputMode, camera, eyeM, garden]);
 
   // Reset AI image when prompt changes
   useEffect(() => {
@@ -578,14 +595,7 @@ export default function RenderPage() {
 
               {/* Include People / Plants toggles */}
               <div className="mb-3 space-y-2">
-                <label className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 cursor-pointer">
-                  <span className="text-xs text-gray-700">{tx("Include People")}</span>
-                  <button type="button" role="switch" aria-checked={includePeople}
-                    onClick={() => setIncludePeople((p) => !p)}
-                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${includePeople ? "bg-brand-amber-500" : "bg-gray-300"}`}>
-                    <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${includePeople ? "translate-x-4" : "translate-x-0.5"}`} />
-                  </button>
-                </label>
+                {peopleChoice}
                 <label className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 cursor-pointer">
                   <span className="text-xs text-gray-700">{tx("Include Plants")}</span>
                   <button type="button" role="switch" aria-checked={includePlants}
@@ -791,7 +801,7 @@ export default function RenderPage() {
                     onEyeChange={setEyeM}
                     garden={garden}
                     showPlants={viewMode === "single" && atmosphere.plants}
-                    showPeople={viewMode === "single" && (atmosphere.people || includePeople)}
+                    showPeople={viewMode === "single" && atmosphere.people}
                     onReady={handleSceneReady}
                   />
                   {templateImage && (
@@ -1060,13 +1070,7 @@ export default function RenderPage() {
                         </select>
                       </div>
                       <div className="mb-3 space-y-2">
-                        <label className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 cursor-pointer">
-                          <span className="text-xs text-gray-700">{tx("Include People")}</span>
-                          <button type="button" role="switch" aria-checked={includePeople} onClick={() => setIncludePeople((p) => !p)}
-                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${includePeople ? "bg-brand-amber-500" : "bg-gray-300"}`}>
-                            <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${includePeople ? "translate-x-4" : "translate-x-0.5"}`} />
-                          </button>
-                        </label>
+                        {peopleChoice}
                         <label className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 cursor-pointer">
                           <span className="text-xs text-gray-700">{tx("Include Plants")}</span>
                           <button type="button" role="switch" aria-checked={includePlants} onClick={() => setIncludePlants((p) => !p)}
