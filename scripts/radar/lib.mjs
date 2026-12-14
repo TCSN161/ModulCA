@@ -39,7 +39,7 @@ export function parseFeed(xml) {
     const at = Date.parse((tag(b, "published") ?? tag(b, "pubDate") ?? tag(b, "updated") ?? "").trim());
     const title = cleanText(tag(b, "title"));
     if (!title || !url) return [];
-    return [{ key: cleanText(tag(b, "yt:videoId") ?? tag(b, "id") ?? tag(b, "guid") ?? url, 300), title, url, date: Number.isNaN(at) ? null : new Date(at).toISOString().slice(0, 10) }];
+    return [{ key: (tag(b, "yt:videoId") ?? tag(b, "id") ?? tag(b, "guid") ?? url).replace(/<!\[CDATA\[|\]\]>/g, "").trim().slice(0, 300), title, url, date: Number.isNaN(at) ? null : new Date(at).toISOString().slice(0, 10) }];
   });
 }
 
@@ -73,6 +73,9 @@ export function pickNew(items, seen, { firstRun, today, days = 8, always = false
   return items.filter((i) => !known.has(i.key) && (always || !firstRun || (i.date !== null && i.date >= from)));
 }
 
+/** YouTube feeds stop here: a longer playlist must be read on its page. */
+export const FEED_MAX = 15;
+
 /** YouTube link or bare id of a playlist → its id. */
 export function playlistId(raw) {
   const s = String(raw ?? "").trim();
@@ -100,7 +103,9 @@ export function report({ today, results }) {
     }
   }
   const failed = results.filter((r) => r.error);
-  lines.push("## Starea surselor", "", `${results.length - failed.length} din ${results.length} au răspuns.`, ...failed.map((r) => `- ⚠️ ${cleanText(r.source.name)}: ${cleanText(r.error)}`), "");
+  const full = results.filter((r) => r.full);
+  lines.push("## Starea surselor", "", `${results.length - failed.length} din ${results.length} au răspuns.`, ...failed.map((r) => `- ⚠️ ${cleanText(r.source.name)}: ${cleanText(r.error)}`),
+    ...full.map((r) => `- 👀 ${cleanText(r.source.name)}: YouTube dă doar ${FEED_MAX} videouri. De citit lista întreagă în browser.`), "");
   return lines.join("\n");
 }
 

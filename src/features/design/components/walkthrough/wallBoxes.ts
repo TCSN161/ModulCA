@@ -1,24 +1,22 @@
 /**
  * Walls you cannot walk through, from the same house the walkthrough draws
- * (viewer/houseModel.ts): a wall between two rooms is there once. Solid walls
- * and windows block; walls with a door and open sides let you pass.
+ * (viewer/houseModel.ts): a wall between two rooms is there once. Walls and
+ * windows block, and so do the solid parts beside a door; only the door opening
+ * and open sides let you pass.
  */
 import type { Vector3 } from "three";
-import { M, hasWall, type ModuleInfo } from "../viewer/houseModel";
+import { planCaps, type ModuleInfo } from "../viewer/houseModel";
 
 export interface WallBox { minX: number; maxX: number; minZ: number; maxZ: number }
 
+/** Cut below the window sills, like the walk in the viewer (walkModel.ts). */
+const KNEE = 0.5;
+
 export function buildWallBoxes(house: ModuleInfo[]): WallBox[] {
-  const boxes: WallBox[] = [];
-  for (const h of house) for (const s of h.sides) {
-    if (!s.draws || !hasWall(s.type) || s.type === "door") continue;
-    const t = s.thickness, full = { minX: h.x, maxX: h.x + M, minZ: h.z, maxZ: h.z + M };
-    if (s.side === "north") boxes.push({ ...full, maxZ: h.z + t });
-    if (s.side === "south") boxes.push({ ...full, minZ: h.z + M - t });
-    if (s.side === "west") boxes.push({ ...full, maxX: h.x + t });
-    if (s.side === "east") boxes.push({ ...full, minX: h.x + M - t });
-  }
-  return boxes;
+  return house.flatMap((h) => planCaps(h, KNEE).walls.map((w) => ({
+    minX: h.x + w.p[0] - w.s[0] / 2, maxX: h.x + w.p[0] + w.s[0] / 2,
+    minZ: h.z + w.p[2] - w.s[2] / 2, maxZ: h.z + w.p[2] + w.s[2] / 2,
+  })));
 }
 
 /** Position with a body radius, pushed out of the walls: you slide along them instead of stopping. */

@@ -12,6 +12,7 @@ describe("reading sources", () => {
     expect(parseFeed(ATOM)).toEqual([{ key: "abc", title: "Tips & tricks", url: "https://www.youtube.com/watch?v=abc", date: "2026-12-11" }]);
     expect(parseFeed(RSS)).toEqual([{ key: "g1", title: "New model", url: "https://openai.com/index/x", date: "2026-12-11" }]);
     expect(parseFeed("<html>error</html>")).toEqual([]);
+    expect(parseFeed(ATOM.replaceAll("abc", "Vy_f__x"))[0].key).toBe("Vy_f__x");
   });
 
   it("reads release notes with dated headings", () => {
@@ -54,6 +55,7 @@ describe("reading sources", () => {
     const text = report({ today: "2026-12-14", results: [{ source: { name: "A", group: "ai" }, fresh: [], error: "HTTP 500" }, { source: { name: "B", group: "ai" }, fresh: [] }] });
     expect(text).toContain("1 din 2 au răspuns");
     expect(text).toContain("A: HTTP 500");
+    expect(report({ today: "2026-12-14", results: [{ source: { name: "List", group: "costin" }, fresh: [], full: true }] })).toContain("lista întreagă");
   });
 });
 

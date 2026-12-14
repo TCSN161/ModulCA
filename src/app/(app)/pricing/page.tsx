@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/features/auth/store";
 import { ACCOUNT_TIERS, FEATURE_COMPARISON_ROWS, type AccountTier, type FeatureAccess } from "@/features/auth/types";
@@ -34,6 +35,7 @@ const CATEGORY_KEYS: Record<string, string> = {
 type VisibleTierId = Exclude<AccountTier, "guest_free">;
 
 export default function PricingPage() {
+  const router = useRouter();
   const { userTier, isAuthenticated, stripeCustomerId, betaPromoActive, betaPromoDaysLeft, setTier, getEffectiveTier } = useAuthStore();
   const effectiveTier = getEffectiveTier();
   const [yearly, setYearly] = useState(false);
@@ -67,7 +69,7 @@ export default function PricingPage() {
 
     if (tierId === "constructor" && !priceId) {
       // Constructor has no self-service price yet — redirect to contact
-      window.location.href = "mailto:contact@modulca.eu?subject=Constructor%20Plan%20Inquiry";
+      router.push("/contact?topic=price&about=Plan%20Constructor");
       setUpgrading(null);
       return;
     }
@@ -242,7 +244,7 @@ export default function PricingPage() {
                         </button>
                       ) : (
                         <a
-                          href="mailto:contact@modulca.eu?subject=ModulCA%20plan"
+                          href="/contact?topic=price"
                           className="block w-full rounded-lg border border-gray-200 px-3 py-2 text-center text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                         >
                           {t("cta.contactUs")}
@@ -267,7 +269,7 @@ export default function PricingPage() {
                       {upgrading === tier.id ? t("cta.redirecting") : t("cta.getConstructor")}
                     </button>
                     <a
-                      href="mailto:contact@modulca.eu?subject=Constructor%20Plan%20-%20Custom%20Pricing"
+                      href="/contact?topic=price&about=Plan%20Constructor"
                       className="block w-full rounded-lg border border-purple-200 px-3 py-2 text-center text-xs font-semibold text-purple-600 hover:bg-purple-50 transition-colors"
                     >
                       {t("cta.contactCustom")}
