@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useAuthStore } from "@/features/auth/store";
+import { getTierConfig } from "@/features/auth/types";
 import { getSupabase } from "@/shared/lib/supabase";
 
 /**
@@ -14,7 +15,7 @@ import { getSupabase } from "@/shared/lib/supabase";
  * Both operations require active Supabase session (enforced by API routes).
  */
 export default function AccountSettingsPage() {
-  const { userId, userEmail, userTier, signOut } = useAuthStore();
+  const { userId, userEmail, getEffectiveTier, signOut } = useAuthStore();
   const t = useTranslations("account");
   const tCommon = useTranslations("common");
 
@@ -131,7 +132,7 @@ export default function AccountSettingsPage() {
             </div>
             <div className="flex justify-between">
               <dt className="text-brand-gray">{t("plan")}</dt>
-              <dd className="text-brand-charcoal font-medium capitalize">{userTier}</dd>
+              <dd className="text-brand-charcoal font-medium">{getTierConfig(getEffectiveTier()).label}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-brand-gray">{t("userId")}</dt>

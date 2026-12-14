@@ -80,7 +80,7 @@ function GridOverlay() {
     removeModule,
   } = useLandStore();
 
-  const userTier = useAuthStore((s) => s.userTier);
+  const userTier = useAuthStore((s) => s.getEffectiveTier());
   const maxModules = getTierConfig(userTier).features.maxModules;
 
   // Precompute the corner function (avoids recalculating bbox per cell)

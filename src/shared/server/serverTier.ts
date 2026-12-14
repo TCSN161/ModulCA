@@ -41,6 +41,8 @@ interface ProfileRow {
   created_at?: string | null;
   /** Migration 013; absent before it is applied → no promo. */
   beta_invited_at?: string | null;
+  /** Migration 017: end of a free Premium month (sign-up offer or referral). */
+  bonus_premium_until?: string | null;
 }
 
 export interface ServerTierDeps {
@@ -146,7 +148,7 @@ export async function getServerTier(
   return {
     userId,
     tier: safeTier,
-    effectiveTier: getEffectiveTier(safeTier, profile.beta_invited_at ?? null),
+    effectiveTier: getEffectiveTier(safeTier, profile.beta_invited_at ?? null, profile.bonus_premium_until ?? null),
     quotaSubject: `user:${userId}`,
   };
 }

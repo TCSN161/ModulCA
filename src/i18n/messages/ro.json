@@ -225,12 +225,12 @@
     "title": "Alege planul tău",
     "subtitle": "Începe gratuit. Treci la un plan superior când ai nevoie de mai multă putere.",
     "beta": {
-      "banner": "Bonus beta: 3 luni Premium gratuit pentru toate conturile noi",
+      "banner": "3 luni Premium gratuit, dacă îți faci contul până la 31 ianuarie 2027",
       "active": "Bonus Beta activ",
       "daysLeft": "Ai funcții Premium gratuit încă {days} zile!",
-      "bonusTitle": "Bonus Beta — 3 luni Premium gratuit",
-      "bonusDescription": "Toate conturile gratuite noi primesc funcții de nivel Premium timp de 3 luni pe durata fazei beta. Designează cu randări HD, toate desenele tehnice, export PDF și multe altele — complet gratuit. După 3 luni, alegi să faci upgrade sau să continui cu planul Explorer.",
-      "registerNote": "Fără card. După 3 luni alegi: faci upgrade sau rămâi gratuit pe planul Explorator."
+      "bonusTitle": "3 luni Premium gratuit",
+      "bonusDescription": "Conturile create până la 31 ianuarie 2027 primesc funcțiile Premium 3 luni, gratuit. Conturile create de la 1 februarie 2027 primesc 1 lună. Se numără din ziua în care îți faci contul, o singură dată pe cont, fără card. După aceea treci singur pe planul gratuit Explorer sau alegi alt plan.",
+      "registerNote": "Fără card și fără plată automată. Conturile create de la 1 februarie 2027 primesc 1 lună. După aceea rămâi gratuit pe planul Explorer sau alegi alt plan."
     },
     "billing": {
       "monthly": "Lunar",
@@ -302,7 +302,7 @@
         "4": "Bază de cunoștințe (articole gratuite)",
         "5": "Consultant AI (de bază, 1 țară)",
         "6": "{projects} proiecte salvate",
-        "7": "3 luni bonus beta Premium"
+        "7": "Premium gratuit la început: 3 luni până la 31 ianuarie 2027, apoi 1 lună"
       },
       "premium": {
         "0": "Până la {modules} module per proiect",
@@ -388,7 +388,7 @@
       },
       "q2": {
         "question": "Ce este Bonusul Beta?",
-        "answer": "Conturile gratuite noi primesc 3 luni de funcții Premium pe durata fazei beta. Nu ai nevoie de card. După 3 luni, poți face upgrade sau poți continua cu Explorer."
+        "answer": "Conturile create până la 31 ianuarie 2027 primesc 3 luni de funcții Premium, gratuit. Cele create de la 1 februarie 2027 primesc 1 lună. Nu ai nevoie de card și nu se plătește nimic automat: după aceea continui gratuit cu Explorer sau alegi alt plan."
       },
       "q3": {
         "question": "Ce metode de plată acceptați?",
@@ -573,7 +573,7 @@
         },
         "q3": {
           "question": "Există o perioadă de probă sau reducere beta?",
-          "answer": "În perioada beta, conturile gratuite noi primesc 3 luni de funcții Premium. După aceea, planul Explorer rămâne gratuit."
+          "answer": "Conturile create până la 31 ianuarie 2027 primesc 3 luni de funcții Premium, gratuit. Cele create de la 1 februarie 2027 primesc 1 lună. Nu ai nevoie de card și nu se plătește nimic automat: după aceea continui gratuit cu Explorer sau alegi alt plan."
         },
         "q4": {
           "question": "Pot anula oricând?",
@@ -3121,6 +3121,34 @@
     "bathroom-partition": "Perete despărțitor baie",
     "partition-door": "Ușă despărțitoare",
     "sofa": "Canapea",
-    "free": "GRATUIT"
+    "free": "GRATUIT",
+    "sign-out": "Ieși din cont",
+    "hello": "Bun venit,",
+    "guest": "Vizitator",
+    "projects": "Proiecte",
+    "ai-renders": "Imagini AI",
+    "ai-today": "AI azi",
+    "plan": "Plan",
+    "start-from-a-template": "Pornește de la un model",
+    "view-all": "Vezi toate",
+    "your-projects": "Proiectele tale",
+    "no-projects-yet": "Încă nu ai proiecte",
+    "start-with-an-annex-or-a-house": "Începe cu o anexă sau o casă",
+    "create-your-first-project": "Creează primul proiect",
+    "saved-only-in-this-browser": "Salvat doar în acest browser",
+    "in-this-browser": "În acest browser",
+    "saved-in-your-account": "Salvat în contul tău",
+    "in-your-account": "În cont",
+    "delete-this-project-this-cannot-be-undone": "Ștergi acest proiect? Nu poate fi recuperat.",
+    "delete-project": "Șterge proiectul",
+    "your-plan": "Planul tău",
+    "manage": "Administrează",
+    "no-card-afterwards-you-stay-on-explorer-for-free": "Fără card. După aceea rămâi gratuit pe planul Explorer.",
+    "your-subscription-is-now-active-enjoy-your-new-features": "Abonamentul tău este activ. Spor la proiectat!",
+    "try-modulca-without-signing-up-limited-features": "Încearcă ModulCA fără cont. Funcții limitate.",
+    "design-your-first-modular-home-for-free-upgrade-anytime": "Proiectezi gratuit. Poți schimba planul oricând.",
+    "full-design-experience-everything-to-plan-your-modular-home": "Toate uneltele de proiectare, pentru anexa sau casa ta.",
+    "professional-toolkit-manage-clients-projects-and-collaborate": "Unelte pentru profesioniști: clienți, proiecte, colaborare.",
+    "enterprise-solution-unlimited-projects-white-label-dedicated-support": "Pentru firme: proiecte nelimitate, marcă proprie, suport dedicat."
   }
 }

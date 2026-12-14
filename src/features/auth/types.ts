@@ -443,11 +443,11 @@ export function hasFeature(tier: AccountTier, feature: keyof FeatureAccess): boo
 }
 
 /**
- * Beta promotion: INVITED free accounts get Premium-level access for 3 months.
+ * Beta promotion: free accounts with a promo date get Premium-level access for 3 months.
  *
  * `promoAnchor` is `profiles.beta_invited_at` (BUG-B2-02, 4.05): the date the user
- * was invited to the beta (allowlist row or invite code, see /api/beta/claim).
- * null = not invited = no promo. It used to be `created_at`, which gave every
+ * joined the beta (sign-up offer, allowlist row or invite code, see /api/beta/claim and
+ * features/beta/offer.ts). null = no promo. It used to be `created_at`, which gave every
  * sign-up the promo and cut it short for early sign-ups. Pass the invite date,
  * never the sign-up date.
  */

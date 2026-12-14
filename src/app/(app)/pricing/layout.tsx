@@ -48,7 +48,7 @@ const PRICING_FAQ = [
   {
     question: "What is the Beta bonus?",
     answer:
-      "New free accounts get 3 months of Premium features during our Beta phase (launching May 1, 2026). No credit card needed. After 3 months you can upgrade or continue with the Explorer free tier.",
+      "Accounts created until 31 January 2027 get 3 months of Premium features for free. From 1 February 2027 a new account gets 1 month. No card needed. Afterwards you can upgrade or continue with the free Explorer plan.",
   },
   {
     question: "What payment methods do you accept?",

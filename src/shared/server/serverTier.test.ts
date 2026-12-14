@@ -106,3 +106,14 @@ describe("normalizeTier", () => {
     expect(normalizeTier("CONSTRUCTOR")).toBe("free");
   });
 });
+
+describe("free Premium month (1.07)", () => {
+  const ctx = (until: string) => getServerTier(new Request("http://localhost/"), {
+    getUserId: async () => "u1",
+    loadProfile: async () => ({ tier: "free", beta_invited_at: null, bonus_premium_until: until }),
+  });
+  it("counts for the server limits while it runs", async () => {
+    expect(await ctx(new Date(Date.now() + 86_400_000).toISOString())).toMatchObject({ tier: "free", effectiveTier: "premium" });
+    expect(await ctx(new Date(Date.now() - 1000).toISOString())).toMatchObject({ effectiveTier: "free" });
+  });
+});

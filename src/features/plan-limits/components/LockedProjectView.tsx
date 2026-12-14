@@ -47,7 +47,8 @@ export function LockedProjectView({ projectId }: { projectId: string }) {
   const router = useRouter();
   const { typeName } = useModuleText();
   const authReady = useAuthReady();
-  const { userId, userTier } = useAuthStore();
+  const userId = useAuthStore((s) => s.userId);
+  const userTier = useAuthStore((s) => s.getEffectiveTier());
   const { plan } = usePlanProjects(authReady && !!userId);
 
   const [project, setProject] = useState<ProjectRecord | null>(null);

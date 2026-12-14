@@ -81,7 +81,7 @@ export default function PresentationPage() {
   const { gridRotation, polygon, mapCenter } = useLandStore();
   const { modules, styleDirection, finishLevel, moodboardPins, savedRenders } = useDesignStore();
 
-  const userTier = useAuthStore((s) => s.userTier);
+  const userTier = useAuthStore((s) => s.getEffectiveTier());
   const [template, setTemplate] = useState<PresentationTemplate>("minimal");
   const [slides, setSlides] = useState<SlideToggle[]>(SLIDE_IDS.map((id) => ({ id, enabled: true })));
   const [projectName, setProjectName] = useProjectName(projectId); // BUG-ST07

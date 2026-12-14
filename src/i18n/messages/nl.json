@@ -225,12 +225,12 @@
     "title": "Kies je abonnement",
     "subtitle": "Start gratis. Upgrade wanneer je meer kracht nodig hebt.",
     "beta": {
-      "banner": "Bètabonus: 3 maanden Premium gratis voor alle nieuwe accounts",
+      "banner": "3 maanden gratis Premium als je je aanmeldt vóór 1 februari 2027",
       "active": "Bètabonus actief",
       "daysLeft": "Je hebt nog {days} dagen gratis Premium-functies!",
-      "bonusTitle": "Bètabonus — 3 maanden gratis Premium",
-      "bonusDescription": "Alle nieuwe gratis accounts krijgen 3 maanden lang Premium-functies tijdens onze bètafase. Ontwerp met HD-renders, alle tekeningen, PDF-export en meer — volledig gratis. Na 3 maanden kies je om te upgraden of door te gaan met het Explorer-abonnement.",
-      "registerNote": "Geen kaart nodig. Na 3 maanden kies je: upgraden of gratis verder met Explorer."
+      "bonusTitle": "3 maanden gratis Premium",
+      "bonusDescription": "Accounts die tot en met 31 januari 2027 zijn aangemaakt, krijgen 3 maanden gratis de Premium-functies. Accounts vanaf 1 februari 2027 krijgen 1 maand. Het telt vanaf je aanmelding, één keer per account, zonder kaart. Daarna ga je over op het gratis Explorer of kies je een ander abonnement.",
+      "registerNote": "Geen kaart, geen automatische betaling. Accounts vanaf 1 februari 2027 krijgen 1 maand. Daarna houd je gratis Explorer of kies je een ander abonnement."
     },
     "billing": {
       "monthly": "Maandelijks",
@@ -302,7 +302,7 @@
         "4": "Kennisbank (gratis artikelen)",
         "5": "AI-consultant (basis, 1 land)",
         "6": "{projects} opgeslagen projecten",
-        "7": "3 maanden bètabonus Premium"
+        "7": "Gratis Premium om te beginnen: 3 maanden tot en met 31 januari 2027, daarna 1 maand"
       },
       "premium": {
         "0": "Tot {modules} modules per project",
@@ -388,7 +388,7 @@
       },
       "q2": {
         "question": "Wat is de Bètabonus?",
-        "answer": "Nieuwe gratis accounts krijgen 3 maanden Premium-functies tijdens onze bètafase. Geen creditcard nodig. Na 3 maanden kun je upgraden of doorgaan met Explorer."
+        "answer": "Accounts die tot en met 31 januari 2027 zijn aangemaakt, krijgen 3 maanden gratis Premium-functies. Accounts vanaf 1 februari 2027 krijgen 1 maand. Geen kaart nodig en er wordt niets automatisch afgeschreven: daarna ga je gratis verder met Explorer of kies je een ander abonnement."
       },
       "q3": {
         "question": "Welke betaalmethoden accepteren jullie?",
@@ -573,7 +573,7 @@
         },
         "q3": {
           "question": "Is er een gratis proefperiode of bètakorting?",
-          "answer": "Tijdens de bèta krijgen nieuwe gratis accounts 3 maanden Premium-functies. Daarna blijft Explorer gratis."
+          "answer": "Accounts die tot en met 31 januari 2027 zijn aangemaakt, krijgen 3 maanden gratis Premium-functies. Accounts vanaf 1 februari 2027 krijgen 1 maand. Geen kaart nodig en er wordt niets automatisch afgeschreven: daarna ga je gratis verder met Explorer of kies je een ander abonnement."
         },
         "q4": {
           "question": "Kan ik op elk moment opzeggen?",
@@ -3121,6 +3121,34 @@
     "bathroom-partition": "Badkamerwand",
     "partition-door": "Tussendeur",
     "sofa": "Bank",
-    "free": "GRATIS"
+    "free": "GRATIS",
+    "sign-out": "Uitloggen",
+    "hello": "Welkom,",
+    "guest": "Bezoeker",
+    "projects": "Projecten",
+    "ai-renders": "AI-renders",
+    "ai-today": "AI vandaag",
+    "plan": "Abonnement",
+    "start-from-a-template": "Begin met een voorbeeld",
+    "view-all": "Bekijk alles",
+    "your-projects": "Je projecten",
+    "no-projects-yet": "Nog geen projecten",
+    "start-with-an-annex-or-a-house": "Begin met een bijgebouw of een huis",
+    "create-your-first-project": "Maak je eerste project",
+    "saved-only-in-this-browser": "Alleen in deze browser bewaard",
+    "in-this-browser": "In deze browser",
+    "saved-in-your-account": "Bewaard in je account",
+    "in-your-account": "In je account",
+    "delete-this-project-this-cannot-be-undone": "Dit project verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "delete-project": "Project verwijderen",
+    "your-plan": "Je abonnement",
+    "manage": "Beheren",
+    "no-card-afterwards-you-stay-on-explorer-for-free": "Geen kaart. Daarna blijf je gratis op Explorer.",
+    "your-subscription-is-now-active-enjoy-your-new-features": "Je abonnement is actief. Veel ontwerpplezier!",
+    "try-modulca-without-signing-up-limited-features": "Probeer ModulCA zonder account. Beperkte functies.",
+    "design-your-first-modular-home-for-free-upgrade-anytime": "Gratis ontwerpen. Upgraden kan altijd.",
+    "full-design-experience-everything-to-plan-your-modular-home": "Alle ontwerptools, voor je bijgebouw of huis.",
+    "professional-toolkit-manage-clients-projects-and-collaborate": "Tools voor professionals: klanten, projecten, samenwerking.",
+    "enterprise-solution-unlimited-projects-white-label-dedicated-support": "Voor bedrijven: onbeperkt projecten, eigen merk, vaste ondersteuning."
   }
 }

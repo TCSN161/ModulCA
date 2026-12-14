@@ -5,11 +5,14 @@
  * server after sign-up and at every login, plus one optional shared invite code
  * (env `BETA_INVITE_CODE`; unset = the code path is off). An invited user gets
  * `profiles.beta_invited_at`, which anchors the 3-month beta promo (BUG-B2-02).
- * Everyone else can still use ModulCA as Explorer (free), without the promo.
+ * Since 14 Dec 2026 every new account gets free Premium too (./offer.ts); this list adds the people
+ * who wrote to us and sign up after the beta period.
  *
  * Pure functions only (no Supabase), so the rules are unit-tested in claim.test.ts.
  * The route `src/app/api/beta/claim/route.ts` does the I/O.
  */
+
+import { laterOf } from "./offer";
 
 export type ClaimSource = "existing" | "allowlist" | "code" | "none";
 
@@ -18,6 +21,8 @@ export interface ClaimInput {
   currentInvitedAt: string | null;
   /** beta_invites.invited_at for the user's email, null = not on the list. */
   allowlistInvitedAt: string | null;
+  /** Sign-up date from the auth session: someone on the list counts from the sign-up, not from the day they were listed. */
+  createdAt?: string | null;
   /** Code the user typed (optional). */
   code?: string | null;
   /** process.env.BETA_INVITE_CODE (optional). */
@@ -66,7 +71,7 @@ export function codeMatches(code: string | null | undefined, envCode: string | n
  * Decide the claim. Rules:
  *  1. Already invited → keep the stored date (a later allowlist edit or code never moves it,
  *     so the promo cannot be restarted).
- *  2. On the allowlist → use the allowlist `invited_at`.
+ *  2. On the allowlist → the allowlist `invited_at`, or the sign-up when that is later.
  *  3. Valid code → now.
  *  4. Otherwise → not invited (Explorer, no promo).
  */
@@ -79,7 +84,7 @@ export function decideClaim(input: ClaimInput): ClaimDecision {
     return { invitedAt: input.currentInvitedAt, source: "existing", writeProfile: false, writeAllowlist: false, codeRejected: false };
   }
   if (input.allowlistInvitedAt) {
-    return { invitedAt: input.allowlistInvitedAt, source: "allowlist", writeProfile: true, writeAllowlist: false, codeRejected: false };
+    return { invitedAt: laterOf(input.allowlistInvitedAt, input.createdAt), source: "allowlist", writeProfile: true, writeAllowlist: false, codeRejected: false };
   }
   if (codeOk) {
     const at = (input.now ?? new Date()).toISOString();

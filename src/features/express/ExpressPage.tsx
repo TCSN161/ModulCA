@@ -42,7 +42,7 @@ function triState(v: string): boolean | null {
 export default function ExpressPage() {
   const locale = toExpressLocale(useLocale());
   const t = expressT(locale);
-  const { isAuthenticated, userTier } = useAuthStore();
+  const { isAuthenticated, getEffectiveTier } = useAuthStore();
   const [a, setA] = useState<ExpressAnswers>(EMPTY_ANSWERS);
   const [job, setJob] = useState<ExpressJob | null>(null);
   const [busy, setBusy] = useState(false);
@@ -76,7 +76,7 @@ export default function ExpressPage() {
         return;
       }
       setBusy(true);
-      const f = getTierConfig(userTier).features;
+      const f = getTierConfig(getEffectiveTier()).features;
       const brief = normalizeBrief(a, { locale, maxModules: f.maxModules, rendersPerDay: f.aiRendersPerDay });
       markSceneCapturePending(); // the hidden scene mounts now: renders wait for it, not text2img
       await runExpress(brief, createClientDeps(), setJob);

@@ -22,7 +22,7 @@ export default function ModulePalette() {
   const { typeName } = useModuleText();
   const [presetCategory, setPresetCategory] = useState<string>("house");
 
-  const userTier = useAuthStore((s) => s.userTier);
+  const userTier = useAuthStore((s) => s.getEffectiveTier());
   const maxModules = getTierConfig(userTier).features.maxModules;
   const placedModules = gridCells.filter((c) => c.moduleType !== null);
   const usage = moduleUsage(placedModules); // 8.05: one terrace free per 3 rooms

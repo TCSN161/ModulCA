@@ -13,6 +13,7 @@
  */
 
 import { createHmac, randomInt } from "node:crypto";
+import { betaSignupEnds } from "@/features/beta/offer";
 
 export const REFERRAL = {
   FRIEND_TRIAL_DAYS: 30,
@@ -52,10 +53,9 @@ export function isReferralEnabled(env: Record<string, string | undefined> = proc
 export function isReferralRewardsEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return isReferralEnabled(env) && env.REFERRAL_REWARDS_ENABLED === "1";
 }
-/** Beta period: the referral link counts as a beta invite. Ends at BETA_PERIOD_ENDS (ISO date); unset = beta. */
+/** Beta period: the referral link counts as a beta invite. Same end as the sign-up offer (features/beta/offer.ts). */
 export function isBetaPeriod(env: Record<string, string | undefined> = process.env, now: Date = new Date()): boolean {
-  const end = env.BETA_PERIOD_ENDS ? new Date(env.BETA_PERIOD_ENDS).getTime() : NaN;
-  return !Number.isFinite(end) || now.getTime() < end;
+  return now < betaSignupEnds(env);
 }
 /** Stripe credit only with a TEST key (sk_test_ / rk_test_). Live keys are never used by this code path. */
 export function isStripeTestKey(key: string | undefined | null): boolean {
