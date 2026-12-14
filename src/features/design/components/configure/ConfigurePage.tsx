@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatNumber } from "@/shared/lib/format";
 import Link from "next/link";
 import ModuleFloorPlan from "./ModuleFloorPlan";
 import CombinedFloorPlan from "./CombinedFloorPlan";
@@ -27,6 +26,7 @@ import { useProjectReady } from "../../hooks/useProjectReady";
 import StepSkeleton from "../shared/StepSkeleton";
 import { useUiText } from "@/i18n/useUiText";
 import { useModuleText } from "@/i18n/useModuleText";
+import { useMoney } from "@/i18n/useMoney";
 
 type ViewMode = "single" | "all";
 
@@ -46,17 +46,17 @@ function wallLabel(type: WallType): string {
   }
 }
 
-function wallPriceLabel(type: WallType): string {
+function wallPriceLabel(type: WallType, eur: (n: number) => string, included: string): string {
   const p = WALL_PRICES[type];
-  if (p > 0) return `+\u20AC${p}`;
-  if (p < 0) return `\u20AC${p}`;
-  return "included";
+  if (p === 0) return included;
+  return `${p > 0 ? "+" : ""}${eur(p)}`;
 }
 
 /** Sidebar section: Wall configuration dropdowns + module inspection */
 const THICKNESS_OPTIONS: WallThickness[] = [15, 25, 30];
 
 function WallSidebar({ mod }: { mod: ModuleConfig }) {
+  const { eur } = useMoney();
   const tx = useUiText();
   const { typeName, roomLabel } = useModuleText();
   const td = useTranslations("design");
@@ -121,7 +121,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
           </div>
           <div className="flex justify-between pt-1 border-t border-gray-100">
             <span className="text-gray-500 font-semibold">{tx("Est. Cost")}</span>
-            <span className="font-bold text-brand-amber-600">&euro;{formatNumber(estimatedCost)}</span>
+            <span className="font-bold text-brand-amber-600">{eur(estimatedCost)}</span>
           </div>
         </div>
       </div>
@@ -146,7 +146,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
                     )}
                   </span>
                   <span className={`text-[10px] font-semibold ${WALL_PRICES[current] > 0 ? "text-red-500" : WALL_PRICES[current] < 0 ? "text-green-600" : "text-gray-400"}`}>
-                    {tx(wallPriceLabel(current))}
+                    {wallPriceLabel(current, eur, tx("included"))}
                   </span>
                 </div>
                 <select
@@ -156,7 +156,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
                 >
                   {options.map((opt) => (
                     <option key={opt} value={opt}>
-                      {tx(wallLabel(opt))} ({tx(wallPriceLabel(opt))})
+                      {tx(wallLabel(opt))} ({wallPriceLabel(opt, eur, tx("included"))})
                     </option>
                   ))}
                 </select>
@@ -179,7 +179,7 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
                                 ? "bg-brand-teal-600 text-white"
                                 : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                             }`}
-                            title={`${spec.label} — U=${spec.uValue} W/(m²·K)${spec.costPerWall > 0 ? ` +€${spec.costPerWall}` : ""}`}
+                            title={`${spec.label} — U=${spec.uValue} W/(m²·K)${spec.costPerWall > 0 ? ` +${eur(spec.costPerWall)}` : ""}`}
                           >
                             {t}cm
                           </button>
@@ -196,13 +196,13 @@ function WallSidebar({ mod }: { mod: ModuleConfig }) {
         <div className="mt-2 flex items-center justify-between rounded-md bg-gray-50 px-2 py-1.5 text-[10px]">
           <span className="font-semibold text-gray-500 uppercase">{tx("Wall Impact")}</span>
           <span className={`font-bold ${wallCost > 0 ? "text-red-500" : wallCost < 0 ? "text-green-600" : "text-gray-400"}`}>
-            {wallCost > 0 ? "+" : ""}&euro;{formatNumber(wallCost)}
+            {wallCost > 0 ? "+" : ""}{eur(wallCost)}
           </span>
         </div>
         {thicknessCost > 0 && (
           <div className="mt-1 flex items-center justify-between rounded-md bg-amber-50 px-2 py-1.5 text-[10px]">
             <span className="font-semibold text-amber-700 uppercase">{tx("Insulation Upgrade")}</span>
-            <span className="font-bold text-amber-600">+&euro;{formatNumber(thicknessCost)}</span>
+            <span className="font-bold text-amber-600">+{eur(thicknessCost)}</span>
           </div>
         )}
       </div>

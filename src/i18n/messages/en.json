@@ -1351,7 +1351,7 @@
     "byBrand": "by {brand}",
     "options": "Options:",
     "quantity": "Quantity:",
-    "subtotal": "Subtotal: €{amount}",
+    "subtotal": "Subtotal: {amount}",
     "addAnotherToProject": "Add Another to Project",
     "addToProject": "Add to Project",
     "addAnother": "Add Another",

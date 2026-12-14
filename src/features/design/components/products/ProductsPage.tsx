@@ -3,7 +3,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { formatNumber } from "@/shared/lib/format";
 import Link from "next/link";
 import Image from "next/image";
 import { useDesignStore, useDesignStats } from "../../store";
@@ -40,6 +39,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useLandDesignSync } from "@/features/design/hooks/useLandDesignSync";
+import { useMoney } from "@/i18n/useMoney";
 
 // ─── Types ───────────────────────────────────────────────────
 
@@ -93,6 +93,7 @@ function ProductDetailModal({
   onAdd: (productId: string) => void;
   onUpdateQuantity: (productId: string, delta: number) => void;
 }) {
+  const { eur } = useMoney();
   const lang = uiLocale(useLocale());
   const t = useTranslations("products");
   const d = useDataText();
@@ -197,7 +198,7 @@ function ProductDetailModal({
           {/* Price */}
           <div className="mt-4 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-[#E8913A]">
-              &euro;{formatNumber(product.price)}
+              {eur(product.price)}
             </span>
             <span className="text-sm text-gray-400">{d(product.unit)}</span>
           </div>
@@ -233,7 +234,7 @@ function ProductDetailModal({
             </div>
             {quantity > 0 && (
               <span className="text-sm text-gray-400">
-                {t("subtotal", { amount: formatNumber(product.price * quantity) })}
+                {t("subtotal", { amount: eur(product.price * quantity) })}
               </span>
             )}
           </div>
@@ -258,6 +259,7 @@ function ProductDetailModal({
 // ─── Component ───────────────────────────────────────────────
 
 export default function ProductsPage() {
+  const { eur, num } = useMoney();
   const projectId = useProjectId();
   const { modules } = useDesignStore();
   const finishLevel = useDesignStore((s) => s.finishLevel);
@@ -541,7 +543,7 @@ export default function ProductsPage() {
                       <div className="flex items-baseline justify-between mt-3">
                         <div className="flex items-baseline gap-1">
                           <span className="text-[#E8913A] font-bold text-base">
-                            &euro;{formatNumber(product.price)}
+                            {eur(product.price)}
                           </span>
                           <span className="text-[10px] text-gray-400">{d(product.unit)}</span>
                         </div>
@@ -648,9 +650,9 @@ export default function ProductsPage() {
                         <p className="text-[9px] text-gray-400">{product.brand}</p>
                       )}
                       <p className="text-[10px] text-[#E8913A] font-semibold">
-                        &euro;{formatNumber(product.price)} &times;{" "}
-                        {line?.unit === "m2" ? `${formatNumber(line.quantity)} m²` : s.quantity} ={" "}
-                        &euro;{formatNumber(line?.total ?? product.price * s.quantity)}
+                        {eur(product.price)} &times;{" "}
+                        {line?.unit === "m2" ? `${num(line.quantity)} m²` : s.quantity} ={" "}
+                        {eur(line?.total ?? product.price * s.quantity)}
                       </p>
 
                       {/* Quantity Controls */}
@@ -706,7 +708,7 @@ export default function ProductsPage() {
                   {t("moduleCosts", { count: stats.totalModules })}
                 </span>
                 <span className="text-xs font-medium text-gray-900">
-                  &euro;{formatNumber(stats.moduleCost)}
+                  {eur(stats.moduleCost)}
                 </span>
               </div>
               {stats.sharedWallDiscount > 0 && (
@@ -715,7 +717,7 @@ export default function ProductsPage() {
                     {t("sharedDiscount")}
                   </span>
                   <span className="text-xs font-medium text-emerald-600">
-                    -&euro;{formatNumber(stats.sharedWallDiscount)}
+                    -{eur(stats.sharedWallDiscount)}
                   </span>
                 </div>
               )}
@@ -724,14 +726,14 @@ export default function ProductsPage() {
                 <div className="flex justify-between">
                   <span className="text-xs text-gray-600">{tDesign("wallUpgrades")}</span>
                   <span className="text-xs font-medium text-gray-900">
-                    &euro;{formatNumber(stats.wallUpgradeCost + stats.thicknessUpgradeCost)}
+                    {eur(stats.wallUpgradeCost + stats.thicknessUpgradeCost)}
                   </span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span className="text-xs text-gray-600">{t("designFee")}</span>
                 <span className="text-xs font-medium text-gray-900">
-                  &euro;{formatNumber(stats.designFee)}
+                  {eur(stats.designFee)}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -739,7 +741,7 @@ export default function ProductsPage() {
                   {t("productsLine", { count: selectedProducts.length })}
                 </span>
                 <span className="text-xs font-medium text-gray-900">
-                  &euro;{formatNumber(productTotal)}
+                  {eur(productTotal)}
                 </span>
               </div>
               <div className="flex justify-between pt-2 border-t border-gray-200">
@@ -747,7 +749,7 @@ export default function ProductsPage() {
                   {t("grandTotal")}
                 </span>
                 <span className="text-sm font-bold text-[#1B3A4B]" suppressHydrationWarning>
-                  &euro;{formatNumber(grandTotal)}
+                  {eur(grandTotal)}
                 </span>
               </div>
             </div>

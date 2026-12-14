@@ -33,10 +33,10 @@ export const CATALOG_TEXT = {
 
 type Lang = keyof LocalText;
 
-/** "Traseu: notificare (N1) · traseu probabil, de confirmat" — empty when the type has no route. */
+/** "Traseu: notificare · traseu probabil, de confirmat" — empty when the type has no route. */
 export function routeLine(a: AnnexType, lang: Lang): string {
   const r = a.likelyRoute;
   if (!r) return "";
   const mark = r.sure ? CATALOG_TEXT.named[lang] : CATALOG_TEXT.likely[lang];
-  return `${CATALOG_TEXT.route[lang]}: ${ROUTE_TEXT[r.route][lang]} (${r.route}) · ${mark}`;
+  return `${CATALOG_TEXT.route[lang]}: ${ROUTE_TEXT[r.route][lang]} · ${mark}`;
 }

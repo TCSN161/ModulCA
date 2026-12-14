@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useProjectId } from "@/shared/hooks/useProjectId";
+import { useUiText } from "@/i18n/useUiText";
 
 /**
  * Floating "Ask AI" button — appears on every project step.
@@ -13,6 +14,7 @@ import { useProjectId } from "@/shared/hooks/useProjectId";
  */
 export default function FloatingAIButton() {
   const projectId = useProjectId();
+  const tx = useUiText();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -43,12 +45,12 @@ export default function FloatingAIButton() {
               </svg>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-brand-charcoal">Neufert AI Consultant</h3>
-              <p className="text-[10px] text-brand-gray">Architectural standards & advice</p>
+              <h3 className="text-sm font-bold text-brand-charcoal">{tx("Neufert AI Consultant")}</h3>
+              <p className="text-[10px] text-brand-gray">{tx("Architectural standards and advice")}</p>
             </div>
           </div>
           <p className="text-xs text-brand-gray mb-4 leading-relaxed">
-            Ask questions about architecture standards, Romanian building regulations, room dimensions, and modular construction.
+            {tx("Ask about room dimensions, architecture standards, Romanian building rules and modular construction.")}
           </p>
           <Link
             href={`/project/${projectId}/consultant`}
@@ -58,10 +60,10 @@ export default function FloatingAIButton() {
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
             </svg>
-            Open AI Consultant
+            {tx("Open the AI consultant")}
           </Link>
           <p className="text-[10px] text-brand-gray/50 text-center mt-2">
-            Powered by Llama 3.3 with Neufert architectural standards
+            {tx("AI answers are indicative; check them with a specialist.")}
           </p>
         </div>
       )}
@@ -74,8 +76,8 @@ export default function FloatingAIButton() {
             ? "bg-brand-bone-200 text-brand-gray rotate-45 shadow-card"
             : "bg-brand-olive-700 text-white hover:bg-brand-olive-800 hover:shadow-xl hover:scale-105"
         }`}
-        aria-label="Ask AI Consultant"
-        title="Ask AI Consultant"
+        aria-label={tx("Ask the AI consultant")}
+        title={tx("Ask the AI consultant")}
       >
         {open ? (
           <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

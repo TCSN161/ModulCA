@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback, useMemo } from "react";
-import { formatNumber } from "@/shared/lib/format";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera, ContactShadows, Environment } from "@react-three/drei";
 import { useDesignStore, type ModuleConfig } from "@/features/design/store";
@@ -14,6 +13,7 @@ import { hasWebGL, WebGLBoundary } from "@/shared/lib/webgl";
 import { heightSpec } from "@/features/design/annex/moduleHeight";
 import { useUiText } from "@/i18n/useUiText";
 import { useModuleText } from "@/i18n/useModuleText";
+import { useMoney } from "@/i18n/useMoney";
 
 const MODULE_SIZE = 3;
 const MODULE_HEIGHT = 2.8;
@@ -200,6 +200,7 @@ function ModuleInfoPanel({
   mod: ModuleConfig;
   position: { x: number; y: number };
 }) {
+  const { eur } = useMoney();
   const tx = useUiText();
   const { typeName, roomLabel } = useModuleText();
   const [activeSection, setActiveSection] = useState<InfoSection | null>(null);
@@ -255,7 +256,7 @@ function ModuleInfoPanel({
         </div>
         <div className="flex justify-between pt-1 border-t border-gray-100">
           <span className="text-gray-500 font-semibold">{tx("Est. Cost")}</span>
-          <span className="font-bold text-brand-amber-600">&euro;{formatNumber(cost)}</span>
+          <span className="font-bold text-brand-amber-600">{eur(cost)}</span>
         </div>
       </div>
 

@@ -13,6 +13,7 @@ import { useProjectId } from "@/shared/hooks/useProjectId";
 import type { Terrain } from "../store";
 import AnnexEntryFlow from "@/features/design/components/annexEntry/AnnexEntryFlow";
 import AnnexEntryCard from "@/features/design/components/annexEntry/AnnexEntryCard";
+import { useMoney } from "@/i18n/useMoney";
 
 type LandMode = "choose" | "have-land" | "want-land" | "play" | "annex";
 
@@ -357,6 +358,7 @@ function LandModeChooser({ onSelect }: { onSelect: (mode: LandMode) => void }) {
 /* ------------------------------------------------------------------ */
 
 function HaveLandFlow({ onBack }: { onBack: () => void }) {
+  const { num } = useMoney();
   const projectId = useProjectId();
   const tx = useTranslations("choose");
   const [address, setAddress] = useState("");
@@ -515,7 +517,7 @@ function HaveLandFlow({ onBack }: { onBack: () => void }) {
               <div className="space-y-1 text-sm text-gray-600">
                 <div className="flex justify-between">
                   <span>{tx("terrainArea")}</span>
-                  <span className="font-medium">{Number(area).toLocaleString()} m²</span>
+                  <span className="font-medium">{num(Number(area))} m²</span>
                 </div>
                 <div className="flex justify-between">
                   <span>{tx("maxModules")}</span>
@@ -564,6 +566,7 @@ function TerrainCard({
   onToggleFavorite: () => void;
   onViewDetails: () => void;
 }) {
+  const { eur, num } = useMoney();
   const projectId = useProjectId();
   const tx = useTranslations("choose");
   const d = useDataText();
@@ -600,7 +603,7 @@ function TerrainCard({
 
         {/* Area overlay */}
         <div className="absolute bottom-3 left-3 bg-black/40 rounded-lg px-2 py-1">
-          <span className="text-white text-xs font-bold">{t.area.toLocaleString()} m²</span>
+          <span className="text-white text-xs font-bold">{num(t.area)} m²</span>
         </div>
       </div>
 
@@ -610,8 +613,8 @@ function TerrainCard({
         <p className="text-[10px] text-gray-400 mb-2">{t.location.address}, {d(t.location.city)}</p>
 
         <div className="flex items-baseline gap-1 mb-3">
-          <span className="text-lg font-bold text-brand-amber-600">&euro;{t.price.toLocaleString()}</span>
-          <span className="text-[10px] text-gray-400">({t.pricePerM2} &euro;/m²)</span>
+          <span className="text-lg font-bold text-brand-amber-600">{eur(t.price)}</span>
+          <span className="text-[10px] text-gray-400">({eur(t.pricePerM2)}/m²)</span>
         </div>
 
         {/* Utilities */}
@@ -665,6 +668,7 @@ function TerrainDetailModal({
   onToggleFavorite: () => void;
   onClose: () => void;
 }) {
+  const { eur, num } = useMoney();
   const projectId = useProjectId();
   const tx = useTranslations("choose");
   const d = useDataText();
@@ -701,9 +705,9 @@ function TerrainDetailModal({
         <div className="p-6">
           {/* Key metrics */}
           <div className="grid grid-cols-4 gap-3 mb-6">
-            <MetricCard label={tx("area")} value={`${t.area.toLocaleString()} m²`} />
-            <MetricCard label={tx("price")} value={`€${t.price.toLocaleString()}`} />
-            <MetricCard label={tx("perM2")} value={`€${t.pricePerM2}`} />
+            <MetricCard label={tx("area")} value={`${num(t.area)} m²`} />
+            <MetricCard label={tx("price")} value={eur(t.price)} />
+            <MetricCard label={tx("perM2")} value={eur(t.pricePerM2)} />
             <MetricCard label={tx("score")} value={`${t.suitabilityScore}/100`} valueClass={scoreColor} />
           </div>
 
@@ -736,15 +740,15 @@ function TerrainDetailModal({
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-600">{tx("terrain")}</span>
-                <span className="font-medium">&euro;{t.price.toLocaleString()}</span>
+                <span className="font-medium">{eur(t.price)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600">{tx("estModules", { count: estModules })}</span>
-                <span className="font-medium">&euro;{estModuleCost.toLocaleString()}</span>
+                <span className="font-medium">{eur(estModuleCost)}</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-brand-amber-200">
                 <span className="font-bold text-brand-teal-800">{tx("estTotal")}</span>
-                <span className="font-bold text-brand-amber-600">&euro;{(t.price + estModuleCost).toLocaleString()}</span>
+                <span className="font-bold text-brand-amber-600">{eur(t.price + estModuleCost)}</span>
               </div>
             </div>
           </div>

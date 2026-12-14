@@ -122,7 +122,7 @@ describe("PermitTracker route-aware steps (PT-2, 5.13)", () => {
     save(annexF1, { receptie: tick });
     renderTracker();
     expect(screen.getByTestId("permit-route").textContent).toBe("Fără formalități");
-    expect(screen.getByTestId("permit-steps-source").textContent).toContain("F1");
+    expect(screen.getByTestId("permit-steps-source").getAttribute("data-route")).toBe("F1");
     expect(screen.getByTestId("permit-steps-disclaimer").textContent).toContain("Informații orientative");
     expect(titles()).toEqual(expect.arrayContaining(["permit-step-check", "permit-step-receptie"]));
     expect(titles()).not.toContain("permit-step-ac");
@@ -133,7 +133,7 @@ describe("PermitTracker route-aware steps (PT-2, 5.13)", () => {
   it("annex N1: ids dtac / avize / ac take the notification titles from the data", () => {
     save({ ...annexF1, annexLightweight: false });
     renderTracker();
-    expect(screen.getByTestId("permit-steps-source").textContent).toContain("N1");
+    expect(screen.getByTestId("permit-steps-source").getAttribute("data-route")).toBe("N1");
     expect(screen.getByTestId("permit-step-dtac").textContent).toContain("Proiect tehnic cu conținut simplificat");
     expect(screen.getByTestId("permit-step-avize").textContent).toContain("Depunerea notificării");
     expect(screen.getByTestId("permit-step-ac").textContent).toContain("Răspunsul primăriei");
@@ -143,7 +143,7 @@ describe("PermitTracker route-aware steps (PT-2, 5.13)", () => {
   it("house AC: the AC list; the generic tick on 'cu' is still there", () => {
     save({ kind: "house", setting: "urban" }, { cu: tick });
     renderTracker();
-    expect(screen.getByTestId("permit-steps-source").textContent).toContain("AC");
+    expect(screen.getByTestId("permit-steps-source").getAttribute("data-route")).toBe("AC");
     expect(titles()).toContain("permit-step-pte");
     expect(screen.getByTestId("permit-step-cu").className).toContain("emerald");
   });

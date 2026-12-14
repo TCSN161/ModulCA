@@ -13,6 +13,7 @@
 
 import { useState } from "react";
 import { useAuthStore } from "@/features/auth/store";
+import { useUiText } from "@/i18n/useUiText";
 
 export interface PublishButtonProps {
   imageDataUrl: string;
@@ -33,6 +34,7 @@ export interface PublishButtonProps {
 }
 
 export default function PublishButton(props: PublishButtonProps) {
+  const tx = useUiText();
   const { userId, userTier, isAuthenticated } = useAuthStore();
   const [state, setState] = useState<
     { status: "idle" }
@@ -80,7 +82,7 @@ export default function PublishButton(props: PublishButtonProps) {
       console.error("[publish]", err);
       setState({
         status: "error",
-        message: err instanceof Error ? err.message : "Publish failed",
+        message: err instanceof Error ? err.message : tx("Publish failed"),
       });
     }
   };
@@ -104,7 +106,7 @@ export default function PublishButton(props: PublishButtonProps) {
           fontWeight: 600,
         }}
       >
-        ✓ Published — view ↗
+        ✓ {tx("Published, view")} ↗
       </a>
     );
   }
@@ -125,7 +127,7 @@ export default function PublishButton(props: PublishButtonProps) {
           fontWeight: 600,
         }}
       >
-        {state.status === "loading" ? "Publishing..." : "📤 Publish to gallery"}
+        {state.status === "loading" ? tx("Publishing...") : "📤 " + tx("Publish to gallery")}
       </button>
       {state.status === "error" && (
         <span style={{ fontSize: "10px", color: "#fca5a5" }}>{state.message}</span>

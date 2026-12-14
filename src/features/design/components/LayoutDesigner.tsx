@@ -8,6 +8,8 @@ import ProjectStats from "./ProjectStats";
 import ProjectLayers, { DEFAULT_LAYERS, type LayerVisibility } from "./ProjectLayers";
 import StepNav from "./shared/StepNav";
 import MobileStepFooter from "./shared/MobileStepFooter";
+import { useDesignStats } from "../store";
+import { useMoney } from "@/i18n/useMoney";
 import { useProjectId } from "@/shared/hooks/useProjectId";
 import { useLandDesignSync } from "@/features/design/hooks/useLandDesignSync";
 
@@ -18,6 +20,9 @@ export default function LayoutDesigner() {
   const [mobilePanel, setMobilePanel] = useState<"none" | "layers" | "stats">("none");
 
   useLandDesignSync();
+  // on a phone the costs are behind a round button, so the total is always in the bottom bar too
+  const total = useDesignStats().totalEstimate;
+  const { eur } = useMoney();
 
   return (
     <div className="flex h-screen flex-col bg-gray-50">
@@ -105,7 +110,7 @@ export default function LayoutDesigner() {
           </div>
         </div>
       )}
-      <MobileStepFooter activeStep={2} />
+      <MobileStepFooter activeStep={2} info={total > 0 ? eur(total) : undefined} />
     </div>
   );
 }

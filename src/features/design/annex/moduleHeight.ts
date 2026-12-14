@@ -135,10 +135,10 @@ const NAME: Record<HeightVariant, LocalText> = {
 function optionText(v: HeightVariant): LocalText {
   const h = MODULE_HEIGHTS[v];
   const route = {
-    low: { ro: "fără formalități (P2)", en: "no formalities (P2)", nl: "zonder formaliteiten (P2)" },
-    sunk: { ro: "fără formalități (P2), cu verificarea terenului", en: "no formalities (P2), site check needed", nl: "zonder formaliteiten (P2), terreincontrole nodig" },
-    medium: { ro: "notificare (P3)", en: "notification (P3)", nl: "melding (P3)" },
-    standard: { ro: "notificare (P3)", en: "notification (P3)", nl: "melding (P3)" },
+    low: { ro: "fără formalități", en: "no formalities", nl: "zonder formaliteiten" },
+    sunk: { ro: "fără formalități, cu verificarea terenului", en: "no formalities, site check needed", nl: "zonder formaliteiten, terreincontrole nodig" },
+    medium: { ro: "notificare", en: "notification", nl: "melding" },
+    standard: { ro: "notificare", en: "notification", nl: "melding" },
   }[v];
   const sign = HEIGHT_ROUTE[v] === "P2" ? "≤ " : "";
   const out = {} as LocalText;

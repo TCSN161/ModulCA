@@ -105,8 +105,8 @@ describe("5.19 annex catalogue: groups and R9 routes", () => {
   });
 
   it("route line: 'traseu probabil, de confirmat' where R9 has ❓", () => {
-    expect(routeLine(annexType("artist-studio")!, "ro")).toBe("Traseu: notificare (N1) · traseu probabil, de confirmat");
-    expect(routeLine(annexType("summer-kitchen")!, "en")).toBe("Route: no formalities (F1) · named by the law");
+    expect(routeLine(annexType("artist-studio")!, "ro")).toBe("Traseu: notificare · traseu probabil, de confirmat");
+    expect(routeLine(annexType("summer-kitchen")!, "en")).toBe("Route: no formalities · named by the law");
     expect(routeLine(annexType("other")!, "nl")).toBe("");
   });
 

@@ -3,21 +3,14 @@
 import { useDesignStore, useDesignStats, type FinishLevelId } from "../store";
 import { FINISH_LEVELS } from "@/shared/types";
 import Link from "next/link";
-import { formatNumber } from "@/shared/lib/format";
 import { useTranslations } from "next-intl";
 import { useModuleText } from "@/i18n/useModuleText";
 import { useProjectId } from "@/shared/hooks/useProjectId";
 import { DEFAULT_TIER, tierBuildUp } from "../specs/tierBuildUps";
-
-function formatEuro(n: number): string {
-  return new Intl.NumberFormat("en-EU", {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0,
-  }).format(n);
-}
+import { useMoney } from "@/i18n/useMoney";
 
 export default function ProjectStats() {
+  const { eur, num } = useMoney();
   const projectId = useProjectId();
   const { finishLevel, setFinishLevel, selectedModule, modules } =
     useDesignStore();
@@ -75,7 +68,7 @@ export default function ProjectStats() {
               {t("totalArea")}
             </div>
             <div className="text-xl font-bold text-brand-teal-800" suppressHydrationWarning>
-              {formatNumber(stats.totalArea)} m²
+              {num(stats.totalArea)} m²
             </div>
           </div>
           <div className="rounded-lg border border-gray-100 bg-white p-3 text-center">
@@ -93,7 +86,7 @@ export default function ProjectStats() {
               {t("usableArea")}
             </div>
             <div className="text-lg font-bold text-brand-teal-700" suppressHydrationWarning>
-              {formatNumber(stats.floorArea)} m²
+              {num(stats.floorArea)} m²
             </div>
           </div>
           <div className="rounded-lg border border-gray-100 bg-white p-3 text-center">
@@ -128,7 +121,7 @@ export default function ProjectStats() {
                   {t(`finish_${fl.id}`)}
                 </div>
                 <div className="text-xs text-gray-500">
-                  {t("perModule", { price: formatEuro(fl.pricePerModule) })}
+                  {t("perModule", { price: eur(fl.pricePerModule) })}
                 </div>
               </div>
               {finishLevel === fl.id && (
@@ -148,24 +141,24 @@ export default function ProjectStats() {
         </h3>
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between text-gray-600" suppressHydrationWarning>
-            <span>{t("modulesTimes", { count: stats.totalModules, price: formatEuro(FINISH_LEVELS.find(f => f.id === finishLevel)!.pricePerModule) })}</span>
-            <span>{formatEuro(stats.moduleCost)}</span>
+            <span>{t("modulesTimes", { count: stats.totalModules, price: eur(FINISH_LEVELS.find(f => f.id === finishLevel)!.pricePerModule) })}</span>
+            <span>{eur(stats.moduleCost)}</span>
           </div>
           {stats.sharedWalls > 0 && (
             <div className="flex justify-between text-green-600">
               <span>{t("sharedDiscount", { count: stats.sharedWalls })}</span>
-              <span>-{formatEuro(stats.sharedWallDiscount)}</span>
+              <span>-{eur(stats.sharedWallDiscount)}</span>
             </div>
           )}
           {stats.wallUpgradeCost !== 0 && (
             <div className={`flex justify-between ${stats.wallUpgradeCost > 0 ? "text-amber-600" : "text-green-600"}`}>
               <span>{t("wallUpgrades")}</span>
-              <span>{stats.wallUpgradeCost > 0 ? "+" : ""}{formatEuro(stats.wallUpgradeCost)}</span>
+              <span>{stats.wallUpgradeCost > 0 ? "+" : ""}{eur(stats.wallUpgradeCost)}</span>
             </div>
           )}
           <div className="flex justify-between text-gray-600">
             <span>{t("designFee")}</span>
-            <span>{formatEuro(stats.designFee)}</span>
+            <span>{eur(stats.designFee)}</span>
           </div>
           <div className="border-t border-gray-200 pt-2 mt-2" />
         </div>
@@ -176,7 +169,7 @@ export default function ProjectStats() {
             {t("totalEstimate")}
           </div>
           <div className="text-3xl font-bold text-brand-teal-800" suppressHydrationWarning>
-            {formatEuro(stats.totalEstimate)}
+            {eur(stats.totalEstimate)}
           </div>
           <p className="mt-1 text-[10px] text-gray-400">
             {t("estimateNote")}
