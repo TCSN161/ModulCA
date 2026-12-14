@@ -2,7 +2,7 @@
 
 **Ce e**: vederea de ansamblu asupra tuturor chat-urilor (1–10) și sesiunilor: ce face fiecare, în ce stare e, ce a livrat, ce urmează, de cine depinde.
 **Cine o ține la zi**: MAIN, după fiecare sesiune terminată și la închiderea de vineri.
-**Ultima actualizare**: 2026-12-07 (MAIN 1.07, început W50: §0 împrospătat pentru chat-urile 1–10)
+**Ultima actualizare**: 2026-12-14 (MAIN 1.07, închidere W50: §0 la zi, predare către 1.08)
 **Legat de**: [[MCA-DOC-CHAT-WORKFLOW-2026-11-22]] (cine ce deține) · [[MCA-DOC-CHAT-NAMING-2026-11-22]] (cum se numesc) · [[MCA-DOC-ROADMAP-ALL-CHATS-2026-11-23]] (ce urmează pe săptămâni) · [[MCA-DOC-ROADMAP-ALL-CHATS-2026-11-26]] (planul complet)
 
 Legendă: 🟢 lucrează acum · 🟡 așteaptă (pe cine scrie) · ✅ terminată (se poate arhiva) · 🔵 urmează (încă nepornită)
@@ -13,18 +13,18 @@ Legendă: 🟢 lucrează acum · 🟡 așteaptă (pe cine scrie) · ✅ terminat
 
 | Chat | Ultima sesiune | Stare | Următorul pas | Când |
 |---|---|---|---|---|
-| 1 MAIN | 1.07 (W50 → W51) | 🟢 | probele din 16 dec; unește PR-urile verzi verificate | W51 |
-| 2 Neufert | 2.23 uși, ferestre și mobilă împreună (#69, #72, 13 dec) | ✅ | R14 prioritatea 2 și dormitorul din 2 module | după probe |
-| 3 Engines | 3.18 modele E1 + licențe (#37) | ✅ | produse „tradițional românesc” în catalog (golul G2 din Express) | W51 |
+| 1 MAIN | 1.07 închis (W50; #74, #75, #76) → **1.08 MAIN W51** | 🟢 | probele din 16 dec; unește PR-urile verzi verificate | W51 |
+| 2 Neufert | 2.23 uși, ferestre și mobilă împreună (#69, #72, 13 dec) | ✅ | 2.24: R14 prioritatea 2 și dormitorul din 2 module | după probe |
+| 3 Engines | 3.19 catalog tradițional românesc + anexe (#58) | ✅ | exporturile ArchiCAD comparate cu modelul Blender | Vin 18 |
 | 4 Billing | 4.10 facturare Oblio + e-Factura (#48, oprită) | ✅ `INVOICING_ENABLED` oprit, migrația 019 neaplicată | răspunsurile contabilului (R12 §8) → pornire | după contabil |
 | 5 Design + Drawings | 5.38 schițe de grădină (#70) · 5.37 configurator pe un ecran (#67, deschis) | 🟡 părerea lui Costin | 5.38 PR 2 (grădina în randare și PDF) · 5.37 PR 2 | W51 |
-| 6 Marketing | 6.05 contact, ofertă, noutăți, măsurători (#63, #66) | ✅ | test real de mesaj și abonare; ruta de e-mail protejată (sesiune deschisă) | înainte de 16 dec |
+| 6 Marketing | 6.05 contact, ofertă, noutăți, măsurători (#63, #66) | ✅ | test real de mesaj și abonare; ruta de e-mail e protejată (#73) | înainte de 16 dec |
 | 7 Partners | 7.02 ciorne acord + DPA | 🟡 arhitectul partener: 15 ian 2027 | — | 15 ian |
 | 8 Express | 8.05 plan, prezentare, terase (#62, #64, #65) | ✅ pornit, fără linkuri publice | o casă nouă verificată pe prod | W51 |
 | 9 Radar | 9.04 Radar W50 (10 dec) | ✅ | 9.05 Radar W51 | Vin 18 |
 | 10 Business | 10.04 + planul de lansare (privat, 12 dec) | ✅ | probe 16 dec → beta 11 ian → lansare 1 feb | W51 |
 
-**Pe prod (13 dec):** recomandări pornite (`REFERRAL_ENABLED=1`, recompensele oprite) · `PLAN_LIMITS_ENFORCE=1` · vânzarea P2 și P3 oprită · facturare oprită (migrația 019 neaplicată) · Express pornit, fără linkuri · migrațiile 020–022 aplicate.
+**Pe prod (14 dec):** Premium gratuit pentru conturi noi (3 luni până la 31 ian 2027, apoi 1 lună) · recomandări pornite (`REFERRAL_ENABLED=1`, recompensele oprite) · `PLAN_LIMITS_ENFORCE=1` · vânzarea P2 și P3 oprită · facturare oprită (migrația 019 neaplicată) · Express pornit, fără linkuri · migrațiile 020–022 aplicate.
 
 **Bug-uri din testul complet** (detaliu: `MCA-DOC-BETA-SMOKE-TEST.md` §5–§6): **34 ✅ reparate din 39** · 3 🟡 parțial (ST04 MAIN, ST20 Chat 5, ST22 Chat 2) · 2 ❌ low (ST38, ST39 Chat 5). Seara de 27 nov, la cererea lui Costin, au rulat înainte de W49: **2.05** F4+F6 (d7f489f) · **2.09** ST28 (466b1a1) · **3.08** ST29–ST32 PDF în RO (7d2ac43, d27fac2) · **9.02** Radar + Blender (1783873). Testul complet 2 rămâne Vin 4.
 
@@ -43,7 +43,8 @@ ModulCA
 │   ├── 1.04 ST05-ST18-ST20-ST21 (27 nov) ✅  admin Bearer, /api/health pe module, hidratare, ghid login Google (5aed99c)
 │   ├── 1.05 Week-Wrap-W48-Plan-W49 (27–28 nov) ✅  închidere W48, plan W49, lot de noapte (W49 tras înainte)
 │   ├── 1.06 MAIN_W49 (28 nov → 5 dec) ✅  anexe în aplicație, Storage, recomandări + downgrade, Sentry server, test 2, închidere W49
-│   └── 1.07 MAIN_W50 (7 dec →) ⏳ ← URMĂTOAREA
+│   ├── 1.07 MAIN_W50 (7–14 dec) ✅  pachetele P2–P4, pereți comuni, Express, grădină, contact, probele pregătite, Premium gratuit
+│   └── 1.08 MAIN_W51 (14 dec →) 🟢
 │
 ├── 2 Neufert — CATUC, consultant AI, text juridic
 │   ├── 2.01 (vechi) Expand Neufert AI KB (19 nov) ✅

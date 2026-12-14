@@ -48,11 +48,11 @@ Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**; MAIN verif
 
 ## 5. Poarta de luni 14 dec (început W51)
 
-- [ ] O anexă se face cap-coadă fără pictat pe hartă (test 3 pe prod)
-- [ ] Termeni + Confidențialitate publicate; `REFERRAL_ENABLED=1`; `PLAN_LIMITS_ENFORCE=1` (dacă test 3 trece)
-- [ ] Specificațiile tehnice spun lemn / R7 / 2,5 m
-- [ ] Export Supabase făcut; spațiul bazei notat
-- [ ] Bugetul lunar sub €50
+- [x] O anexă se face cap-coadă fără pictat pe hartă (test 3 pe prod)
+- [x] Termeni + Confidențialitate publicate; `REFERRAL_ENABLED=1`; `PLAN_LIMITS_ENFORCE=1` (dacă test 3 trece)
+- [x] Specificațiile tehnice spun lemn / R7 / 2,5 m
+- [x] Export Supabase făcut (12 dec, 5 tabele); spațiul bazei nenotat
+- [ ] Bugetul lunar sub €50 (mutat în W51, de verificat vineri)
 
 ## 6. Jurnal
 
@@ -80,3 +80,4 @@ Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**; MAIN verif
 | Vin 11 (seara) | Unite: #53 (8.04 Express verificat pe master: ghidul de suprascriere, finisaj explicit, oprire la limita de proiecte), #54 (6.04 texte marketing pe 8 utilizări, RO/EN/NL), #55 (rularea reală locală Express: 2 randări Cloudflare, a 3-a oprită corect de cotă), #56 (2.21 R13 izolația acoperișului: PIR 100 pentru P2, PIR 120 pentru mediu / înalt; atica nu încape în 2,50 m), #57 (testul Express E2E în CI, adăugat de Costin din GitHub), #58 (3.19: 18 produse tradițional românesc + 29 pentru anexe). **Express pornit pe prod ca adresă ascunsă** (`NEXT_PUBLIC_EXPRESS_ENABLED=1` + `EXPRESS_ENABLED=1`, decizia delegată de Costin; `/express` cere login). De făcut: rularea lui Costin pe prod. În lucru: 5.35 vânzare P3 (prețuri de la Costin), 5.36 restul pereților comuni. |
 | Sâm 12 | Unite: #59 (5.35 vânzarea P3, flag oprit; 490 / 590 / 690 €, lansare 345 / 415 / 485 €), #60 (5.36 restul pereților comuni), #61 (2.22 R14 principii de amplasare), #62 (8.05 generator nou de plan), #64 (planuri desenate în prezentare și PDF, RO/EN/NL), #65 (o terasă inclusă la 3 module închise), #68 (nota de preț: doar modulele). **Costin a aprobat planul de lansare**: probe 16 dec, beta 11 ian, lansare 1 feb 2027. Copie a 5 tabele Supabase făcută de Costin (privat); migrațiile **020** (mesaje, abonați) și **021** (vederea galeriei respectă RLS) aplicate și verificate. |
 | Dum 13 | Unite: #63 (6.05 contact, „Vreau ofertă”, noutăți cu confirmare, feedback, banner cookie), #69 (2.23 o singură ușă pe gol, aleasă după mobilă), #70 (5.38 trei schițe de grădină), #71 (note mai diplomatice, Confidențialitate), #72 (2.23 mobilă, uși și ferestre alese împreună), #66 (6.05 măsurarea pașilor, doar cu acord). Migrația **022** aplicată. Deschis: #67 (5.37 configurator, ascuns; așteaptă părerea lui Costin). **De verificat**: un mesaj și o abonare reale, o casă nouă pe prod, o randare cu grădină. |
+| Lun 14 | **W50 închis de 1.07.** Tot ce a rămas e mutat în `MCA-DOC-WEEK-2026-W51-SCHEDULE.md` §4; MAIN pentru W51 este 1.08. |
