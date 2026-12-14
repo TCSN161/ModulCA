@@ -3,9 +3,11 @@
  * our modules without walls"). With a roof it has the floor, the posts and the
  * flat roof of a module and no walls; without one it is only the deck.
  *
- * Missing = no roof, so saved projects do not change. Price, built area and
- * module limit count a terrace as one module in both cases, as before.
+ * Missing = no roof, so saved projects keep their shape. Built area and module
+ * limit count a terrace as one module in both cases. The price is its own
+ * (FINISH_LEVELS terraceOpen / terraceCovered); it already leaves the walls out.
  */
+import type { FinishLevel } from "@/shared/types";
 import type { UiLocale } from "./rules/uiText";
 
 interface TerraceLike { moduleType: string; terraceRoof?: boolean }
@@ -14,6 +16,16 @@ export const isTerrace = (moduleType: string) => moduleType === "terrace";
 export const isCoveredTerrace = (m: TerraceLike) => isTerrace(m.moduleType) && m.terraceRoof === true;
 /** Only a deck: no posts, no roof. Every other module has a roof. */
 export const isUncovered = (m: TerraceLike) => isTerrace(m.moduleType) && m.terraceRoof !== true;
+
+/** Price of one module at a finish level, before its windows and doors. */
+export const basePriceOf = (m: TerraceLike, f: FinishLevel) =>
+  !isTerrace(m.moduleType) ? f.pricePerModule : isCoveredTerrace(m) ? f.terraceCovered : f.terraceOpen;
+
+/** Terraces next to the modules on a price list: how many of each, for the cost lines. */
+export function priceGroups(modules: TerraceLike[]) {
+  const covered = modules.filter(isCoveredTerrace).length, open = modules.filter(isUncovered).length;
+  return { rooms: modules.length - covered - open, covered, open };
+}
 
 /** ANX-01: a grill never stands under a roof. */
 export const isGrill = (label: string) => /grill|bbq/i.test(label);
@@ -45,9 +57,9 @@ export const TERRACE_TEXT: Record<"label" | "open" | "covered" | "openAbout" | "
     nl: "De barbecue staat niet onder het dak: zet hem in de tuin, minstens 61 cm van hout.",
   },
   area: {
-    ro: "Prețul și suprafața sunt aceleași în ambele variante. Regulile pentru o terasă acoperită se confirmă la primărie.",
-    en: "Price and area are the same for both options. The rules for a covered terrace are confirmed with the town hall.",
-    nl: "Prijs en oppervlakte zijn voor beide opties gelijk. De regels voor een overdekt terras bevestigt de gemeente.",
+    ro: "Suprafața este aceeași în ambele variante, prețul diferă. Regulile pentru o terasă acoperită se confirmă la primărie.",
+    en: "The area is the same for both options, the price is not. The rules for a covered terrace are confirmed with the town hall.",
+    nl: "De oppervlakte is voor beide opties gelijk, de prijs niet. De regels voor een overdekt terras bevestigt de gemeente.",
   },
 };
 

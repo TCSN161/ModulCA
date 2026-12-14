@@ -42,7 +42,7 @@ describe("plan module limit: one terrace free per 3 enclosed modules", () => {
     expect(builtAreaM2(withTerrace)).toBeGreaterThan(builtAreaM2(closed) + 7);
     const a = computeDesignStats(closed, "standard"), b = computeDesignStats(withTerrace, "standard");
     expect(b.totalModules).toBe(4);
-    expect(b.moduleCost).toBe((a.moduleCost / 3) * 4);
+    expect(b.moduleCost).toBe(a.moduleCost + 2800); // standard, terrace without a roof
     expect(b.totalEstimate).toBeGreaterThan(a.totalEstimate);
   });
 });

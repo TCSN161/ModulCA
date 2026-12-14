@@ -37,18 +37,18 @@ const golden = (id: string) => {
 /** Plan or golden brief → price on master before 2.23 (standard finish, no products). */
 const HOUSES: [string, () => ModuleConfig[], number][] = [
   ["P1 DB/KL", () => house("DB/KL"), 38610],
-  ["P2", () => house("BHD/KL./.T."), 56970],
-  ["P3 living with three doors", () => house("BHD/KLD/.T."), 63558],
-  ["P4", () => house("BD./HHD/KL./.T."), 73710],
-  ["P5 bedrooms with two doors", () => house(".BDB/.HHD/KLD./.T.."), 90612],
-  ["P6", () => house(".BDD./.HHHB/KLLD./.T..."), 106704],
-  ["P8", () => house("BDDB/HHHD/KLLO/.TS."), 120204],
+  ["P2", () => house("BHD/KL./.T."), 52218],
+  ["P3 living with three doors", () => house("BHD/KLD/.T."), 58806],
+  ["P4", () => house("BD./HHD/KL./.T."), 68958],
+  ["P5 bedrooms with two doors", () => house(".BDB/.HHD/KLD./.T.."), 85860],
+  ["P6", () => house(".BDD./.HHHB/KLLD./.T..."), 101952],
+  ["P8", () => house("BDDB/HHHD/KLLO/.TS."), 116856],
   ["living of 2", () => house("HK/LL"), 37584],
   ["kitchen of 2", () => house("HL/KK"), 37584],
   ["kitchen of 2 + living", () => house("KKL/DHB"), 55350],
   ["living of 3 + kitchen", () => house("LLL/KHD/.B."), 64638],
-  ["G1", () => golden("G1"), 112536],
-  ["G2", () => golden("G2"), 73818],
+  ["G1", () => golden("G1"), 107784],
+  ["G2", () => golden("G2"), 70470],
   ["G3", () => golden("G3"), 47898],
 ];
 
