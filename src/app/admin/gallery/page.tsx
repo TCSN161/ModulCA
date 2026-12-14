@@ -8,6 +8,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
+import { authHeaders } from "@/shared/lib/authHeaders";
 
 interface GalleryStats {
   summary: {
@@ -48,7 +49,7 @@ export default function GalleryAnalyticsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/gallery-stats");
+      const res = await fetch("/api/admin/gallery-stats", { headers: await authHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as GalleryStats;
       setData(json);

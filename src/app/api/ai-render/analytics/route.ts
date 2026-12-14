@@ -1,16 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseServer } from "@/shared/lib/supabase-server";
+import { isAdminRequest } from "@/shared/server/admin";
 
 export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 /**
  * GET /api/ai-render/analytics?days=7
  *
  * Returns render analytics from Supabase render_logs table.
- * Used by admin dashboard for cost/usage insights.
+ * Used by admin dashboard for cost/usage insights. Admins only (Bearer, see shared/server/admin.ts).
  */
 export async function GET(req: NextRequest) {
   try {
+  if (!(await isAdminRequest(req))) {
+    return NextResponse.json({ error: "Admin account required" }, { status: 403, headers: NO_STORE });
+  }
+
   const supabase = getSupabaseServer();
   if (!supabase) {
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
@@ -65,7 +72,7 @@ export async function GET(req: NextRequest) {
     summary: { totalRenders, totalCost: +totalCost.toFixed(4), cacheHitRate: `${cacheHitRate}%` },
     byEngine,
     recentLogs: (logs || []).slice(0, 50),
-  });
+  }, { headers: NO_STORE });
   } catch (err) {
     console.error("[ai-render/analytics] Unhandled error:", err);
     return NextResponse.json(

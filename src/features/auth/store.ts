@@ -5,6 +5,7 @@ import type { AccountTier } from "./types";
 import { getTierConfig, getEffectiveTier, isBetaPromoActive, getBetaPromoDaysLeft } from "./types";
 import { getSupabase } from "@/shared/lib/supabase";
 import { setUser as setSentryUser } from "@/shared/lib/monitoring";
+import { requestAccountEmail } from "@/shared/lib/accountEmail";
 import { authHeaders } from "@/shared/lib/authHeaders";
 import { INVITE_CODE_STORAGE_KEY } from "@/features/beta/claim";
 import { REFERRAL_CODE_STORAGE_KEY, readStoredReferralCode, encodeStoredReferralCode } from "@/features/referral/client";
@@ -183,11 +184,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       setAuthCookie();
 
       // Send welcome email (fire-and-forget)
-      fetch("/api/email/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "welcome", to: email, displayName: name }),
-      }).catch(() => {});
+      void requestAccountEmail("welcome", name);
     }
     return true;
   },

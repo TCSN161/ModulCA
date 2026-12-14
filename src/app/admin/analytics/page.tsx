@@ -1,5 +1,6 @@
 "use client";
 
+import { authHeaders } from "@/shared/lib/authHeaders";
 import { useState, useCallback } from "react";
 import FunnelTable from "@/features/funnel/components/FunnelTable";
 
@@ -36,7 +37,7 @@ export default function AnalyticsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/ai-render/analytics?days=${days}`);
+      const res = await fetch(`/api/ai-render/analytics?days=${days}`, { headers: await authHeaders() });
       if (!res.ok) {
         const err = await res.json();
         setError(err.error || "Failed to load");

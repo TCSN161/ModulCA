@@ -16,6 +16,11 @@ const BRAND_TEAL = "#115e59";
 const BRAND_AMBER = "#f59e0b";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://www.modulca.eu";
 
+/** Every value that comes from a user goes through this before it enters the HTML. */
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 function layout(content: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -62,7 +67,7 @@ function button(text: string, href: string): string {
 /* ── Templates ── */
 
 export function welcomeEmailHtml(displayName?: string): string {
-  const name = displayName || "there";
+  const name = escapeHtml(displayName || "there");
   return layout(`
     <h2 style="margin:0 0 16px;font-size:20px;color:${BRAND_TEAL};">Welcome to ModulCA!</h2>
     <p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6;">
@@ -85,7 +90,7 @@ export function welcomeEmailHtml(displayName?: string): string {
 }
 
 export function upgradeEmailHtml(tier: string, displayName?: string): string {
-  const name = displayName || "there";
+  const name = escapeHtml(displayName || "there");
   // BUG-ST17: numbers come from the tier config (features/auth/types.ts), the single source.
   const known = tier === "architect" || tier === "constructor" ? tier : "premium";
   const cfg = getTierConfig(known).features;
@@ -118,7 +123,7 @@ export function upgradeEmailHtml(tier: string, displayName?: string): string {
 }
 
 export function paymentFailedEmailHtml(displayName?: string): string {
-  const name = displayName || "there";
+  const name = escapeHtml(displayName || "there");
   return layout(`
     <h2 style="margin:0 0 16px;font-size:20px;color:#dc2626;">Payment Issue</h2>
     <p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6;">
@@ -135,7 +140,7 @@ export function paymentFailedEmailHtml(displayName?: string): string {
 }
 
 export function subscriptionCancelledEmailHtml(displayName?: string): string {
-  const name = displayName || "there";
+  const name = escapeHtml(displayName || "there");
   return layout(`
     <h2 style="margin:0 0 16px;font-size:20px;color:${BRAND_TEAL};">Subscription Cancelled</h2>
     <p style="margin:0 0 12px;font-size:14px;color:#374151;line-height:1.6;">
