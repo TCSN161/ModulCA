@@ -46,6 +46,7 @@ Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**. MAIN verif
 ### 4.2 Deschise, pe domenii
 - **5.37 configurator (PR #67, deschis, ascuns)**: partea 2 (clic pe perete, finisaje, opțiuni) și partea 3 (salvare, distribuire, cerere de ofertă, PDF) doar după părerea lui Costin. Întrebări: prețul nu depinde de înălțime; foișorul deschis (9.180 €) și terasa acoperită (+7.776 €) par mari față de modulul izolat (10.692 €); estimarea include transport / montaj / TVA? (textele din aplicație și de pe paginile publice diferă); 5 utilizări fără tip de anexă lipsesc.
 - **5.38 grădina, partea 2**: elementele schiței în promptul de randare, grădina în `RenderHouseScene` și imaginile Express, planul de situație cu grădină în PDF.
+- **Terasa „cu acoperiș” sau „fără acoperiș”** (OK de la Costin, 14 dec; după seria de imagini): pentru Costin, terasa este un modul fără pereți, cu podea, stâlpi și acoperiș. Azi tipul „terasă” e doar podea, iar „foișorul” e modulul deschis complet. De făcut: alegerea la terasă în 3D, prețul, planșele (structură și acoperiș), grătarul mutat în afara acoperișului, regula „o terasă gratis la 3 camere”. Textul din Randare să spună „terasă acoperită”, nu „Gazebo”, iar camera din grădină să prefere partea cu terasa.
 - **2.24 R14 prioritatea 2**: §11 din R14; dormitorul din 2 module; ferestrele sunt mereu centrate (nu există încă poziție).
 - **Premium gratuit (#75)**: înainte de 1 feb un e-mail care anunță sfârșitul lunii gratuite (azi există doar pentru cele 3 luni).
 - **Verificări nefăcute încă**: login Google pe prod, contul de administrator pe paginile de admin, un mesaj și o abonare reale, o casă nouă și o randare cu grădină pe prod, limba olandeză pe ecran, un telefon real.
@@ -56,6 +57,7 @@ Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**. MAIN verif
 
 ### 4.3 Așteaptă pe alții
 - Arhitect / inginer: a doua citire P2, P3, P4; B2, B4, atica, L-shape 2,5 cm (`MCA-DOC-INTREBARI-INGINER-2026-12-10.md`). Acord + DPA: 15 ian 2027.
+- Arhitect: o terasă acoperită, fără pereți, lipită de casă sau de anexă, intră la suprafața construită și la pragul de 20 m²? Până la răspuns nu se schimbă regulile de suprafață.
 - Contabil: factura pentru plata unică, TVA, e-Factura B2C (R12 §8) → migrația 019 + `INVOICING_ENABLED`, apoi vânzarea P2 / P3 și Stripe live.
 
 ### 4.4 Curățenie (numai cu OK-ul lui Costin)
