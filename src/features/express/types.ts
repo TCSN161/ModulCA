@@ -3,14 +3,14 @@
  * Pure: no React, no stores.
  */
 import type { FinishLevelId, StyleDirectionId } from "@/features/design/store";
-import type { CameraPreset } from "@/features/design/components/render/cameraPresets";
+import type { HousePreset } from "@/features/design/components/render/cameraPresets";
 
 export type ExpressLocale = "ro" | "en" | "nl";
 export type BudgetBand = "tight" | "moderate" | "generous"; // = WizardInput.budgetLevel
 export type ExpressStyleId = NonNullable<StyleDirectionId>;
 
 /** MVP render views: one per camera preset of the 5.04 automatic img2img pipeline. */
-export type ExpressRenderView = CameraPreset; // "exterior" | "overview" | "interior"
+export type ExpressRenderView = HousePreset; // "exterior" | "overview" | "interior"
 
 /** What the user typed in the short form. `null` = "you choose" → defaults. */
 export interface ExpressAnswers {

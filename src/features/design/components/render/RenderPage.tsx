@@ -25,6 +25,8 @@ import RenderEngineBadge from "./RenderEngineBadge";
 import RenderStatusBar from "./RenderStatusBar";
 import CameraControls from "./CameraControls";
 import { PRESET_FOCAL_MM, PRESET_LABELS, type CameraPreset } from "./cameraPresets";
+import { gardenWords } from "./gardenView";
+import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
 import { moduleWithHouseDoors } from "../../houseDoors";
 import { buildViewPrompt, type RenderView } from "./viewPrompt";
 import type { SceneCapture } from "./ViewportRig";
@@ -58,17 +60,23 @@ export default function RenderPage() {
   const finishLevel = useDesignStore((s) => s.finishLevel);
 
   const { saved, handleSave } = useSaveDesign();
-  const [viewMode, setViewMode] = useState<ViewMode>("single");
+  const [chosenViewMode, setViewMode] = useState<ViewMode>("single");
   const [mobileSidebar, setMobileSidebar] = useState<"left" | "right" | null>(null);
   const [renderMode, setRenderMode] = useState<RenderMode>("template");
   const [lighting, setLighting] = useState<LightingMode>("daylight");
   const [camera, setCameraState] = useState<CameraAngle>("overview");
+  // the garden is drawn around the whole house
+  const viewMode: ViewMode = camera === "garden" ? "all" : chosenViewMode;
   // Lens, 35 mm equivalent; each preset brings its own default (5.03-A)
   const [focalMm, setFocalMm] = useState<number>(PRESET_FOCAL_MM.overview);
   const setCamera = useCallback((c: CameraPreset) => {
     setCameraState(c);
     setFocalMm(PRESET_FOCAL_MM[c]);
+    // 1.08: the garden view needs a sketch; the choice is the one of the Preview step
+    const d = useDesignStore.getState();
+    if (c === "garden" && !d.viewerPrefs.garden) d.setGarden("natural");
   }, []);
+  const garden = useSiteLayout();
   const [atmosphere, setAtmosphere] = useState({ naturalLight: true, plants: true, people: false });
   const [renderedImage, setRenderedImage] = useState<string | null>(null);
   const [isRendering, setIsRendering] = useState(false);
@@ -178,7 +186,7 @@ export default function RenderPage() {
   // Reset rendered image when settings change
   useEffect(() => {
     setRenderedImage(null);
-  }, [lighting, camera, focalMm, selectedModule]);
+  }, [lighting, camera, focalMm, selectedModule, garden]);
 
   const currentMod = useMemo(
     () => (selectedModule
@@ -274,8 +282,8 @@ export default function RenderPage() {
       const labelOf = (t: string) => MODULE_TYPES.find((mt) => mt.id === t)?.label || t;
       const view: RenderView = inputMode === "upload" ? "upload" : camera;
       const extras: string[] = [];
-      if (includePeople) extras.push("people living in the space");
-      if (includePlants) extras.push("indoor plants, greenery");
+      if (includePeople) extras.push(view === "garden" ? "people in the garden" : "people living in the space");
+      if (includePlants) extras.push(view === "garden" ? "lush greenery" : "indoor plants, greenery");
       const finishes: string[] = [];
       if (currentMod && view === "interior") {
         const floor = FLOOR_MATERIALS.find((f) => f.id === currentMod.floorFinish)?.label;
@@ -293,6 +301,7 @@ export default function RenderPage() {
         finishes,
         extras,
         templateSuffix,
+        garden: view === "garden" && garden ? gardenWords(garden) : undefined,
       }));
       return;
     }
@@ -349,7 +358,7 @@ export default function RenderPage() {
     ].filter(Boolean);
 
     setAiPrompt(parts.join(", "));
-  }, [currentMod, styleDirection, lighting, viewMode, modules, promptTemplate, includePeople, includePlants, preset, inputMode, camera]);
+  }, [currentMod, styleDirection, lighting, viewMode, modules, promptTemplate, includePeople, includePlants, preset, inputMode, camera, garden]);
 
   // Reset AI image when prompt changes
   useEffect(() => {
@@ -741,7 +750,7 @@ export default function RenderPage() {
           {currentMod && (
             <div className="flex flex-col gap-6">
               {/* View mode toggle */}
-              {modules.length > 1 && (
+              {modules.length > 1 && camera !== "garden" && (
                 <div className="flex items-center justify-center gap-1 rounded-full bg-gray-100 p-1 mx-auto">
                   <button
                     onClick={() => setViewMode("single")}
@@ -773,6 +782,7 @@ export default function RenderPage() {
                     lighting={lighting}
                     camera={camera}
                     focalMm={focalMm}
+                    garden={garden}
                     showPlants={viewMode === "single" && atmosphere.plants}
                     showPeople={viewMode === "single" && (atmosphere.people || includePeople)}
                     onReady={handleSceneReady}

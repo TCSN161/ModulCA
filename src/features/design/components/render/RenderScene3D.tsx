@@ -13,7 +13,7 @@ import {
   StaticFurniturePiece,
 } from "../shared/module3d";
 import { useWASD } from "../visualize/scene/useWASD";
-import { computeCameraPose, focalToVerticalFov, type CameraPreset, type FootprintBounds } from "./cameraPresets";
+import { computeCameraPose, focalToVerticalFov, type HousePreset, type FootprintBounds } from "./cameraPresets";
 import { ViewportRig, orbitPropsFor, type SceneCapture } from "./ViewportRig";
 import { ScaleFigures } from "./ScaleFigures";
 
@@ -110,7 +110,7 @@ export interface RenderScene3DProps {
   module: ModuleConfig;
   lighting: LightingMode;
   /** Camera preset: overview, eye-level exterior, first-person interior (5.03-A) */
-  camera: CameraPreset;
+  camera: HousePreset;
   /** Lens, 35 mm equivalent (16 = very wide … 50 = normal) */
   focalMm: number;
   showPlants: boolean;
