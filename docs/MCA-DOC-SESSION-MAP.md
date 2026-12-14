@@ -13,7 +13,7 @@ Legendă: 🟢 lucrează acum · 🟡 așteaptă (pe cine scrie) · ✅ terminat
 
 | Chat | Ultima sesiune | Stare | Următorul pas | Când |
 |---|---|---|---|---|
-| 1 MAIN | 1.07 închis (W50) → **1.08 MAIN W51** (#78 reparații traseu, #79 scenariu) | 🟢 | probele din 16 dec; unește PR-urile verzi verificate | W51 |
+| 1 MAIN | 1.07 închis (W50) → **1.08 MAIN W51** (#78 reparații traseu, #79 scenariu) | 🟢 | probe scurte de sărbători, probe complete 4–10 ian; unește PR-urile verzi verificate | W51 |
 | 2 Neufert | 2.23 uși, ferestre și mobilă împreună (#69, #72, 13 dec) | ✅ | 2.24: R14 prioritatea 2 și dormitorul din 2 module | după probe |
 | 3 Engines | 3.19 catalog tradițional românesc + anexe (#58) | ✅ | exporturile ArchiCAD comparate cu modelul Blender | Vin 18 |
 | 4 Billing | 4.10 facturare Oblio + e-Factura (#48, oprită) | ✅ `INVOICING_ENABLED` oprit, migrația 019 neaplicată | răspunsurile contabilului (R12 §8) → pornire | după contabil |
@@ -22,7 +22,7 @@ Legendă: 🟢 lucrează acum · 🟡 așteaptă (pe cine scrie) · ✅ terminat
 | 7 Partners | 7.02 ciorne acord + DPA | 🟡 arhitectul partener: 15 ian 2027 | — | 15 ian |
 | 8 Express | 8.05 plan, prezentare, terase (#62, #64, #65) | ✅ pornit, fără linkuri publice | o casă nouă verificată pe prod | W51 |
 | 9 Radar | 9.04 Radar W50 (10 dec) | ✅ | 9.05 Radar W51 | Vin 18 |
-| 10 Business | 10.04 + planul de lansare (privat, 12 dec) | ✅ | probe 16 dec → beta 11 ian → lansare 1 feb | W51 |
+| 10 Business | 10.04 + planul de lansare (privat, 12 dec) | ✅ | probe complete 4–10 ian → beta 11 ian → lansare 1 feb | W51 |
 
 **Pe prod (14 dec):** Premium gratuit pentru conturi noi (3 luni până la 31 ian 2027, apoi 1 lună) · recomandări pornite (`REFERRAL_ENABLED=1`, recompensele oprite) · `PLAN_LIMITS_ENFORCE=1` · vânzarea P2 și P3 oprită · facturare oprită (migrația 019 neaplicată) · Express pornit, fără linkuri · migrațiile 020–022 aplicate.
 
