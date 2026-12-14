@@ -41,10 +41,50 @@ export interface Member extends Box { kind: FrameKind }
 
 /** Distance from the module edge to the outer face of the frame on that side. */
 export function frameInset(s: SideInfo): number {
+  if (s.roofEdge) return OUT_LAYER; // the roof ends here: a façade like any other
   if (s.role !== "exterior") return AXIS_INSET;
   // drawn by this module: own exterior frame; else the room next door's exterior frame line
   return s.draws ? OUT_LAYER : WALL_M - OUT_LAYER - FRAME_D;
 }
+
+export interface PortalTimber { kind: "post" | "frame"; x0: number; x1: number; z0: number; z1: number; /** Above the floor, m. */ y0: number; y1: number; /** Inside the wall of the house next to it. */ hidden: boolean }
+
+/**
+ * The frame of every open side under a roof (gazebo, covered terrace, a façade
+ * without wall), as in a closed house (Costin, 15 Dec 2026): the 10 × 10 post
+ * gets on each face where a frame arrives that frame's 5 × 10 side; a 10 × 10
+ * beam on top. No bottom beam above the floor: one walks through.
+ */
+export function openPortals(info: ModuleInfo): PortalTimber[] {
+  if (info.open) return [];
+  const clear = info.heights.clearM;
+  const of = (s: Side) => info.sides.find((x) => x.side === s)!;
+  const free = (s: SideInfo) => !!s.roofEdge || (s.exterior && !hasWall(s.type));
+  const out = new Map<string, PortalTimber>();
+  for (const s of info.sides) {
+    if (!free(s)) continue;
+    const along = s.side === "north" || s.side === "south";
+    const [a, b] = along ? [of("west"), of("east")] : [of("north"), of("south")];
+    const inset = frameInset(s);
+    const [d0, d1] = s.side === "north" || s.side === "west" ? [inset, inset + FRAME_D] : [M - inset - FRAME_D, M - inset];
+    const add = (kind: PortalTimber["kind"], u0: number, u1: number, y0: number, hidden: boolean) => {
+      const t = along ? { kind, x0: u0, x1: u1, z0: d0, z1: d1, y0, y1: clear, hidden } : { kind, x0: d0, x1: d1, z0: u0, z1: u1, y0, y1: clear, hidden };
+      out.set([kind, t.x0, t.x1, t.z0, t.z1].map((v) => (typeof v === "number" ? v.toFixed(3) : v)).join(), t);
+    };
+    const start = frameInset(a) + POST, end = M - frameInset(b) - POST;
+    // at the house the post stands inside its wall
+    const [ha, hb] = [a, b].map((n) => !free(n) && n.role !== "open");
+    add("post", start - POST, start, 0, ha);
+    add("post", end, end + POST, 0, hb);
+    add("frame", start, start + MEMBER_W, 0, ha);
+    add("frame", end - MEMBER_W, end, 0, hb);
+    add("frame", start + MEMBER_W, end - MEMBER_W, clear - FRAME_D, false);
+  }
+  return [...out.values()];
+}
+
+/** What of them shows in plan: posts and frame sides standing free, not the beam above. */
+export const portalPlan = (info: ModuleInfo) => openPortals(info).filter((t) => !t.hidden && t.y0 === 0);
 
 export function buildFrame(info: ModuleInfo): Member[] {
   const out: Member[] = [];
@@ -56,10 +96,10 @@ export function buildFrame(info: ModuleInfo): Member[] {
   const iN = frameInset(side("north")), iS = frameInset(side("south"));
   const iW = frameInset(side("west")), iE = frameInset(side("east"));
 
-  // posts at the four nodes, from the floor underside up into the roof
+  // posts at the four nodes, from the floor underside up into the roof (a deck without a roof: only the floor)
   const [x0, x1, z0, z1] = [iW, M - iE - POST, iN, M - iS - POST];
   for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) {
-    box("post", x, 0, z, x + POST, topWall + ROOF_JOIST_H, z + POST);
+    box("post", x, 0, z, x + POST, info.open ? FLOOR_JOIST_H : topWall + ROOF_JOIST_H, z + POST);
   }
 
   // floor cassette and flat roof: rim beams between posts + joists + deck
@@ -84,8 +124,10 @@ export function buildFrame(info: ModuleInfo): Member[] {
     box("board", edge("west", 0), topWall + ROOF_JOIST_H, edge("north", 0), M - edge("east", 0), topWall + ROOF_JOIST_H + 0.018, M - edge("south", 0));
   }
 
+  for (const t of openPortals(info)) if (t.kind === "frame") box("frame", t.x0, topFloor + t.y0, t.z0, t.x1, topFloor + t.y1, t.z1);
+
   for (const s of info.sides) {
-    if (!s.draws || !hasWall(s.type)) continue; // open side / neighbour's shared wall: posts and ring beams only
+    if (!s.draws || !hasWall(s.type)) continue; // open joint / neighbour's shared wall: posts and ring beams only
     const along = s.side === "north" || s.side === "south";
     const start = (along ? iW : iN) + POST;
     const L = M - (along ? iE : iS) - POST - start;

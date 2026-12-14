@@ -30,9 +30,9 @@ export function costLines(inp: PackageInputs, modules: ModuleConfig[]): { lines:
     { label: `${n === 1 ? "Modul" : `${n} module`} prefabricat${n === 1 ? "" : "e"}, finisaj ${FINISH_RO[finish.id] ?? finish.id} (${eurRo(finish.pricePerModule)} / modul)`, eur: n * finish.pricePerModule },
   ];
   const terraces = (k: number, what: string, each: number) => {
-    if (k) lines.push({ label: `${k === 1 ? "Terasă" : `${k} terase`} ${what} (${eurRo(each)} / terasă)`, eur: k * each });
+    if (k) lines.push({ label: `${k === 1 ? "Terasă" : `${k} terase`} ${what} (${eurRo(each)} / buc.)`, eur: k * each });
   };
-  terraces(covered, "cu acoperiș", finish.terraceCovered);
+  terraces(covered, "cu acoperiș / foișor", finish.terraceCovered);
   terraces(open, "fără acoperiș", finish.terraceOpen);
   if (c.sharedWallDiscount) lines.push({ label: "Reducere pentru pereții comuni între module", eur: -c.sharedWallDiscount });
   if (c.wallUpgradeCost + c.thicknessUpgradeCost) lines.push({ label: "Pereți cu ferestre / uși și grosimi alese", eur: c.wallUpgradeCost + c.thicknessUpgradeCost });

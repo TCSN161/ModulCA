@@ -36,7 +36,7 @@ import { getPreset, fallbackPreset } from "./layouts";
 import { withInteriorWall, joinModules as joinRooms, separateModules as separateRooms } from "./rooms";
 import { upgradeAutomaticWalls } from "./defaultLayout";
 import { footprint, pricedSides } from "./sharedWalls";
-import { basePriceOf, isTerrace } from "./terraceRoof";
+import { basePriceOf, pricedWithoutWalls } from "./terraceRoof";
 
 /**
  * Bump this when the localStorage schema changes.
@@ -326,8 +326,8 @@ export function computeDesignStats(modules: ModuleConfig[], finishLevel: string)
   // footprint() counts closed rooms only; open ones (terrace, gazebo) add their own clear floor
   const floorArea = Math.round((fp.usableArea + modules.filter((m) => isOutdoor(m.moduleType)).length * MODULE_INTERIOR_AREA) * 100) / 100;
   const usableArea = totalModules * 7;
-  // a terrace's price already has no walls: no joint or missing-wall reduction on top
-  const sharedWalls = countSharedWalls(modules.filter((m) => !isTerrace(m.moduleType)));
+  // a terrace's or gazebo's price already has no walls: no joint or missing-wall reduction on top
+  const sharedWalls = countSharedWalls(modules.filter((m) => !pricedWithoutWalls(m.moduleType)));
   const finish = FINISH_LEVELS.find((f) => f.id === finishLevel) || FINISH_LEVELS[1];
   const moduleCost = modules.reduce((sum, m) => sum + basePriceOf(m, finish), 0);
   const sharedWallDiscount = sharedWalls * SHARED_WALL_DISCOUNT;
@@ -398,7 +398,7 @@ function computeWallUpgradeCost(modules: ModuleConfig[]): number {
   // 5.33: one price per wall: an interior door written on both modules is one door
   let cost = 0;
   for (const { module, type } of pricedSides(modules)) {
-    if (type !== "none" || !isTerrace(module.moduleType)) cost += WALL_UPGRADE_PRICES[type] ?? 0;
+    if (type !== "none" || !pricedWithoutWalls(module.moduleType)) cost += WALL_UPGRADE_PRICES[type] ?? 0;
   }
   return cost;
 }

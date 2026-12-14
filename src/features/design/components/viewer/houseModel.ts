@@ -152,16 +152,6 @@ export function slabRect(info: ModuleInfo): { x0: number; x1: number; z0: number
   return { x0: cut("west"), x1: M - cut("east"), z0: cut("north"), z1: M - cut("south") };
 }
 
-/** Free corners of an open roofed module, where its posts stand (module metres). Not against a room: its wall is there. */
-export function freeCorners(h: ModuleInfo): [number, number][] {
-  if (h.open) return [];
-  const free = new Set(h.sides.filter((s) => s.roofEdge || (s.role === "exterior" && s.draws && s.type === "none")).map((s) => s.side));
-  const at = { north: POST_AXIS, west: POST_AXIS, south: M - POST_AXIS, east: M - POST_AXIS };
-  return ([["north", "west"], ["north", "east"], ["south", "west"], ["south", "east"]] as const)
-    .filter(([a, b]) => free.has(a) && free.has(b)).map(([a, b]) => [at[b], at[a]]);
-}
-const POST_AXIS = 0.1;
-
 export interface HouseBounds { minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number }
 
 export function houseBounds(house: ModuleInfo[]): HouseBounds {

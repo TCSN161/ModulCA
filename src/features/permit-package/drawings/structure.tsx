@@ -10,6 +10,7 @@
  */
 import { cellKey } from "@/features/design/houseWalls";
 import type { ModuleConfig, WallSide } from "@/features/design/store";
+import { isUncovered } from "@/features/design/terraceRoof";
 import { MODULE_EXT_M } from "../projectData";
 import { gridBox, moduleXY, PITCH_M, SHARED_AXIS_M, WALL_M } from "./geometry";
 import { SHARED_WALL_BANDS, wallBandsFit, type Band } from "./layers";
@@ -239,6 +240,16 @@ export function HousePlan({ modules, at, wallAt, openings }: {
       return { m, ps, side, ext, frame, at: wallAt(m, side), bands: bandsWithFrameAt(ext ? wallBandsFit() : SHARED_WALL_BANDS, frame.at), key: `${m.row},${m.col},${side}` };
     });
   });
+  // an open side under a roof has its frame too: one 5 × 10 side on each post (Costin, 15 Dec 2026)
+  const portals = modules.filter((m) => !isUncovered(m)).flatMap((m) => {
+    const { walls: w } = all.get(cellKey(m.row, m.col))!;
+    return (Object.keys(ENDS) as WallSide[]).filter((s) => w[s].role === "exterior" && w[s].draws && w[s].type === "none").flatMap((side) => {
+      const f = wallFrameOf(lines, m, b, side);
+      return [f.span[0], f.span[1] - FRAME_SIDE_M].map((s0): { at: At; key: string; t: Timber } => ({
+        at: wallAt(m, side), key: `o${m.row},${m.col},${side},${s0}`, t: { s0, s1: s0 + FRAME_SIDE_M, d0: f.at, d1: f.at + POST_M, kind: "frame" },
+      }));
+    });
+  });
   const line = (a: Pt, z: Pt, k: string) => <line key={k} x1={a[0]} y1={a[1]} x2={z[0]} y2={z[1]} stroke="#000" strokeWidth={LW.cut} />;
   const P = MODULE_EXT_M;
   return (
@@ -264,6 +275,7 @@ export function HousePlan({ modules, at, wallAt, openings }: {
         });
       })}
       {walls.flatMap((w) => wallTimbers(w.bands, ...w.frame.span, openings(w.m, w.side)).map((t, i) => <TimberMark key={`${w.key}${i}`} at={w.at} t={t} />))}
+      {portals.map((o) => <TimberMark key={o.key} at={o.at} t={o.t} />)}
       {framePosts(modules).map((q, i) => (
         <TimberMark key={`p${i}`} at={(x, y) => at(q.x + x, q.y + y)} t={{ s0: -POST_M / 2, s1: POST_M / 2, d0: -POST_M / 2, d1: POST_M / 2, kind: "post" }} />
       ))}

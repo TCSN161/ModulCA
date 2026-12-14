@@ -7,6 +7,7 @@ import {
 } from "../drawingConstants";
 import { defaultDoor, doorCentreM, type Door } from "../../../door";
 import type { WallConfigs } from "../../../store";
+import PortalView from "./PortalView";
 import type { ModuleCover } from "../../../terraceRoof";
 
 interface FrontElevationProps {
@@ -29,7 +30,6 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
   const slabH = FLOOR_SLAB * hScale;
   const roofH = 22;
   const parapetH = 8;
-  const postW = 120 * elvS;
 
   // Front elevation shows the SOUTH wall
   const southWall = wallConfigs?.south ?? "solid";
@@ -69,9 +69,7 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
         width={ew} height={wallH + slabH}
         fill="none" stroke="#000" strokeWidth="2"
       />}
-      {cover === "posts" && [elvX, elvX + ew - postW].map((x) => (
-        <rect key={x} data-testid="terrace-post" x={x} y={baseElv - slabH - wallH} width={postW} height={wallH} fill="#E3C9A1" stroke="#000" strokeWidth="1.2" />
-      ))}
+      {cover === "posts" && <PortalView x={elvX} y={baseElv - slabH - wallH} width={ew} height={wallH} mm={elvS} mmV={hScale} />}
 
       {cover !== "walls" ? null : isOpenSouth ? (
         /* Open/shared south wall */

@@ -6,6 +6,7 @@ import {
   type WallMat,
   type Preset,
 } from "../drawingConstants";
+import type { PortalTimber } from "../../viewer/frameModel";
 import type { WallConfigs, WallSide, WallType } from "../../../store";
 import type { Door } from "../../../door";
 import { DoorTechSvg } from "../../shared/DoorPlanSvg";
@@ -21,6 +22,8 @@ interface FloorPlanProps {
   doors?: Partial<Record<WallSide, Door>>;
   moduleTypeLabel?: string;
   moduleLabel?: string;
+  /** Posts and frame sides of the open sides (frameModel.ts portalPlan). */
+  portal?: PortalTimber[];
 }
 
 export default function FloorPlanDrawing({
@@ -33,6 +36,7 @@ export default function FloorPlanDrawing({
   doors,
   moduleTypeLabel,
   moduleLabel,
+  portal = [],
 }: FloorPlanProps) {
   const S = 550 / 3000;
   const fpX = (800 - EXT * S) / 2;
@@ -86,6 +90,10 @@ export default function FloorPlanDrawing({
       <rect x={fpX + wt} y={fpY + wt} width={w - wt * 2} height={w - wt * 2} fill="url(#fp-floor-tile)" />
 
       {/* ─── WALLS — driven by wallConfigs ─── */}
+      {portal.map((t) => (
+        <rect key={`${t.kind}-${t.x0}-${t.z0}`} data-testid="portal-timber" x={fpX + t.x0 * 1000 * S} y={fpY + t.z0 * 1000 * S} width={(t.x1 - t.x0) * 1000 * S} height={(t.z1 - t.z0) * 1000 * S}
+          fill={t.kind === "post" ? "#000" : "#999"} stroke="#000" strokeWidth="0.6" />
+      ))}
       {/* NORTH wall */}
       <WallSegment2D
         wallType={north}

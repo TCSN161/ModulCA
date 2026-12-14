@@ -57,11 +57,12 @@ describe("houseModel", () => {
 });
 
 describe("frameModel", () => {
-  it("draws no wall members on open sides, only posts and ring beams", () => {
+  it("an open façade has its frame (sides and top beam) but no panels; an open joint only posts and ring beams", () => {
     const [info] = buildHouse([mod(0, 0, { wallConfigs: { north: "none", south: "shared", east: "none", west: "none" } })]);
     const frame = buildFrame(info);
     expect(frame.filter((m) => m.kind === "post")).toHaveLength(4);
-    expect(frame.some((m) => m.kind === "frame" || m.kind === "stud" || m.kind === "batten")).toBe(false);
+    expect(frame.filter((m) => m.kind === "frame")).toHaveLength(12); // four open façades × (2 sides + beam)
+    expect(frame.some((m) => m.kind === "stud" || m.kind === "batten")).toBe(false);
   });
 
   it("keeps 2.60 m between posts and nothing across the door", () => {
