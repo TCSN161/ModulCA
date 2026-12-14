@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "next-intl";
+import type { Locale } from "@/i18n/config";
+import { QUIZ_UI as T } from "../i18n";
 import { useQuizStore } from "../store";
 
-/** The PDF library (about 124 KB) is downloaded only when somebody asks for the PDF. */
+/** The PDF library is large: it is downloaded only when somebody asks for the PDF. */
 export function ProfilePdfButton() {
+  const lang = useLocale() as Locale;
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
 
   const download = async () => {
@@ -13,7 +17,7 @@ export function ProfilePdfButton() {
     setState("busy");
     try {
       const { exportQuizProfilePdf } = await import("../exportPdf");
-      exportQuizProfilePdf(profile);
+      await exportQuizProfilePdf(profile, lang);
       setState("idle");
     } catch {
       setState("failed");
@@ -30,7 +34,7 @@ export function ProfilePdfButton() {
         <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
       </svg>
       <span aria-live="polite">
-        {state === "busy" ? "Preparing PDF…" : state === "failed" ? "Download failed. Try again" : "Download PDF"}
+        {state === "busy" ? T.pdfBusy[lang] : state === "failed" ? T.pdfFailed[lang] : T.pdf[lang]}
       </span>
     </button>
   );
