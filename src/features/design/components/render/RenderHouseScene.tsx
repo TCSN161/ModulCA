@@ -21,9 +21,9 @@ import { Rooms } from "../viewer/layers/Rooms";
 import { useWASD } from "../visualize/scene/useWASD";
 import type { SiteLayout } from "@/features/site-layout/types";
 import Garden3D from "@/features/site-layout/components/Garden3D";
-import { gardenBounds, gardenPose } from "./gardenView";
-import { computeCameraPose, focalToVerticalFov, type CameraPose, type CameraPreset } from "./cameraPresets";
-import { ViewportRig, orbitPropsFor, type SceneCapture } from "./ViewportRig";
+import { gardenBounds, gardenEyePose, gardenPose } from "./gardenView";
+import { computeCameraPose, eyeRange, focalToVerticalFov, isGardenCamera, type CameraPose, type CameraPreset } from "./cameraPresets";
+import { EyeHeightRig, ViewportRig, orbitPropsFor, type SceneCapture } from "./ViewportRig";
 import { ScaleFigures } from "./ScaleFigures";
 import { NightLights } from "./NightLights";
 
@@ -43,7 +43,10 @@ export interface RenderHouseSceneProps {
   modules: ModuleConfig[];
   camera: CameraPreset;
   focalMm: number;
-  /** Camera "garden": the sketch around the whole house. */
+  /** Eye height above the floor (inside) or the ground (outside), m. */
+  eyeM?: number;
+  onEyeChange?: (m: number) => void;
+  /** Garden cameras: the sketch around the whole house. */
   garden?: SiteLayout | null;
   lighting?: PreviewLighting;
   showPlants?: boolean;
@@ -51,7 +54,7 @@ export interface RenderHouseSceneProps {
   onReady?: (capture: SceneCapture) => void;
 }
 
-function Scene({ modules, camera, focalMm, garden = null, lighting = "daylight", showPlants = false, showPeople = false, onReady }: RenderHouseSceneProps) {
+function Scene({ modules, camera, focalMm, eyeM, onEyeChange, garden = null, lighting = "daylight", showPlants = false, showPeople = false, onReady }: RenderHouseSceneProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const orbitRef = useRef<any>(null);
   useWASD(orbitRef);
@@ -61,13 +64,13 @@ function Scene({ modules, camera, focalMm, garden = null, lighting = "daylight",
   const b = useMemo(() => houseBounds(house), [house]);
   const room = house.find((h) => h.module.row === selected?.row && h.module.col === selected?.col) ?? house[0];
 
-  const site = useMemo(() => (camera === "garden" && garden ? gardenBounds(b, garden) : null), [camera, garden, b]);
+  const site = useMemo(() => (isGardenCamera(camera) && garden ? gardenBounds(b, garden) : null), [camera, garden, b]);
 
   const rig = useMemo((): { pose: CameraPose; key: string } => {
-    if (camera === "garden") {
+    if (isGardenCamera(camera)) {
       return garden
-        ? { pose: gardenPose(b, garden), key: `garden-${garden.style}-${JSON.stringify(gardenBounds(b, garden))}` }
-        : { pose: computeCameraPose("exterior", b), key: "garden-none" };
+        ? { pose: camera === "garden" ? gardenPose(b, garden) : gardenEyePose(b, garden), key: `${camera}-${garden.style}-${JSON.stringify(gardenBounds(b, garden))}` }
+        : { pose: computeCameraPose("exterior", b), key: `${camera}-none` };
     }
     const roomBounds = room ? { minX: room.x, maxX: room.x + M, minZ: room.z, maxZ: room.z + M } : b;
     const pose = computeCameraPose(camera, b, roomBounds);
@@ -106,7 +109,7 @@ function Scene({ modules, camera, focalMm, garden = null, lighting = "daylight",
         shadow-bias={-0.0002}
         shadow-normalBias={0.03}
       />
-      {l.lamp > 0 && <NightLights house={house} garden={site ? garden : null} strength={l.lamp} glow={camera === "exterior" || camera === "garden"} />}
+      {l.lamp > 0 && <NightLights house={house} garden={site ? garden : null} strength={l.lamp} glow={camera === "exterior" || isGardenCamera(camera)} />}
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, site ? -0.03 : -0.01, cz]} receiveShadow>
         <planeGeometry args={[400, 400]} />
@@ -137,6 +140,9 @@ function Scene({ modules, camera, focalMm, garden = null, lighting = "daylight",
         sphere={{ center: [cx, (b.minY + b.maxY) / 2, cz], radius: Math.hypot(area.maxX - area.minX, b.maxY - b.minY, area.maxZ - area.minZ) / 2 + 0.5 }}
         onReady={onReady}
       />
+      {eyeM !== undefined && eyeRange(camera) && (
+        <EyeHeightRig eyeM={eyeM} floorM={camera === "interior" && room ? room.heights.floorTopM : 0} lookAlong={rig.pose.firstPerson} poseKey={rig.key} onChange={onEyeChange} />
+      )}
     </>
   );
 }

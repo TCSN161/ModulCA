@@ -5,8 +5,8 @@ import { generateSite } from "@/features/site-layout/generate";
 import { withDefaultWalls } from "@/features/site-layout/testDesigns";
 import { EXTRA_IDS, GARDEN_STYLES } from "@/features/site-layout/types";
 import { buildHouse, houseBounds } from "../viewer/houseModel";
-import { focalToVerticalFov, PRESET_FOCAL_MM } from "./cameraPresets";
-import { gardenPose, gardenWords } from "./gardenView";
+import { EYE_HEIGHT, eyeRange, focalToVerticalFov, PRESET_FOCAL_MM } from "./cameraPresets";
+import { gardenEyePose, gardenPose, gardenWords } from "./gardenView";
 import { PROMPT_TEMPLATES } from "./renderConstants";
 import { buildViewPrompt, IMG2IMG_PROMPT_MAX } from "./viewPrompt";
 
@@ -31,6 +31,49 @@ describe("garden view", () => {
       });
     }
   }
+
+  for (const [name, modules, polygon] of [["annex", annex, []], ["house", home, []], ["house on a large plot", home, big]] as const) {
+    for (const style of GARDEN_STYLES) {
+      it(`${name}, ${style}: a person in the garden sees the whole building, not from inside a tree or a wall`, () => {
+        const site = generateSite({ modules, polygon: [...polygon], rotationDeg: 0 }, style, EXTRA_IDS)!;
+        const b = houseBounds(buildHouse(modules));
+        const { position: [x, y, z], target } = gardenEyePose(b, site);
+        expect(y).toBe(EYE_HEIGHT);
+        expect(x > b.minX - 1 && x < b.maxX + 1 && z > b.minZ - 1 && z < b.maxZ + 1).toBe(false);
+        for (const p of site.plants) expect(Math.hypot(p.at[0] - x, p.at[1] - z), p.kind).toBeGreaterThan(p.r);
+        const cam = new PerspectiveCamera(focalToVerticalFov(PRESET_FOCAL_MM["garden-eye"]), 16 / 9, 0.05, 300);
+        cam.position.set(x, y, z);
+        cam.lookAt(...target);
+        cam.updateMatrixWorld(true);
+        for (const bx of [b.minX, b.maxX]) for (const bz of [b.minZ, b.maxZ]) for (const by of [0, b.maxY]) {
+          const p = new Vector3(bx, by, bz).project(cam);
+          expect(Math.abs(p.x)).toBeLessThan(1);
+          expect(Math.abs(p.y)).toBeLessThan(1);
+        }
+      });
+    }
+  }
+
+  it("the eye-level prompt names the garden, says when the eye is raised, and fits the limit", () => {
+    for (const style of GARDEN_STYLES) {
+      const garden = gardenWords(generateSite({ modules: home, polygon: [], rotationDeg: 0 }, style, EXTRA_IDS)!);
+      const p = (raised: boolean) => buildViewPrompt({ view: "garden-eye", raised, moduleLabels: ["Living room", "Kitchen", "Bedroom"], styleName: "Scandinavian Minimalism", lighting: "daylight", garden });
+      expect(p(false)).toContain("eye-level view");
+      expect(p(true)).toContain("slightly elevated view");
+      for (const r of [true, false]) expect(p(r).slice(0, IMG2IMG_PROMPT_MAX), style).toContain("without any text or lettering");
+    }
+  });
+
+  it("eye height can be set for the views of a person, under the ceiling inside", () => {
+    expect(eyeRange("overview")).toBeNull();
+    expect(eyeRange("garden")).toBeNull();
+    expect(eyeRange("garden-eye")).toEqual({ min: 1.6, max: 6 });
+    for (const clear of [1.9, 2.2, 2.4, 2.7]) {
+      const r = eyeRange("interior", clear)!;
+      expect(r.max).toBeLessThan(clear - 0.1);
+      expect(r.max).toBeGreaterThanOrEqual(EYE_HEIGHT);
+    }
+  });
 
   it("names the recommended elements that are drawn and still fits the limit in every style", () => {
     for (const style of GARDEN_STYLES) for (const modules of [annex, home]) {

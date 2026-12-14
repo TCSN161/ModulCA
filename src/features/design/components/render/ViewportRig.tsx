@@ -8,8 +8,8 @@
  * once), applies the field of view, and registers the capture functions:
  * RGB frame + linear depth map of exactly the same camera.
  */
-import { useEffect } from "react";
-import { useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, type Vector3 } from "three";
 import type { CameraPose } from "./cameraPresets";
 import { captureDepthPng, captureRgbPng } from "./depthCapture";
@@ -64,6 +64,49 @@ export function ViewportRig({ pose, poseKey, fovDeg, sphere, onReady }: Viewport
       depth: () => captureDepthPng(gl, scene, camera, [cx, cy, cz], r),
     });
   }, [gl, scene, camera, cx, cy, cz, r, onReady]);
+
+  return null;
+}
+
+/**
+ * Height of the eye, set by the slider in Render. The camera moves only when the
+ * slider moves; when the user changes the height in the view (dragging, Q / E)
+ * the new value goes back to the slider once the camera rests.
+ */
+export function EyeHeightRig({ eyeM, floorM, lookAlong, poseKey, onChange }: {
+  eyeM: number;
+  floorM: number;
+  /** Inside: the look direction stays; outside the camera keeps looking at the house. */
+  lookAlong: boolean;
+  poseKey: string;
+  onChange?: (m: number) => void;
+}) {
+  const get = useThree((s) => s.get);
+  const controls = useThree((s) => s.controls);
+  const reported = useRef<number | null>(null);
+  const lastY = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (reported.current !== null && Math.abs(reported.current - eyeM) < 1e-6) { reported.current = null; return; }
+    const { camera } = get();
+    const c = controls as unknown as { target?: Vector3; update?: () => void } | null;
+    const dy = floorM + eyeM - camera.position.y;
+    if (Math.abs(dy) < 1e-4) return;
+    camera.position.y += dy;
+    if (lookAlong) c?.target?.setY(c.target.y + dy);
+    c?.update?.();
+    lastY.current = null;
+  }, [eyeM, floorM, lookAlong, poseKey, controls, get]);
+
+  useFrame(() => {
+    const y = get().camera.position.y;
+    const still = lastY.current !== null && Math.abs(lastY.current - y) < 1e-4;
+    lastY.current = y;
+    const now = Math.round((y - floorM) * 20) / 20;
+    if (!still || Math.abs(now - eyeM) < 0.045 || reported.current === now) return;
+    reported.current = now;
+    onChange?.(now);
+  });
 
   return null;
 }

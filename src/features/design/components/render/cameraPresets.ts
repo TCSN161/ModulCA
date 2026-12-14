@@ -8,8 +8,9 @@
  */
 
 export type HousePreset = "overview" | "exterior" | "interior";
-/** "garden" (1.08): the whole house in its garden sketch, see gardenView.ts. */
-export type CameraPreset = HousePreset | "garden";
+/** "garden" / "garden-eye" (1.08): the whole house in its garden sketch, from above / from a person in the garden (gardenView.ts). */
+export type CameraPreset = HousePreset | "garden" | "garden-eye";
+export const isGardenCamera = (c: CameraPreset): c is "garden" | "garden-eye" => c === "garden" || c === "garden-eye";
 export type Vec3 = [number, number, number];
 
 export interface FootprintBounds {
@@ -25,6 +26,15 @@ export interface CameraPose {
 }
 
 export const EYE_HEIGHT = 1.6;
+/**
+ * Eye height the user can set (slider in Render): above the floor inside, above
+ * the ground outside. null = a view from above, where it has no meaning.
+ */
+export function eyeRange(camera: CameraPreset, clearM = 2.7): { min: number; max: number } | null {
+  if (camera === "interior") return { min: 0.6, max: Math.floor((clearM - 0.15) * 20) / 20 };
+  return camera === "exterior" || camera === "garden-eye" ? { min: EYE_HEIGHT, max: 6 } : null;
+}
+
 export const WALL_HEIGHT_M = 2.7;
 /** Interior wall face inset from the module edge (0.3 m walls). */
 const WALL_INSET = 0.3;
@@ -35,6 +45,7 @@ export const PRESET_FOCAL_MM: Record<CameraPreset, number> = {
   exterior: 28,
   interior: 18,
   garden: 35,
+  "garden-eye": 28,
 };
 
 export const FOCAL_MIN_MM = 16;
@@ -54,6 +65,7 @@ export const PRESET_LABELS: Record<CameraPreset, { ro: string; en: string }> = {
   exterior: { ro: "Exterior (ochi)", en: "Eye-level exterior" },
   interior: { ro: "Interior (persoana I)", en: "Interior first-person" },
   garden: { ro: "Cu grădina", en: "With garden" },
+  "garden-eye": { ro: "Din grădină, la nivelul ochilor", en: "Eye-level garden" },
 };
 
 export function boundsCenter(b: FootprintBounds): { cx: number; cz: number; span: number } {

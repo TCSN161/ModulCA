@@ -3,7 +3,7 @@
  * garden sketch (5.38), seen from above. Pure maths and text.
  */
 import type { ExtraId, GardenStyle, SiteLayout } from "@/features/site-layout/types";
-import { boundsCenter, type CameraPose, type FootprintBounds } from "./cameraPresets";
+import { boundsCenter, EYE_HEIGHT, type CameraPose, type FootprintBounds } from "./cameraPresets";
 
 /** Garden shown at most this far around the house, m: on a large plot the house must stay readable. */
 const AROUND_MAX = 9;
@@ -26,6 +26,52 @@ export function gardenPose(house: FootprintBounds, layout: SiteLayout): CameraPo
   const sx = out[0] < 0 ? -1 : 1, sz = out[1] < 0 ? -1 : 1;
   const d = span * 0.9 + 2.5;
   return { position: [cx + sx * d * 0.55, d * 0.62, cz + sz * d * 0.75], target: [cx, 0.8, cz], firstPerson: false };
+}
+
+type V = [number, number];
+/** Distance from p to the segment a–b. */
+function toSegment(p: V, a: V, b: V): number {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dz);
+}
+const side = (a: V, b: V, c: V) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+const crosses = (a: V, b: V, c: V, d: V) => side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
+
+/**
+ * What a person standing in the garden sees: eyes at 1.60 m, on the side of the
+ * entrances, where trees and screens hide the house least. The spot is tried on
+ * an arc, so it is the same for the same garden.
+ */
+export function gardenEyePose(house: FootprintBounds, layout: SiteLayout): CameraPose {
+  const { cx, cz, span } = boundsCenter(house);
+  const out = layout.exits.reduce((s, e) => [s[0] + e.out[0], s[1] + e.out[1]], [0, 0]);
+  const front = Math.atan2(out[1] || (out[0] ? 0 : 1), out[0]);
+  // the two corners and the middle of the house, seen from the spot
+  const looks = (a: number): V[] => [-0.4, 0, 0.4].map((k) => [cx - Math.sin(a) * span * k, cz + Math.cos(a) * span * k]);
+  const g = gardenBounds(house, layout);
+  let best: { cost: number; at: V } | null = null;
+  for (const far of [0, 1, 2]) for (const turn of [35, -35, 20, -20, 50, -50, 5, -5, 65, -65]) {
+    const a = front + (turn * Math.PI) / 180, d = span * 1.15 + 3.2 + far;
+    const at: V = [cx + Math.cos(a) * d, cz + Math.sin(a) * d];
+    let cost = Math.abs(Math.abs(turn) - 35) / 100 + far * 0.15;
+    if (at[0] < g.minX || at[0] > g.maxX || at[1] < g.minZ || at[1] > g.maxZ) cost += 0.5;
+    for (const p of layout.plants) {
+      if (Math.hypot(p.at[0] - at[0], p.at[1] - at[1]) < p.r + 0.6) cost += 10; // standing in the leaves
+      if (p.h > 1.2) for (const l of looks(a)) if (toSegment(p.at, at, l) < p.r * 0.8) cost += 1;
+    }
+    for (const b of layout.barriers) {
+      if (toSegment(at, b.a, b.b) < 0.6) cost += 10;
+      if (b.h > 1.2) for (const l of looks(a)) if (crosses(at, l, b.a, b.b)) cost += 1.5;
+    }
+    for (const i of layout.items) {
+      const r = Math.hypot(i.w, i.d) / 2;
+      if (Math.hypot(i.at[0] - at[0], i.at[1] - at[1]) < r + 0.4) cost += 4;
+      if (i.kind === "pergola") for (const l of looks(a)) if (toSegment(i.at, at, l) < r * 0.7) cost += 0.5;
+    }
+    if (!best || cost < best.cost - 1e-9) best = { cost, at };
+  }
+  return { position: [best!.at[0], EYE_HEIGHT, best!.at[1]], target: [cx, 1.3, cz], firstPerson: false };
 }
 
 const STYLE_WORDS: Record<GardenStyle, string> = {

@@ -96,7 +96,7 @@ export interface SavedRender {
   /** Engines that failed before `engine` answered (BUG-ST29) */
   fallbackFrom?: string[];
   /** 3D camera of a "Randează ce vezi" render: preset, lens (mm), single/all modules (5.03-A) */
-  view?: { camera: "overview" | "exterior" | "interior" | "garden"; focalMm: number; viewMode: "single" | "all" };
+  view?: { camera: "overview" | "exterior" | "interior" | "garden" | "garden-eye"; focalMm: number; viewMode: "single" | "all" };
 }
 
 export interface WallConfigs {

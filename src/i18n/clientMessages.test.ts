@@ -51,5 +51,5 @@ describe("texts sent to the browser", () => {
       if (!group || (SERVER_ONLY as readonly string[]).includes(group) || (parts && !parts.includes(part))) bad.push(`${path.relative(SRC, f)}: ${m[1] ?? "(all)"}`);
     }
     expect(bad).toEqual([]);
-  });
+  }, 30_000); // reads all source files: slow on a busy PC
 });

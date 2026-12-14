@@ -7,7 +7,7 @@
  * tell the engine to keep the camera and geometry, then add the user's style.
  */
 
-export type RenderView = "overview" | "exterior" | "interior" | "garden" | "upload";
+export type RenderView = "overview" | "exterior" | "interior" | "garden" | "garden-eye" | "upload";
 
 export interface ViewPromptInput {
   view: RenderView;
@@ -19,6 +19,8 @@ export interface ViewPromptInput {
   lighting: string;
   /** Garden view: what the sketch shows (gardenWords). */
   garden?: string;
+  /** Outside, the eye was raised well above a person's height. */
+  raised?: boolean;
   /** Finish details for interior views, e.g. "oak flooring", "white walls". */
   finishes?: string[];
   /** People / plants / other extras. */
@@ -56,11 +58,13 @@ export function viewSentence(i: ViewPromptInput): string {
         ? `Turn this 3D cutaway axonometric of ${house} into a photorealistic architectural cutaway render, seen from above at the same angle. Keep the exact camera, the outer walls cut at the same height, every window and door opening and every furniture position.`
         : `Turn this 3D cutaway axonometric of a ${room} module into a photorealistic architectural cutaway render, seen from above at the same angle. Keep the exact camera, the walls, every window and door opening and every furniture position.`;
     case "exterior":
-      return `Turn this 3D eye-level exterior view of ${house} into a photorealistic architectural exterior photograph. Keep the exact camera, the building volume, every window and door opening.`;
+      return `Turn this 3D ${i.raised ? "slightly elevated" : "eye-level"} exterior view of ${house} into a photorealistic architectural exterior photograph. Keep the exact camera, the building volume, every window and door opening.`;
     case "interior":
       return `Turn this 3D view of a ${room} into a photoreal interior render; keep the exact camera, walls, openings and furniture positions.`;
     case "garden":
       return `Turn this 3D bird's-eye view of ${house} in its garden into a photorealistic aerial architectural photograph. Keep the exact camera and the place, size and shape of the building, flat roof, openings, paths and plants. ${i.garden ? `A ${i.garden}. ` : ""}Realistic plants and lawn, no other buildings, without any text or lettering.`;
+    case "garden-eye":
+      return `Turn this 3D ${i.raised ? "slightly elevated" : "eye-level"} view of ${house} seen from its garden into a photorealistic architectural photograph. Keep the exact camera and the place, size and shape of the building, flat roof, openings, paths and plants. ${i.garden ? `A ${i.garden}. ` : ""}Realistic plants and lawn, no other buildings, without any text or lettering.`;
     case "upload":
       return "Turn this image into a photorealistic architectural render; keep the exact camera, the walls, every opening and every furniture position.";
   }
