@@ -1,6 +1,6 @@
 /** 6.05 — texts of the contact, quote, newsletter and feedback forms (RO + EN + NL). */
 import type { Locale } from "@/i18n/config";
-import type { LeadTopic } from "./schema";
+import type { LeadTopic } from "./topics";
 
 type T = Record<Locale, string>;
 

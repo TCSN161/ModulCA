@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import type { Locale } from "@/i18n/config";
 import { sendLead, sendSubscribe, type SendOutcome } from "../client";
 import { LEADS_UI as T, TOPIC_UI } from "../i18n";
-import { LEAD_TOPICS, type LeadTopic } from "../schema";
+import { LEAD_TOPICS, type LeadTopic } from "../topics";
 import { Field, Honeypot, inputCls, NewsConsent, NewsResult, PrivacyNote, SendError, TextField } from "./fields";
 
 /** 6.05 — the form of /contact. */
