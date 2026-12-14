@@ -39,6 +39,11 @@ export const DIMS = {
   bedW: dim(1, OWN), vegW: dim(1.2, OWN + " (reachable from both sides)"), vegL: dim(2.4, OWN), vegGap: dim(0.6, OWN),
   play: dim(4, OWN), sandpit: dim(1.6, OWN),
   lightEvery: dim(4, OWN), lightH: dim(0.6, OWN),
+  // 5.39: recommended elements (extras.ts)
+  deckW: dim(2.8, OWN + " (one module wall, 3.00, less a margin)"), deckD: dim(2.4, OWN + " (≥ 2.10 of Neufert p. 155)"),
+  deckMinW: dim(2.1, "Neufert p. 155: smallest side of an open-air area, 2.10"), deckMinD: dim(1.8, OWN + " (bench, small table and a way past)"),
+  pergolaH: dim(2.3, OWN + " (head room, below the 2.50 of the low module)"), pergolaSlat: dim(0.4, OWN),
+  barrel: dim(0.6, OWN + " (garden barrel of about 200 l)"), barrelH: dim(0.9, OWN),
   wallClear: dim(0.3, OWN + " (path edge to a wall it runs along)"),
   /** How far from the house the garden is arranged on a large plot. */
   zone: dim(16, OWN), examplePlotHouseW: dim(22, OWN), examplePlotHouseD: dim(30, OWN),

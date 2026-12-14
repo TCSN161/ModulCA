@@ -24,6 +24,9 @@ import { briefToWizardInput } from "@/features/express/briefToWizardInput";
 import { EMPTY_ANSWERS, normalizeBrief } from "@/features/express/normalize";
 import { pickProducts } from "@/features/express/pickProducts";
 import { PRODUCT_CATALOG } from "@/assets";
+import { generateSite } from "@/features/site-layout/generate";
+import { withDefaultWalls } from "@/features/site-layout/testDesigns";
+import { EXTRA_IDS } from "@/features/site-layout/types";
 import type { ModuleConfig, SavedRender } from "@/features/design/store";
 
 // 1×1 white PNG
@@ -100,6 +103,19 @@ describe("3.08 — RO PDF, costs, captions, fallback", () => {
     expect(raw).toMatch(/\/BaseFont\s*\/[A-Z]{6}\+Inter/);
     expect(raw).not.toMatch(/\/BaseFont\s*\/Helvetica/);
     expect(buf.length).toBeLessThan(500_000);
+  }, 30_000);
+
+  it("5.39: the garden chosen by the user is on the site plan, still one page", async () => {
+    const annex = withDefaultWalls([{ row: 0, col: 0, moduleType: "garden-office" }]);
+    const garden = generateSite({ modules: annex, polygon: [], rotationDeg: 0 }, "natural", EXTRA_IDS);
+    const site = textOf(sitePages(ctx("ro", { modules: annex, garden })));
+    expect(site).toContain("teren exemplu");
+    expect(site).toContain("Schiță orientativă");
+    expect(textOf(sitePages(ctx("ro", { modules: annex })))).not.toContain("Schiță orientativă. Plantele");
+    const p = docProps("ro");
+    const buf = await renderToBuffer(<PresentationDocument {...p} modules={annex} garden={garden} slides={p.slides.filter((s) => s.id === "site")} />);
+    if (process.env.PDF_OUT) writeFileSync(join(process.env.PDF_OUT, "garden-ro.pdf"), buf);
+    expect(pageCount(buf)).toBe(1);
   }, 30_000);
 
   it("ST32: Romanian texts on the cover and cost pages", () => {

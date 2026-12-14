@@ -4,6 +4,7 @@ import { chunk, pageLabel, hasPlot, MODULES_PER_DETAILS_PAGE, ROWS_PER_TABLE_PAG
 import { houseRooms, moduleOpenings } from "../../hooks/openings";
 import { floorPlanDrawing, houseSize } from "../../plan/floorPlan";
 import { planText, siteText } from "../../plan/planTexts";
+import { GARDEN_TEXT as G } from "@/features/site-layout/text";
 import { plotAreaM2, sitePlanDrawing } from "../../plan/sitePlan";
 import { PlanPdf } from "./PlanPdf";
 import { SlidePage } from "./SlidePage";
@@ -98,11 +99,12 @@ export function sitePages(c: PdfCtx): Pages {
       <View style={{ flexDirection: "row", gap: 20 }}>
         <View style={{ width: 460 }}>
           {/* BUG-ST26: preset land has no plot → the house footprint alone */}
-          {plot ? null : <Text style={{ ...s.body, opacity: 0.6, marginBottom: 6 }}>{t("site.noPlot")}</Text>}
+          {plot ? null : <Text style={{ ...s.body, opacity: 0.6, marginBottom: 6 }}>{p.garden ? G.example[t.locale] : t("site.noPlot")}</Text>}
           <View style={SHEET}>
-            <PlanPdf drawing={sitePlanDrawing(p.modules, p.polygon, p.gridRotation ?? 0, siteText(t))} width={448} height={plot ? 370 : 340} />
+            <PlanPdf drawing={sitePlanDrawing(p.modules, p.polygon, p.gridRotation ?? 0, siteText(t), p.garden)} width={448} height={plot ? 370 : 340} />
           </View>
           {plot ? <Text style={{ fontSize: 7, color: theme.text, opacity: 0.6, marginTop: 6 }}>{t("site.sketchNote")}</Text> : null}
+          {p.garden ? <Text style={{ fontSize: 7, color: theme.text, opacity: 0.6, marginTop: 4 }}>{G.note[t.locale]} {G.guess[t.locale]}</Text> : null}
         </View>
         <View style={{ flex: 1 }}>
           {plot ? row(t("site.location"), `${p.mapCenter.lat.toFixed(5)}, ${p.mapCenter.lng.toFixed(5)}`) : null}

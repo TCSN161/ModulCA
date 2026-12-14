@@ -1,6 +1,6 @@
 /** 5.38: words of the garden chooser, RO / EN / NL. */
 import type { LocalText } from "@/features/design/rules/types";
-import type { GardenStyle } from "./types";
+import type { ExtraId, GardenStyle } from "./types";
 
 export const GARDEN_TEXT = {
   title: { ro: "Grădina din jur", en: "The garden around", nl: "De tuin eromheen" },
@@ -28,6 +28,14 @@ export const GARDEN_TEXT = {
     en: "The plot is too tight: some paths or elements are missing from the sketch.",
     nl: "Het perceel is te krap: sommige paden of elementen ontbreken in de schets.",
   },
+  essential: { ro: "Doar esențialul", en: "Only the essentials", nl: "Alleen de basis" },
+  recommended: { ro: "Cu elemente recomandate", en: "With recommended elements", nl: "Met aanbevolen elementen" },
+  noRoom: { ro: "Nu am găsit loc pentru:", en: "No room found for:", nl: "Geen plaats gevonden voor:" },
+  roof: {
+    ro: "Terasa și pergola sunt descoperite și demontabile. Un acoperiș fix se poate aduna la limita de 20 m² pentru anexe.",
+    en: "The deck and the pergola are open and can be taken apart. A fixed roof may count toward the 20 m² limit for annexes.",
+    nl: "Het terras en de pergola zijn open en demonteerbaar. Een vast dak kan meetellen voor de grens van 20 m² voor bijgebouwen.",
+  },
   examplePlot: { ro: "Teren exemplu", en: "Example plot", nl: "Voorbeeldperceel" },
   annex: { ro: "Anexă", en: "Annex", nl: "Bijgebouw" },
 } satisfies Record<string, LocalText>;
@@ -36,6 +44,13 @@ export const STYLE_TEXT: Record<GardenStyle, LocalText> = {
   natural: { ro: "Grădină naturală", en: "Natural garden", nl: "Natuurlijke tuin" },
   modern: { ro: "Grădină modernă", en: "Modern garden", nl: "Moderne tuin" },
   family: { ro: "Grădină de familie", en: "Family garden", nl: "Familietuin" },
+};
+
+export const EXTRA_TEXT: Record<ExtraId, LocalText> = {
+  deck: { ro: "Terasă", en: "Deck", nl: "Terras" },
+  pergola: { ro: "Pergolă", en: "Pergola", nl: "Pergola" },
+  screen: { ro: "Paravan", en: "Privacy screen", nl: "Privacyscherm" },
+  barrel: { ro: "Butoi pentru ploaie", en: "Rain barrel", nl: "Regenton" },
 };
 
 /** One line per style: what is in the sketch. */

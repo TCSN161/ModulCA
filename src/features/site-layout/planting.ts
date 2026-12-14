@@ -5,9 +5,11 @@ import { add, bounds, dist, dot, edges, inside, lerp, noise, perp, rectAt, signe
 import { along } from "./route";
 import type { Area, Plant, PlantKind, Pt } from "./types";
 
-export function plantGarden(g: Draft) {
+/** `screens` = the extra privacy screen (5.39), placed right after the one of the style. */
+export function plantGarden(g: Draft, screens: (g: Draft) => void) {
   if (g.style === "family") { vegBeds(g); playArea(g); }
   screenBehindSeat(g);
+  screens(g);
   borderBeds(g);
   boundary(g);
   if (g.style === "modern") treeRow(g, "tree-small", 4);
@@ -197,7 +199,7 @@ function treeFits(g: Draft, kind: PlantKind, c: Pt, r: number): boolean {
   const trunk = { pts: [c], r: 0.12 };
   return g.board.free(trunk, large ? D.treeLargeToBoundary : D.treeSmallToBoundary, {
     module: large ? D.treeLargeToBuilding : D.treeSmallToBuilding,
-    path: D.treeToPaving, seat: D.treeToPaving, landing: D.treeToPaving, parking: 1, bed: 0.3, play: 0.4, barrier: 0.4, tree: r * 0.9, shrub: null,
+    path: D.treeToPaving, seat: g.extras?.includes("pergola") ? r + 0.2 : D.treeToPaving, landing: D.treeToPaving, parking: 1, bed: 0.3, play: 0.4, barrier: 0.4, tree: r * 0.9, shrub: null,
   });
 }
 

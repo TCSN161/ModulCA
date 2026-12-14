@@ -14,6 +14,11 @@ export type GardenStyle = "natural" | "modern" | "family";
 export const GARDEN_STYLES: GardenStyle[] = ["natural", "modern", "family"];
 export const isGardenStyle = (v: unknown): v is GardenStyle => GARDEN_STYLES.includes(v as GardenStyle);
 
+/** 5.39: recommended elements the user can add (extras.ts). */
+export type ExtraId = "deck" | "pergola" | "screen" | "barrel";
+export const EXTRA_IDS: ExtraId[] = ["deck", "pergola", "screen", "barrel"];
+export const isExtraId = (v: unknown): v is ExtraId => EXTRA_IDS.includes(v as ExtraId);
+
 export interface SiteFrame {
   /** Plot corners in the house frame. */
   plot: Pt[];
@@ -38,7 +43,7 @@ export interface Exit {
 
 export type SeatKind = "dining" | "lounge" | "bench";
 
-export type AreaKind = "landing" | "seat" | "parking" | "bed" | "veg" | "play";
+export type AreaKind = "landing" | "seat" | "deck" | "parking" | "bed" | "veg" | "play";
 export interface Area { kind: AreaKind; pts: Pt[] }
 
 export interface Path { pts: Pt[]; width: number; /** main = from the gate to an entrance */ main: boolean }
@@ -49,7 +54,7 @@ export interface Plant { kind: PlantKind; at: Pt; /** crown radius */ r: number;
 /** Straight clipped hedge or timber screen. */
 export interface Barrier { kind: "hedge" | "screen"; a: Pt; b: Pt; width: number; h: number }
 
-export type ItemKind = "table" | "chair" | "lounger" | "bench" | "sandpit" | "swing" | "light" | "step";
+export type ItemKind = "table" | "chair" | "lounger" | "bench" | "sandpit" | "swing" | "light" | "step" | "pergola" | "barrel";
 /** Furniture: w along local x, d along local z, turned by `rot` (radians, y up, as Three.js). */
 export interface Item { kind: ItemKind; at: Pt; w: number; d: number; h: number; rot: number }
 
@@ -66,4 +71,6 @@ export interface SiteLayout {
   items: Item[];
   /** Outside doors that could not be reached on this plot (too tight). */
   unreached: number;
+  /** 5.39: recommended elements that found a place; missing = none were asked for. */
+  extras?: ExtraId[];
 }
