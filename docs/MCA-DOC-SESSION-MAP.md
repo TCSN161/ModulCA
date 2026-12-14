@@ -2,7 +2,7 @@
 
 **Ce e**: vederea de ansamblu asupra tuturor chat-urilor (1–10) și sesiunilor: ce face fiecare, în ce stare e, ce a livrat, ce urmează, de cine depinde.
 **Cine o ține la zi**: MAIN, după fiecare sesiune terminată și la închiderea de vineri.
-**Ultima actualizare**: 2026-12-14 (MAIN 1.07, închidere W50: §0 la zi, predare către 1.08)
+**Ultima actualizare**: 2026-12-14 (MAIN 1.08: scenariul probelor și reparațiile din parcurs)
 **Legat de**: [[MCA-DOC-CHAT-WORKFLOW-2026-11-22]] (cine ce deține) · [[MCA-DOC-CHAT-NAMING-2026-11-22]] (cum se numesc) · [[MCA-DOC-ROADMAP-ALL-CHATS-2026-11-23]] (ce urmează pe săptămâni) · [[MCA-DOC-ROADMAP-ALL-CHATS-2026-11-26]] (planul complet)
 
 Legendă: 🟢 lucrează acum · 🟡 așteaptă (pe cine scrie) · ✅ terminată (se poate arhiva) · 🔵 urmează (încă nepornită)
@@ -13,7 +13,7 @@ Legendă: 🟢 lucrează acum · 🟡 așteaptă (pe cine scrie) · ✅ terminat
 
 | Chat | Ultima sesiune | Stare | Următorul pas | Când |
 |---|---|---|---|---|
-| 1 MAIN | 1.07 închis (W50; #74, #75, #76) → **1.08 MAIN W51** | 🟢 | probele din 16 dec; unește PR-urile verzi verificate | W51 |
+| 1 MAIN | 1.07 închis (W50) → **1.08 MAIN W51** (#78 reparații traseu, #79 scenariu) | 🟢 | probele din 16 dec; unește PR-urile verzi verificate | W51 |
 | 2 Neufert | 2.23 uși, ferestre și mobilă împreună (#69, #72, 13 dec) | ✅ | 2.24: R14 prioritatea 2 și dormitorul din 2 module | după probe |
 | 3 Engines | 3.19 catalog tradițional românesc + anexe (#58) | ✅ | exporturile ArchiCAD comparate cu modelul Blender | Vin 18 |
 | 4 Billing | 4.10 facturare Oblio + e-Factura (#48, oprită) | ✅ `INVOICING_ENABLED` oprit, migrația 019 neaplicată | răspunsurile contabilului (R12 §8) → pornire | după contabil |
