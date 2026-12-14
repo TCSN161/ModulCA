@@ -7,15 +7,18 @@ import {
   type FloorMat,
 } from "../drawingConstants";
 import type { WallConfigs, WallType } from "../../../store";
+import type { ModuleCover } from "../../../terraceRoof";
 
 interface SectionAAProps {
   floorColor: string;
   wallColor: string;
   floorMat: FloorMat;
   wallConfigs?: WallConfigs;
+  /** Terrace: "deck" = floor only, "posts" = posts and roof, no walls. */
+  cover?: ModuleCover;
 }
 
-export default function SectionAADrawing({ floorColor, wallColor, floorMat, wallConfigs }: SectionAAProps) {
+export default function SectionAADrawing({ floorColor, wallColor, floorMat, wallConfigs, cover = "walls" }: SectionAAProps) {
   const secS = 500 / 3000;
   const secX = (800 - EXT * secS) / 2;
   const sw = EXT * secS;
@@ -84,6 +87,11 @@ export default function SectionAADrawing({ floorColor, wallColor, floorMat, wall
         {floorMat?.label || "Floor Finish"} 20mm
       </text>
 
+      {cover === "posts" && [secX, secX + sw - 120 * secS].map((x) => (
+        <rect key={x} data-testid="terrace-post" x={x} y={baseY - floorSlabH - ceilH} width={120 * secS} height={ceilH} fill="#E3C9A1" stroke="#000" strokeWidth="1" />
+      ))}
+
+      {cover === "walls" && <>
       {/* ═══ LEFT WALL (West) ═══ */}
       <SectionWall
         wallType={westWall}
@@ -103,7 +111,9 @@ export default function SectionAADrawing({ floorColor, wallColor, floorMat, wall
         height={ceilH + floorSlabH}
         side="right"
       />
+      </>}
 
+      {cover !== "deck" && <g data-testid="roof">
       {/* ═══ CEILING SLAB ═══ */}
       <rect x={secX} y={baseY - floorSlabH - ceilH - floorSlabH} width={sw} height={floorSlabH} fill="#ccc" stroke="#000" strokeWidth="1.5" />
       <rect x={secX} y={baseY - floorSlabH - ceilH - floorSlabH} width={sw} height={floorSlabH} fill="url(#sec-concrete)" />
@@ -120,12 +130,13 @@ export default function SectionAADrawing({ floorColor, wallColor, floorMat, wall
 
       {/* ═══ EPDM ROOF MEMBRANE ═══ */}
       <rect x={secX - 6} y={baseY - floorSlabH - ceilH - floorSlabH - insulH - roofMembraneH} width={sw + 12} height={roofMembraneH} fill="url(#sec-epdm)" stroke="#000" strokeWidth="0.5" />
+      </g>}
 
       {/* ═══ INTERIOR SPACE ═══ */}
-      <rect x={secX + wallThickPx} y={baseY - floorSlabH - ceilH} width={sw - wallThickPx * 2} height={ceilH} fill={wallColor} opacity="0.06" />
+      {cover === "walls" && <rect x={secX + wallThickPx} y={baseY - floorSlabH - ceilH} width={sw - wallThickPx * 2} height={ceilH} fill={wallColor} opacity="0.06" />}
       {/* Interior space label */}
       <text x={secX + sw / 2} y={baseY - floorSlabH - ceilH / 2 + 4} fontSize="9" textAnchor="middle" fill="#999" letterSpacing="3">
-        INTERIOR SPACE
+        {cover === "walls" ? "INTERIOR SPACE" : cover === "posts" ? "COVERED TERRACE" : "OPEN TERRACE"}
       </text>
 
       {/* ═══ GROUND LINE ═══ */}
@@ -138,7 +149,7 @@ export default function SectionAADrawing({ floorColor, wallColor, floorMat, wall
       {/* ═══ DIMENSION ANNOTATIONS ═══ */}
 
       {/* Ceiling height dimension (right side) */}
-      {(() => {
+      {cover !== "deck" && (() => {
         const dx = secX + sw + 30;
         const y1 = baseY - floorSlabH;
         const y2 = baseY - floorSlabH - ceilH;
@@ -158,7 +169,7 @@ export default function SectionAADrawing({ floorColor, wallColor, floorMat, wall
       })()}
 
       {/* Total height dimension (far right) */}
-      {(() => {
+      {cover !== "deck" && (() => {
         const dx = secX + sw + 62;
         const y1 = baseY;
         const y2 = baseY - floorSlabH - ceilH - floorSlabH - insulH - roofMembraneH;
@@ -195,7 +206,7 @@ export default function SectionAADrawing({ floorColor, wallColor, floorMat, wall
 
       {/* ═══ LEVEL MARKS — architectural standard ═══ */}
       <LevelMark x={secX - 45} y={baseY - floorSlabH} label="±0.000" />
-      <LevelMark x={secX - 45} y={baseY - floorSlabH - ceilH} label="+2.700" />
+      {cover !== "deck" && <LevelMark x={secX - 45} y={baseY - floorSlabH - ceilH} label="+2.700" />}
       <LevelMark x={secX - 45} y={baseY} label="-0.200" />
 
       {/* ═══ WIDTH DIMENSION (bottom) ═══ */}
@@ -215,13 +226,13 @@ export default function SectionAADrawing({ floorColor, wallColor, floorMat, wall
 
       {/* ═══ MATERIAL CALLOUTS ═══ */}
       {/* Wall callout */}
-      <g>
+      {cover === "walls" && <g>
         <circle cx={secX + wallThickPx / 2} cy={baseY - floorSlabH - ceilH * 0.6} r="1.5" fill="#555" />
         <line x1={secX + wallThickPx / 2} y1={baseY - floorSlabH - ceilH * 0.6} x2={secX - 60} y2={baseY - floorSlabH - ceilH * 0.75} stroke="#555" strokeWidth="0.3" />
         <line x1={secX - 60} y1={baseY - floorSlabH - ceilH * 0.75} x2={secX - 100} y2={baseY - floorSlabH - ceilH * 0.75} stroke="#555" strokeWidth="0.3" />
         <text x={secX - 100} y={baseY - floorSlabH - ceilH * 0.75 - 3} fontSize="6" fill="#555">CLT Wall Panel</text>
         <text x={secX - 100} y={baseY - floorSlabH - ceilH * 0.75 + 6} fontSize="5" fill="#888">+ Insulation + Cladding</text>
-      </g>
+      </g>}
     </g>
   );
 }

@@ -10,6 +10,7 @@ import { roomGroups } from "../../rooms";
 import { bestRotation } from "../../rules/suggestRotation";
 import { DIR_TEXT, RULE_UI, uiLocale } from "../../rules/uiText";
 import ModuleHeightPicker from "./ModuleHeightPicker";
+import TerraceRoofPicker from "./TerraceRoofPicker";
 import { moduleEstimate } from "./moduleEstimate";
 import { useModuleText } from "@/i18n/useModuleText";
 import { useUiText } from "@/i18n/useUiText";
@@ -118,6 +119,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
         {activeTab === "layouts" && (
           <div>
             <ModuleHeightPicker mod={mod} />
+            <TerraceRoofPicker mod={mod} />
             <h4 className="mb-3 text-xs font-bold text-gray-500 uppercase tracking-wider">
               {tx("Preset Layouts")}
             </h4>

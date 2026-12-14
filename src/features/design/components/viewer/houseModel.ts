@@ -10,6 +10,7 @@ import { withHouseDoors } from "../../houseDoors";
 import { getEffectiveThickness, type ModuleConfig, type WallConfigs, type WallThicknessConfigs, type WallType } from "../../store";
 import { HIGH_WINDOW_M } from "../shared/highWindow3d";
 import { WALL_M, deriveWalls, moduleOrigin, type WallRole } from "../../sharedWalls";
+import { isTerrace, isUncovered } from "../../terraceRoof";
 import type { Side, SectionAxis } from "../../viewerPrefs";
 
 export const M = 3;
@@ -34,6 +35,8 @@ export interface SideInfo {
   exterior: boolean;
   /** Lower closed neighbour: height (above this floor) from which the wall shows over its roof. */
   showsAbove?: number;
+  /** The roof ends here although the deck goes on (open joint with a terrace without a roof): posts + edge board. */
+  roofEdge?: boolean;
   thickness: number;
   opening?: Opening;
   /** Solid parts of the wall (empty for open / shared sides). */
@@ -46,12 +49,13 @@ export interface ModuleInfo {
   x: number;
   z: number;
   heights: HeightSpec;
-  /** Terrace: deck only, no roof. */
+  /** Terrace without a roof: deck only. */
   open: boolean;
+  /** Terrace, with or without a roof: timber boards as its floor. */
+  deck: boolean;
   sides: SideInfo[];
 }
 
-export const isOpenType = (moduleType: string) => moduleType === "terrace";
 export const hasWall = (t: WallType) => t !== "none" && t !== "shared";
 
 /** a minus the hole, as up to four rectangles. */
@@ -108,16 +112,18 @@ export function buildHouse(rawModules: ModuleConfig[]): ModuleInfo[] {
       const opening = w.draws ? openingOf(module, side, heights) : undefined;
       const full: Rect = { u0: 0, u1: M, y0: 0, y1: heights.clearM };
       const exterior = w.role === "exterior" && w.draws;
+      const roofEdge = w.role === "open" && !!next && !isUncovered(module) && isUncovered(next);
       const roofNext = next && w.role !== "exterior" ? heightSpec(next.heightVariant).totalM : null;
       return {
         side, type: w.type, role: w.role, draws: w.draws, opening, exterior,
         ...(roofNext !== null && roofNext < heights.totalM - 0.01 ? { showsAbove: roofNext - heights.floorTopM } : {}),
+        ...(roofEdge ? { roofEdge, showsAbove: heights.clearM } : {}),
         thickness: w.role === "exterior" ? thick[side] / 100 : WALL_M,
         pieces: !w.draws || !hasWall(w.type) ? [] : opening ? subtractRect(full, opening) : [full],
       };
     });
     const { x, z } = moduleOrigin(module.row, module.col);
-    return { key, module, heights, x, z, open: isOpenType(module.moduleType), sides };
+    return { key, module, heights, x, z, open: isUncovered(module), deck: isTerrace(module.moduleType), sides };
   });
 }
 
@@ -145,6 +151,16 @@ export function slabRect(info: ModuleInfo): { x0: number; x1: number; z0: number
   };
   return { x0: cut("west"), x1: M - cut("east"), z0: cut("north"), z1: M - cut("south") };
 }
+
+/** Free corners of an open roofed module, where its posts stand (module metres). Not against a room: its wall is there. */
+export function freeCorners(h: ModuleInfo): [number, number][] {
+  if (h.open) return [];
+  const free = new Set(h.sides.filter((s) => s.roofEdge || (s.role === "exterior" && s.draws && s.type === "none")).map((s) => s.side));
+  const at = { north: POST_AXIS, west: POST_AXIS, south: M - POST_AXIS, east: M - POST_AXIS };
+  return ([["north", "west"], ["north", "east"], ["south", "west"], ["south", "east"]] as const)
+    .filter(([a, b]) => free.has(a) && free.has(b)).map(([a, b]) => [at[b], at[a]]);
+}
+const POST_AXIS = 0.1;
 
 export interface HouseBounds { minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number }
 

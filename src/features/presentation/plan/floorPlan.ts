@@ -5,9 +5,11 @@
  */
 import { getModuleLayout } from "@/features/design/layoutRotation";
 import { doorPlan, INWARD, resolveDoor } from "@/features/design/door";
+import { buildHouse, freeCorners } from "@/features/design/components/viewer/houseModel";
 import { withHouseDoors } from "@/features/design/houseDoors";
 import { cellKey, isOutdoor } from "@/features/design/houseWalls";
 import { deriveWalls, MODULE_OUTER_M, moduleOrigin, ROOM_INTERIOR_M, WALL_M } from "@/features/design/sharedWalls";
+import { isCoveredTerrace } from "@/features/design/terraceRoof";
 import type { ModuleConfig, WallSide } from "@/features/design/store";
 import { MODULE_TYPES } from "@/shared/types";
 import { dimension, INK, line, northArrow, rect, SOFT, type Drawing, type Shape } from "./shapes";
@@ -97,6 +99,12 @@ export function floorPlanDrawing(rawModules: ModuleConfig[], t: PlanText): Drawi
       shapes.push(rect(x + (o?.x ?? f.x) * 100, y + (o?.z ?? f.z) * 100, f.width * 100, f.depth * 100,
         { fill: "#FFFFFF", stroke: SOFT, width: 1.8 }));
     }
+  }
+  // covered terraces: their posts
+  const house = new Map(buildHouse(rawModules).map((h) => [h.key, h]));
+  for (const { m, x, y } of placed) {
+    if (!isCoveredTerrace(m)) continue;
+    for (const [px, pz] of freeCorners(house.get(cellKey(m.row, m.col))!)) shapes.push(rect(x + px * 100 - 6, y + pz * 100 - 6, 12, 12, { fill: WALL }));
   }
   // walls first, then the openings cut into them
   for (const { m, x, y } of closed) {
