@@ -899,6 +899,13 @@ export default function RenderPage() {
                     <span className="font-medium">-&euro;{formatNumber(stats.sharedWallDiscount)}</span>
                   </div>
                 )}
+                {/* 1.08: without this line the rows did not add up to the total */}
+                {stats.wallUpgradeCost + stats.thicknessUpgradeCost !== 0 && (
+                  <div className="flex justify-between text-xs text-gray-600">
+                    <span>{tPlan("wallUpgrades")}</span>
+                    <span className="font-medium">&euro;{formatNumber(stats.wallUpgradeCost + stats.thicknessUpgradeCost)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-xs text-gray-600">
                   <span>{tx("Design fee (8%)")}</span>
                   <span className="font-medium">&euro;{formatNumber(stats.designFee)}</span>
@@ -918,7 +925,7 @@ export default function RenderPage() {
         </aside>
 
         {/* Mobile FAB to toggle sidebars */}
-        <div className="md:hidden fixed bottom-4 right-4 flex flex-col gap-2 z-50">
+        <div className="md:hidden fixed bottom-36 right-3 flex flex-col gap-2 z-50">
           <button
             onClick={() => setMobileSidebar(mobileSidebar === "left" ? null : "left")}
             className="h-12 w-12 rounded-full bg-brand-teal-800 text-white shadow-lg flex items-center justify-center"

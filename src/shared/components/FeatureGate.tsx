@@ -35,13 +35,21 @@ export default function FeatureGate({
   hideIfLocked = false,
   fallback,
 }: FeatureGateProps) {
-  const canAccess = useAuthStore((s) => s.canAccess);
+  // 1.08: select the result, not the function. The function never changes, so a gate stayed
+  // locked for a Premium account when the plan arrived after the first render (page reload).
+  const allowed = useAuthStore((s) => s.canAccess(requires));
+  const sessionChecked = useAuthStore((s) => s.sessionChecked);
   const t = useTranslations("featureGate");
-  if (canAccess(requires)) {
+  if (allowed) {
     return <>{children}</>;
   }
 
   if (hideIfLocked) return null;
+
+  // The plan is not known yet: no upgrade prompt until it is.
+  if (!sessionChecked) {
+    return <div className="h-11 w-full animate-pulse rounded-xl bg-gray-100" aria-busy="true" data-testid="feature-gate-loading" />;
+  }
 
   if (fallback) return <>{fallback}</>;
 

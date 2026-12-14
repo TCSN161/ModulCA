@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { formatNumber } from "@/shared/lib/format";
 import { useDesignStore } from "../../store";
-import { FINISH_LEVELS } from "@/shared/types";
 import { getPresetsForType, fallbackPreset, getPreset, presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import { useLocale, useTranslations } from "next-intl";
 import { presetFitsWalls } from "../../rules/adapt";
@@ -12,6 +11,7 @@ import { roomGroups } from "../../rooms";
 import { bestRotation } from "../../rules/suggestRotation";
 import { DIR_TEXT, RULE_UI, uiLocale } from "../../rules/uiText";
 import ModuleHeightPicker from "./ModuleHeightPicker";
+import { moduleEstimate } from "./moduleEstimate";
 import { useModuleText } from "@/i18n/useModuleText";
 import { useUiText } from "@/i18n/useUiText";
 
@@ -68,8 +68,7 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
     const p = placePreset(preset, fits.get(preset.id)?.rotation ?? 0, fits.get(preset.id)?.mirrored ?? false);
     return (p.needsSolidWall ?? []).filter((d) => !presetFitsWalls({ ...p, needsSolidWall: [d] }, mod.wallConfigs));
   };
-  const finish = FINISH_LEVELS.find((f) => f.id === finishLevel)!;
-  const modulePrice = finish.pricePerModule;
+  const modulePrice = moduleEstimate(mod, finishLevel).total;
 
   const TABS = [
     { id: "layouts" as const, label: "Layouts", icon: "⊞" },
@@ -339,8 +338,8 @@ export default function ConfigPanel({ moduleRow, moduleCol }: ConfigPanelProps) 
         )}
       </div>
 
-      {/* Bottom bar: price + apply */}
-      <div className="border-t border-gray-200 bg-white p-4">
+      {/* Bottom bar: price + apply (room on the right for the floating AI button) */}
+      <div className="border-t border-gray-200 bg-white p-4 md:pr-24">
         <div className="flex items-center justify-between">
           <div>
             <div className="text-[10px] font-semibold text-gray-400 uppercase">

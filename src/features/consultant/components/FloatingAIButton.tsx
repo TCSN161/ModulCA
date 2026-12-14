@@ -8,7 +8,8 @@ import { useProjectId } from "@/shared/hooks/useProjectId";
 /**
  * Floating "Ask AI" button — appears on every project step.
  * Opens a small tooltip with a link to the full Neufert AI Consultant page.
- * Hidden when already on the consultant page.
+ * Hidden when already on the consultant page, and on phones: there the bottom bar has
+ * its own AI link and this button covered it, together with the "next step" button.
  */
 export default function FloatingAIButton() {
   const projectId = useProjectId();
@@ -31,7 +32,7 @@ export default function FloatingAIButton() {
   if (isConsultantPage) return null;
 
   return (
-    <div ref={ref} className="fixed bottom-6 right-6 z-50">
+    <div ref={ref} className="hidden md:block fixed bottom-6 right-6 z-50">
       {/* Tooltip */}
       {open && (
         <div className="absolute bottom-16 right-0 w-72 rounded-[16px] bg-white shadow-2xl border border-brand-bone-300/60 p-4 animate-fade-in">

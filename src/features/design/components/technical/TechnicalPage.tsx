@@ -175,6 +175,16 @@ export default function TechnicalPage() {
           );
         })}
 
+        {/* 1.08: the permit route was only at the bottom of the side panel */}
+        <button
+          type="button"
+          onClick={() => setPermitOpen(true)}
+          data-testid="technical-permit-open"
+          className="shrink-0 whitespace-nowrap rounded-lg border-2 border-brand-amber-500 bg-brand-amber-50 px-3 py-2 text-sm font-semibold text-brand-teal-800 hover:bg-brand-amber-100"
+        >
+          {tx("Permit Tracker")}
+        </button>
+
         <div className="ml-auto hidden md:flex items-center gap-2">
           <Link
             href={`/project/${projectId}/render`}
@@ -483,7 +493,7 @@ export default function TechnicalPage() {
       </div>
 
       {/* Mobile FABs — visible only on small screens */}
-      <div className="fixed bottom-4 right-4 flex flex-col gap-2 md:hidden z-40 print-hide">
+      <div className="fixed bottom-36 right-3 flex flex-col gap-2 md:hidden z-40 print-hide">
         <button
           onClick={() => setMobilePanel(mobilePanel === "drawings" ? "none" : "drawings")}
           className="h-12 w-12 rounded-full bg-brand-teal-800 text-white shadow-lg flex items-center justify-center"
