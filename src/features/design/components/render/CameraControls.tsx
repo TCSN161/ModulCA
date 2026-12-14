@@ -1,19 +1,25 @@
 "use client";
 
 import { useUiText } from "@/i18n/useUiText";
+import { useMoney } from "@/i18n/useMoney";
 import {
-  FOCAL_MAX_MM, FOCAL_MIN_MM, PRESET_LABELS, focalToVerticalFov,
+  EYE_HEIGHT, FOCAL_MAX_MM, FOCAL_MIN_MM, PRESET_LABELS, eyeRange, focalToVerticalFov, isGardenCamera,
   type CameraPreset,
 } from "./cameraPresets";
 import GardenChoice from "./GardenChoice";
 
-const PRESETS: CameraPreset[] = ["overview", "exterior", "interior", "garden"];
+const PRESETS: CameraPreset[] = ["overview", "exterior", "interior", "garden", "garden-eye"];
 
 interface Props {
   camera: CameraPreset;
   onCameraChange: (preset: CameraPreset) => void;
   focalMm: number;
   onFocalChange: (mm: number) => void;
+  /** Eye height, m; not shown for the views from above. */
+  eyeM: number;
+  onEyeChange: (m: number) => void;
+  /** Clear height of the room, m: the eye stays under the ceiling. */
+  clearM?: number;
   /** Interior in the All Modules view: say which module the eye stands in */
   roomLabel?: string;
 }
@@ -22,8 +28,10 @@ interface Props {
  * Camera presets + field-of-view slider for "Randează ce vezi" (5.03-A).
  * The lens is a 35 mm equivalent: 50 mm normal … 16 mm very wide.
  */
-export default function CameraControls({ camera, onCameraChange, focalMm, onFocalChange, roomLabel }: Props) {
+export default function CameraControls({ camera, onCameraChange, focalMm, onFocalChange, eyeM, onEyeChange, clearM, roomLabel }: Props) {
   const tx = useUiText();
+  const { num } = useMoney();
+  const eye = eyeRange(camera, clearM);
   return (
     <div className="space-y-2" data-testid="camera-controls">
       <label className="block text-[10px] font-bold text-gray-400 uppercase">{tx("Camera")}</label>
@@ -33,14 +41,38 @@ export default function CameraControls({ camera, onCameraChange, focalMm, onFoca
             key={p}
             type="button"
             onClick={() => onCameraChange(p)}
+            data-camera={p}
             aria-pressed={camera === p}
-            className={`rounded-md px-1.5 py-1.5 text-center transition-colors ${camera === p ? "bg-brand-teal-800 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+            className={`${p === "garden-eye" ? "col-span-2 " : ""}rounded-md px-1.5 py-1.5 text-center transition-colors ${camera === p ? "bg-brand-teal-800 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
           >
             <div className="text-[11px] font-semibold leading-tight">{tx(PRESET_LABELS[p].en)}</div>
           </button>
         ))}
       </div>
-      {camera === "garden" && <GardenChoice />}
+      {isGardenCamera(camera) && <GardenChoice />}
+      {eye && (
+        <div>
+          <div className="flex items-center justify-between text-[10px] text-gray-500">
+            <label htmlFor="render-eye">{tx("Camera height")}</label>
+            <span className="font-mono">{num(eyeM)} m</span>
+          </div>
+          <input
+            id="render-eye"
+            type="range"
+            min={eye.min}
+            max={eye.max}
+            step={0.05}
+            value={Math.min(eye.max, Math.max(eye.min, eyeM))}
+            onChange={(e) => onEyeChange(Number(e.target.value))}
+            className="w-full accent-brand-teal-700"
+          />
+          {Math.abs(eyeM - EYE_HEIGHT) > 0.04 && (
+            <button type="button" onClick={() => onEyeChange(EYE_HEIGHT)} className="text-[10px] font-medium text-brand-teal-700 underline">
+              {tx("Back to eye level")} ({num(EYE_HEIGHT)} m)
+            </button>
+          )}
+        </div>
+      )}
       <div>
         <div className="flex items-center justify-between text-[10px] text-gray-500">
           <label htmlFor="render-fov">{tx("Field of view")}</label>

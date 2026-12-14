@@ -24,7 +24,8 @@ import RenderInputModeSelector from "./RenderInputModeSelector";
 import RenderEngineBadge from "./RenderEngineBadge";
 import RenderStatusBar from "./RenderStatusBar";
 import CameraControls from "./CameraControls";
-import { PRESET_FOCAL_MM, PRESET_LABELS, type CameraPreset } from "./cameraPresets";
+import { heightSpec } from "../../annex/moduleHeight";
+import { EYE_HEIGHT, PRESET_FOCAL_MM, PRESET_LABELS, isGardenCamera, type CameraPreset } from "./cameraPresets";
 import { gardenWords } from "./gardenView";
 import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
 import { moduleWithHouseDoors } from "../../houseDoors";
@@ -66,15 +67,17 @@ export default function RenderPage() {
   const [lighting, setLighting] = useState<LightingMode>("daylight");
   const [camera, setCameraState] = useState<CameraAngle>("overview");
   // the garden is drawn around the whole house
-  const viewMode: ViewMode = camera === "garden" ? "all" : chosenViewMode;
+  const viewMode: ViewMode = isGardenCamera(camera) ? "all" : chosenViewMode;
   // Lens, 35 mm equivalent; each preset brings its own default (5.03-A)
   const [focalMm, setFocalMm] = useState<number>(PRESET_FOCAL_MM.overview);
+  const [eyeM, setEyeM] = useState(EYE_HEIGHT);
   const setCamera = useCallback((c: CameraPreset) => {
     setCameraState(c);
+    setEyeM(EYE_HEIGHT);
     setFocalMm(PRESET_FOCAL_MM[c]);
     // 1.08: the garden view needs a sketch; the choice is the one of the Preview step
     const d = useDesignStore.getState();
-    if (c === "garden" && !d.viewerPrefs.garden) d.setGarden("natural");
+    if (isGardenCamera(c) && !d.viewerPrefs.garden) d.setGarden("natural");
   }, []);
   const garden = useSiteLayout();
   const [atmosphere, setAtmosphere] = useState({ naturalLight: true, plants: true, people: false });
@@ -186,7 +189,7 @@ export default function RenderPage() {
   // Reset rendered image when settings change
   useEffect(() => {
     setRenderedImage(null);
-  }, [lighting, camera, focalMm, selectedModule, garden]);
+  }, [lighting, camera, focalMm, eyeM, selectedModule, garden]);
 
   const currentMod = useMemo(
     () => (selectedModule
@@ -281,9 +284,10 @@ export default function RenderPage() {
     if (inputMode !== "text") {
       const labelOf = (t: string) => MODULE_TYPES.find((mt) => mt.id === t)?.label || t;
       const view: RenderView = inputMode === "upload" ? "upload" : camera;
+      const inGarden = view !== "upload" && isGardenCamera(view);
       const extras: string[] = [];
-      if (includePeople) extras.push(view === "garden" ? "people in the garden" : "people living in the space");
-      if (includePlants) extras.push(view === "garden" ? "lush greenery" : "indoor plants, greenery");
+      if (includePeople) extras.push(inGarden ? "people in the garden" : "people living in the space");
+      if (includePlants) extras.push(inGarden ? "lush greenery" : "indoor plants, greenery");
       const finishes: string[] = [];
       if (currentMod && view === "interior") {
         const floor = FLOOR_MATERIALS.find((f) => f.id === currentMod.floorFinish)?.label;
@@ -301,7 +305,8 @@ export default function RenderPage() {
         finishes,
         extras,
         templateSuffix,
-        garden: view === "garden" && garden ? gardenWords(garden) : undefined,
+        raised: eyeM > 2.2,
+        garden: inGarden && garden ? gardenWords(garden) : undefined,
       }));
       return;
     }
@@ -358,7 +363,7 @@ export default function RenderPage() {
     ].filter(Boolean);
 
     setAiPrompt(parts.join(", "));
-  }, [currentMod, styleDirection, lighting, viewMode, modules, promptTemplate, includePeople, includePlants, preset, inputMode, camera, garden]);
+  }, [currentMod, styleDirection, lighting, viewMode, modules, promptTemplate, includePeople, includePlants, preset, inputMode, camera, eyeM, garden]);
 
   // Reset AI image when prompt changes
   useEffect(() => {
@@ -473,7 +478,7 @@ export default function RenderPage() {
 
           {/* Camera: presets + field of view (5.03-A) */}
           <div className="mb-5">
-            <CameraControls camera={camera} onCameraChange={setCamera} focalMm={focalMm} onFocalChange={setFocalMm} roomLabel={currentMod ? roomLabel(currentMod.moduleType, currentMod.label) : undefined} />
+            <CameraControls camera={camera} onCameraChange={setCamera} focalMm={focalMm} onFocalChange={setFocalMm} eyeM={eyeM} onEyeChange={setEyeM} clearM={heightSpec(currentMod?.heightVariant).clearM} roomLabel={currentMod ? roomLabel(currentMod.moduleType, currentMod.label) : undefined} />
           </div>
 
           {/* Atmosphere */}
@@ -750,7 +755,7 @@ export default function RenderPage() {
           {currentMod && (
             <div className="flex flex-col gap-6">
               {/* View mode toggle */}
-              {modules.length > 1 && camera !== "garden" && (
+              {modules.length > 1 && !isGardenCamera(camera) && (
                 <div className="flex items-center justify-center gap-1 rounded-full bg-gray-100 p-1 mx-auto">
                   <button
                     onClick={() => setViewMode("single")}
@@ -782,6 +787,8 @@ export default function RenderPage() {
                     lighting={lighting}
                     camera={camera}
                     focalMm={focalMm}
+                    eyeM={eyeM}
+                    onEyeChange={setEyeM}
                     garden={garden}
                     showPlants={viewMode === "single" && atmosphere.plants}
                     showPeople={viewMode === "single" && (atmosphere.people || includePeople)}
@@ -1005,7 +1012,7 @@ export default function RenderPage() {
                     </div>
                   </div>
                   <div className="mb-5">
-                    <CameraControls camera={camera} onCameraChange={setCamera} focalMm={focalMm} onFocalChange={setFocalMm} roomLabel={currentMod ? roomLabel(currentMod.moduleType, currentMod.label) : undefined} />
+                    <CameraControls camera={camera} onCameraChange={setCamera} focalMm={focalMm} onFocalChange={setFocalMm} eyeM={eyeM} onEyeChange={setEyeM} clearM={heightSpec(currentMod?.heightVariant).clearM} roomLabel={currentMod ? roomLabel(currentMod.moduleType, currentMod.label) : undefined} />
                   </div>
                   {renderMode === "template" ? (
                     <button
