@@ -6,7 +6,8 @@ import dynamic from "next/dynamic";
 import { useDesignStore, useDesignStats, type SavedRender } from "../../store";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
 import { getStyleDirection } from "../../styles";
-import { getPreset, fallbackPreset, presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { presetText, FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
+import { getModuleLayout } from "../../layoutRotation";
 import { MODULE_TYPES } from "@/shared/types";
 import StepNav from "../shared/StepNav";
 import MobileStepFooter from "../shared/MobileStepFooter";
@@ -32,6 +33,8 @@ import PeopleChoice from "./PeopleChoice";
 import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
 import { moduleWithHouseDoors } from "../../houseDoors";
 import { buildViewPrompt, type RenderView } from "./viewPrompt";
+import { openModuleWords } from "../../terraceRoof";
+import { isOutdoor } from "../../houseWalls";
 import type { SceneCapture } from "./ViewportRig";
 import { useAuthStore } from "@/features/auth/store";
 import PublishButton from "@/features/gallery/components/PublishButton";
@@ -213,8 +216,7 @@ export default function RenderPage() {
   );
   const preset = useMemo(
     () => (currentMod
-      ? getPreset(currentMod.moduleType, currentMod.layoutPreset)
-        || fallbackPreset(currentMod.moduleType)
+      ? getModuleLayout(currentMod).preset
       : null),
     [currentMod],
   );
@@ -297,6 +299,7 @@ export default function RenderPage() {
     const styleName = styleDirection ? (getStyleDirection(styleDirection)?.label || styleDirection) : "modern";
     const templateSuffix = PROMPT_TEMPLATES[promptTemplate].suffix;
 
+    const besideRooms = modules.some((m) => !isOutdoor(m.moduleType));
     // 5.03-A / bake-off §4.2: Image → Image prompts describe the picture first
     if (inputMode !== "text") {
       const labelOf = (t: string) => MODULE_TYPES.find((mt) => mt.id === t)?.label || t;
@@ -314,7 +317,7 @@ export default function RenderPage() {
       const shown = viewMode === "all" ? modules : currentMod ? [currentMod] : [];
       setAiPrompt(buildViewPrompt({
         view,
-        moduleLabels: shown.map((m) => labelOf(m.moduleType)),
+        moduleLabels: shown.map((m) => openModuleWords(m, besideRooms) ?? labelOf(m.moduleType)),
         roomLabel: currentMod ? labelOf(currentMod.moduleType) : undefined,
         styleName,
         lighting,
@@ -331,7 +334,7 @@ export default function RenderPage() {
     if (viewMode === "all") {
       const moduleLabels = modules.map((m) => {
         const mt = MODULE_TYPES.find((t) => t.id === m.moduleType);
-        return mt?.label || m.moduleType;
+        return openModuleWords(m, besideRooms) ?? mt?.label ?? m.moduleType;
       });
       const uniqueLabels = [...new Set(moduleLabels)];
       const extras: string[] = [];

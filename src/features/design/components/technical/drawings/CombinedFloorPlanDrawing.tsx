@@ -7,6 +7,8 @@ import { applyOverride } from "../../../rules/adapt";
 import type { ModuleConfig, WallSide } from "../../../store";
 import { cellKey } from "../../../houseWalls";
 import { deriveWalls, drawnWallType, footprint, moduleOrigin, ROOM_INTERIOR_M } from "../../../sharedWalls";
+import { isCoveredTerrace } from "../../../terraceRoof";
+import { buildHouse, freeCorners } from "../../viewer/houseModel";
 import { WALL_THICKNESS } from "../drawingConstants";
 import CombinedWall from "./CombinedWall";
 import { cellCentreMm, gridAxesMm, gridSpanMm } from "./pitchGrid";
@@ -60,6 +62,8 @@ export default function CombinedFloorPlanDrawing({ modules: rawModules }: Combin
 
   // 5.36: every wall once (exterior as itself, shared by its owner, open joint dashed)
   const walls = deriveWalls(modules);
+  // covered terraces: posts and the roof edge above (dashed)
+  const posts = new Map(buildHouse(rawModules).filter((h) => isCoveredTerrace(h.module)).map((h) => [h.key, freeCorners(h)]));
 
   // Total area: outside footprint (one module 9, two in a row 17.25)
   const totalArea = footprint(modules).builtArea;
@@ -239,6 +243,15 @@ export default function CombinedFloorPlanDrawing({ modules: rawModules }: Combin
               x={mx + modW - WT} y={my} len={modW} thick={WT} orient="v" S={S}
               side="east" door={door("east")} />
 
+            {posts.has(cellKey(mod.row, mod.col)) && (
+              <g data-testid="covered-terrace">
+                <rect x={mx} y={my} width={modW} height={modW} fill="none" stroke="#000" strokeWidth="0.6" strokeDasharray="8,3" />
+                {posts.get(cellKey(mod.row, mod.col))!.map(([px, pz]) => (
+                  <rect key={`${px}-${pz}`} x={mx + (px - 0.06) * 1000 * S} y={my + (pz - 0.06) * 1000 * S} width={120 * S} height={120 * S} fill="#000" />
+                ))}
+              </g>
+            )}
+
             {/* Furniture */}
             {furniture.map((raw) => {
               // x / z count from the module's outer corner, the wall included
@@ -276,7 +289,7 @@ export default function CombinedFloorPlanDrawing({ modules: rawModules }: Combin
               opacity="0.18"
               letterSpacing="1"
             >
-              {(moduleType?.label || mod.moduleType).toUpperCase()}
+              {`${isCoveredTerrace(mod) ? "COVERED " : ""}${(moduleType?.label || mod.moduleType).toUpperCase()}`}
             </text>
 
             {/* Area label */}

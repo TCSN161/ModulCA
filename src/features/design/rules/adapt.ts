@@ -193,6 +193,8 @@ export interface ModuleLike {
   heightVariant?: HeightVariant;
   /** 5.29: the user's door choices per side (door.ts). */
   doors?: Partial<Record<Dir, DoorSpec>>;
+  /** Terrace with a roof (terraceRoof.ts). */
+  terraceRoof?: boolean;
 }
 
 /** 5.29: resolved doors of every side (door.ts: defaults → preset → user). */

@@ -175,8 +175,8 @@ export const ROOM_RULES: LayoutRule[] = [
 
   // ── 4. Annexes (5.12, B0 2026-12-02) ────────────────────────────────
   {
-    // every room type has a roof except the open terrace (deck); if a terrace gets a
-    // roof, its BBQ preset must move out (terrace/dining)
+    // every room type has a roof except the open terrace (deck); a terrace with a
+    // roof leaves its grill out (layoutRotation.ts getModuleLayout)
     id: "ANX-01", severity: "block",
     rooms: ["bedroom", "kitchen", "bathroom", "living", "office", "storage", "hallway",
       "gazebo", "summer-kitchen", "sauna", "workshop", "garden-office", "artist-studio", "garden-lounge"],

@@ -8,6 +8,7 @@ import type { TierId } from "../../specs/tierBuildUps";
 import { DRAWING_LABELS, DRAWING_SCALES } from "./drawingConstants";
 import CombinedFloorPlanDrawing from "./drawings/CombinedFloorPlanDrawing";
 import FloorPlanDrawing from "./drawings/FloorPlanDrawing";
+import { coverOf } from "../../terraceRoof";
 import { moduleWithHouseDoors } from "../../houseDoors";
 import { applyOverride, moduleDoors } from "../../rules/adapt";
 import SectionAADrawing from "./drawings/SectionDrawing";
@@ -107,10 +108,11 @@ export default function TechnicalDrawing({
           wallColor={wallColor}
           floorMat={floorMat}
           wallConfigs={module.wallConfigs}
+          cover={coverOf(module)}
         />
       )}
       {drawingType === "front-elevation" && (
-        <FrontElevationDrawing wallColor={wallColor} wallMat={wallMat} wallConfigs={module.wallConfigs} door={doors.south} />
+        <FrontElevationDrawing wallColor={wallColor} wallMat={wallMat} wallConfigs={module.wallConfigs} door={doors.south} cover={coverOf(module)} />
       )}
       {drawingType === "wall-detail" && (
         <WallDetailDrawing wallColor={wallColor} tier={wallTier} />

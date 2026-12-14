@@ -15,6 +15,7 @@ import {
   INTERIOR_MIN, INTERIOR_MAX, getPreset, fallbackPreset,
   type Facing, type FurnitureItem, type LayoutPreset,
 } from "./layouts";
+import { isCoveredTerrace, isGrill } from "./terraceRoof";
 import type { DoorSpec } from "./door";
 import type { FurnitureOverride } from "./store";
 
@@ -162,6 +163,8 @@ export interface LayoutModule {
   /** 2.23: the layout is mirrored west–east before it is turned. Missing = no. */
   layoutMirrored?: boolean;
   furnitureOverrides?: Record<string, Record<string, FurnitureOverride>>;
+  /** Terrace with a roof (terraceRoof.ts): its grill is left out. */
+  terraceRoof?: boolean;
 }
 
 export interface ModuleLayout {
@@ -179,7 +182,8 @@ export function getModuleLayout(mod: LayoutModule): ModuleLayout {
   const rotation = normalizeRotation(mod.layoutRotation);
   const stored = mod.furnitureOverrides?.[mod.layoutPreset] ?? {};
   const mirrored = mod.layoutMirrored === true;
-  const preset = base && placePreset(base, rotation, mirrored);
+  const placed = base && placePreset(base, rotation, mirrored);
+  const preset = placed && isCoveredTerrace(mod) ? { ...placed, furniture: placed.furniture.filter((f) => !isGrill(f.label)) } : placed;
   let overrides = stored;
   if ((rotation || mirrored) && base) {
     overrides = Object.fromEntries(

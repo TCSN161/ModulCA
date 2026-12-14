@@ -30,7 +30,7 @@ export function Base({ house }: { house: ModuleInfo[] }) {
       } else {
         gravel.push({ p: [h.x + M / 2, 0.004, h.z + M / 2], s: [M + 0.7, 0.008, M + 0.7] });
       }
-      if (h.open) {
+      if (h.deck) {
         for (let u = sl.x0; u < sl.x1 - 0.01; u += BOARD_PITCH) {
           const w = Math.min(BOARD_W, sl.x1 - u);
           deck.push({ p: [h.x + u + w / 2, floor + 0.008, h.z + (sl.z0 + sl.z1) / 2], s: [w, 0.016, sl.z1 - sl.z0 - 0.04] });
@@ -104,8 +104,8 @@ export function Envelope({ house, facade, roof = true }: { house: ModuleInfo[]; 
       }
       const sl = slabRect(h);
       roofs.push({ p: [h.x + (sl.x0 + sl.x1) / 2, floor + clear + FLAT_ROOF_M / 2, h.z + (sl.z0 + sl.z1) / 2], s: [sl.x1 - sl.x0, FLAT_ROOF_M, sl.z1 - sl.z0] });
-      // posts where two open sides meet (gazebo)
-      const open = new Set(h.sides.filter((s) => s.type === "none").map((s) => s.side));
+      // posts where two open sides meet (gazebo, covered terrace)
+      const open = new Set(h.sides.filter((s) => s.type === "none" || s.roofEdge).map((s) => s.side));
       for (const [a, b, x, z] of [["north", "west", 0.1, 0.1], ["north", "east", M - 0.1, 0.1], ["south", "west", 0.1, M - 0.1], ["south", "east", M - 0.1, M - 0.1]] as const) {
         if (open.has(a) && open.has(b)) posts.push({ p: [h.x + x, floor + clear / 2, h.z + z], s: [0.12, clear, 0.12] });
       }

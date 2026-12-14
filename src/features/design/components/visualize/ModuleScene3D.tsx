@@ -7,6 +7,7 @@ import type { FurnitureOverride, ModuleConfig } from "../../store";
 import { useDesignStore, getEffectiveThickness } from "../../store";
 import { FLOOR_MATERIALS, WALL_MATERIALS } from "../../layouts";
 import { getModuleLayout } from "../../layoutRotation";
+import { isUncovered } from "../../terraceRoof";
 import type { FurnitureItem } from "../../layouts";
 
 import { MODULE_SIZE } from "./scene/constants";
@@ -203,7 +204,7 @@ function SceneContent({ module, furniture, overrides, floorColor, wallColor, hig
       <group position={[-MODULE_SIZE / 2, 0, -MODULE_SIZE / 2]}>
         <Floor color={floorColor} />
         <Walls color={wallColor} module={module} wallConfigs={module.wallConfigs} wallThickness={getEffectiveThickness(module)} heights={wallHeights(module.heightVariant)} />
-        <Ceiling height={heightSpec(module.heightVariant).clearM} />
+        {!isUncovered(module) && <Ceiling height={heightSpec(module.heightVariant).clearM} />}
 
         {/* Invisible drag plane */}
         <DragPlane onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} />

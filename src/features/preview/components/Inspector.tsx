@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useDesignStore, useDesignStats } from "@/features/design/store";
 import { heightSpec } from "@/features/design/annex/moduleHeight";
 import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
-import { FLOOR_MATERIALS, WALL_MATERIALS, getPreset, fallbackPreset, presetText } from "@/features/design/layouts";
+import { FLOOR_MATERIALS, WALL_MATERIALS, presetText } from "@/features/design/layouts";
+import { getModuleLayout } from "@/features/design/layoutRotation";
 import { useLocale, useTranslations } from "next-intl";
 import { useUiText } from "@/i18n/useUiText";
 import { useModuleText } from "@/i18n/useModuleText";
@@ -41,8 +42,7 @@ export default function Inspector() {
     : null;
 
   const preset = selectedMod
-    ? getPreset(selectedMod.moduleType, selectedMod.layoutPreset)
-      || fallbackPreset(selectedMod.moduleType)
+    ? getModuleLayout(selectedMod).preset
     : null;
 
   const wc = selectedMod?.wallConfigs;

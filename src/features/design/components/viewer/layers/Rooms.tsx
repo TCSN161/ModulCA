@@ -51,7 +51,7 @@ export function Rooms({ house, cut, furniture, ceilings, swing }: {
         const [sw, sd, sx, sz] = [slab.x1 - slab.x0, slab.z1 - slab.z0, (slab.x0 + slab.x1) / 2, (slab.z0 + slab.z1) / 2];
         return (
           <group key={h.key} position={[h.x, floor, h.z]}>
-            {!h.open && (
+            {!h.deck && (
               <mesh rotation={[-Math.PI / 2, 0, 0]} position={[sx, 0.002, sz]} receiveShadow>
                 <planeGeometry args={[sw, sd]} />
                 <meshStandardMaterial color={floorColor} roughness={0.8} />

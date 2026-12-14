@@ -198,6 +198,8 @@ export interface ModuleConfig {
    * Missing = the layout's automatic door (default centred, swinging in).
    */
   doors?: Partial<Record<WallSide, DoorSpec>>;
+  /** Terrace only: with posts and a roof (terraceRoof.ts). Missing = deck only (saved projects unchanged). */
+  terraceRoof?: boolean;
 }
 
 /** Get the furniture overrides for the module's current layout preset. */
@@ -606,10 +608,10 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
         modules: state.modules.map((m) => {
           if (m.row === a.row && m.col === a.col) {
             // Swap content (type, layout, materials, overrides) but keep position
-            return { ...m, moduleType: modB.moduleType, label: modB.label, layoutPreset: modB.layoutPreset, floorFinish: modB.floorFinish, wallColor: modB.wallColor, furnitureOverrides: modB.furnitureOverrides, layoutRotation: modB.layoutRotation, layoutMirrored: modB.layoutMirrored };
+            return { ...m, moduleType: modB.moduleType, label: modB.label, layoutPreset: modB.layoutPreset, floorFinish: modB.floorFinish, wallColor: modB.wallColor, furnitureOverrides: modB.furnitureOverrides, layoutRotation: modB.layoutRotation, layoutMirrored: modB.layoutMirrored, terraceRoof: modB.terraceRoof };
           }
           if (m.row === b.row && m.col === b.col) {
-            return { ...m, moduleType: modA.moduleType, label: modA.label, layoutPreset: modA.layoutPreset, floorFinish: modA.floorFinish, wallColor: modA.wallColor, furnitureOverrides: modA.furnitureOverrides, layoutRotation: modA.layoutRotation, layoutMirrored: modA.layoutMirrored };
+            return { ...m, moduleType: modA.moduleType, label: modA.label, layoutPreset: modA.layoutPreset, floorFinish: modA.floorFinish, wallColor: modA.wallColor, furnitureOverrides: modA.furnitureOverrides, layoutRotation: modA.layoutRotation, layoutMirrored: modA.layoutMirrored, terraceRoof: modA.terraceRoof };
           }
           return m;
         }),

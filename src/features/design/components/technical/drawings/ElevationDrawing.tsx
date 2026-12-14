@@ -7,6 +7,7 @@ import {
 } from "../drawingConstants";
 import { defaultDoor, doorCentreM, type Door } from "../../../door";
 import type { WallConfigs } from "../../../store";
+import type { ModuleCover } from "../../../terraceRoof";
 
 interface FrontElevationProps {
   wallColor: string;
@@ -14,9 +15,11 @@ interface FrontElevationProps {
   wallConfigs?: WallConfigs;
   /** The south door as built in the house; missing = centred. */
   door?: Door;
+  /** Terrace: "deck" = floor only, "posts" = posts and roof, no walls. */
+  cover?: ModuleCover;
 }
 
-export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs, door = defaultDoor("south") }: FrontElevationProps) {
+export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs, door = defaultDoor("south"), cover = "walls" }: FrontElevationProps) {
   const elvS = 550 / 3000;
   const elvX = (800 - EXT * elvS) / 2;
   const ew = EXT * elvS;
@@ -26,6 +29,7 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
   const slabH = FLOOR_SLAB * hScale;
   const roofH = 22;
   const parapetH = 8;
+  const postW = 120 * elvS;
 
   // Front elevation shows the SOUTH wall
   const southWall = wallConfigs?.south ?? "solid";
@@ -60,13 +64,16 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
       </defs>
 
       {/* ═══ BUILDING OUTLINE ═══ */}
-      <rect
+      {cover === "walls" && <rect
         x={elvX} y={baseElv - slabH - wallH}
         width={ew} height={wallH + slabH}
         fill="none" stroke="#000" strokeWidth="2"
-      />
+      />}
+      {cover === "posts" && [elvX, elvX + ew - postW].map((x) => (
+        <rect key={x} data-testid="terrace-post" x={x} y={baseElv - slabH - wallH} width={postW} height={wallH} fill="#E3C9A1" stroke="#000" strokeWidth="1.2" />
+      ))}
 
-      {isOpenSouth ? (
+      {cover !== "walls" ? null : isOpenSouth ? (
         /* Open/shared south wall */
         <>
           <rect
@@ -164,11 +171,13 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
       <rect x={elvX} y={baseElv - slabH} width={ew} height={slabH} fill="url(#elv-slab-concrete)" />
 
       {/* ═══ ROOF — flat with parapet ═══ */}
+      {cover !== "deck" && <g data-testid="roof">
       <rect x={elvX - 6} y={baseElv - slabH - wallH - roofH} width={ew + 12} height={roofH} fill="#888" stroke="#000" strokeWidth="1" />
       {/* Parapet cap */}
       <rect x={elvX - 8} y={baseElv - slabH - wallH - roofH - parapetH} width={ew + 16} height={parapetH} fill="#999" stroke="#000" strokeWidth="0.8" />
       {/* Drip edge line */}
       <line x1={elvX - 8} y1={baseElv - slabH - wallH - roofH} x2={elvX + ew + 8} y2={baseElv - slabH - wallH - roofH} stroke="#000" strokeWidth="0.5" />
+      </g>}
 
       {/* ═══ GROUND ═══ */}
       <line x1={elvX - 30} y1={baseElv} x2={elvX + ew + 30} y2={baseElv} stroke="#000" strokeWidth="0.8" />
@@ -185,13 +194,13 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
 
       {/* ═══ LEVEL MARKS — proper architectural triangles ═══ */}
       <ElevationLevel x={elvX + ew + 20} y={baseElv - slabH} label="&plusmn;0.000" />
-      <ElevationLevel x={elvX + ew + 20} y={baseElv - slabH - wallH} label="+2.700" />
-      <ElevationLevel x={elvX + ew + 20} y={baseElv - slabH - wallH - roofH - parapetH} label={`+${((CEIL_H + FLOOR_SLAB + roofH / hScale + parapetH / hScale) / 1000).toFixed(3)}`} />
+      {cover !== "deck" && <ElevationLevel x={elvX + ew + 20} y={baseElv - slabH - wallH} label="+2.700" />}
+      {cover !== "deck" && <ElevationLevel x={elvX + ew + 20} y={baseElv - slabH - wallH - roofH - parapetH} label={`+${((CEIL_H + FLOOR_SLAB + roofH / hScale + parapetH / hScale) / 1000).toFixed(3)}`} />}
       <ElevationLevel x={elvX + ew + 20} y={baseElv} label="-0.200" />
 
       {/* ═══ HEIGHT DIMENSIONS ═══ */}
       {/* Floor to ceiling */}
-      {(() => {
+      {cover !== "deck" && (() => {
         const dx = elvX - 20;
         const y1 = baseElv - slabH;
         const y2 = baseElv - slabH - wallH;
@@ -223,7 +232,7 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
       })()}
 
       {/* ═══ MODULE CONNECTION INDICATORS ═══ */}
-      {(westWall === "shared" || westWall === "none") && (
+      {cover === "walls" && (westWall === "shared" || westWall === "none") && (
         <g>
           <line x1={elvX} y1={baseElv - slabH - wallH / 2 - 8} x2={elvX} y2={baseElv - slabH - wallH / 2 + 8} stroke="#E8913A" strokeWidth="1.5" />
           <line x1={elvX - 6} y1={baseElv - slabH - wallH / 2} x2={elvX + 6} y2={baseElv - slabH - wallH / 2} stroke="#E8913A" strokeWidth="1.5" />
@@ -235,7 +244,7 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
           </text>
         </g>
       )}
-      {(eastWall === "shared" || eastWall === "none") && (
+      {cover === "walls" && (eastWall === "shared" || eastWall === "none") && (
         <g>
           <line x1={elvX + ew} y1={baseElv - slabH - wallH / 2 - 8} x2={elvX + ew} y2={baseElv - slabH - wallH / 2 + 8} stroke="#E8913A" strokeWidth="1.5" />
           <line x1={elvX + ew - 6} y1={baseElv - slabH - wallH / 2} x2={elvX + ew + 6} y2={baseElv - slabH - wallH / 2} stroke="#E8913A" strokeWidth="1.5" />
@@ -243,14 +252,14 @@ export default function FrontElevationDrawing({ wallColor, wallMat, wallConfigs,
       )}
 
       {/* ═══ CLADDING MATERIAL LABEL ═══ */}
-      <g>
+      {cover === "walls" && <g>
         <circle cx={elvX + ew * 0.8} cy={baseElv - slabH - wallH * 0.4} r="1.5" fill="#555" />
         <line x1={elvX + ew * 0.8} y1={baseElv - slabH - wallH * 0.4} x2={elvX + ew + 15} y2={baseElv - slabH - wallH * 0.25} stroke="#555" strokeWidth="0.3" />
         <line x1={elvX + ew + 15} y1={baseElv - slabH - wallH * 0.25} x2={elvX + ew + 65} y2={baseElv - slabH - wallH * 0.25} stroke="#555" strokeWidth="0.3" />
         <text x={elvX + ew + 18} y={baseElv - slabH - wallH * 0.25 - 3} fontSize="6" fill="#555">
           {wallMat?.label || "Cladding"} Finish
         </text>
-      </g>
+      </g>}
     </g>
   );
 }
