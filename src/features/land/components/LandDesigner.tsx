@@ -14,7 +14,7 @@ import StepNav from "@/features/design/components/shared/StepNav";
 import MobileStepFooter from "@/features/design/components/shared/MobileStepFooter";
 import { useLandStore } from "../store";
 import { QUICK_PRESETS, type QuickPreset } from "../quickPresets";
-import { MODULE_TYPES } from "@/shared/types";
+import { MODULE_TYPES, MODULE_INTERIOR_AREA } from "@/shared/types";
 import { useAuthStore } from "@/features/auth/store";
 import { getTierConfig } from "@/features/auth/types";
 import { fitsModuleLimit, moduleUsage } from "@/features/auth/moduleLimit";
@@ -304,7 +304,7 @@ export default function LandDesigner() {
                 )}
               </div>
               <div className="mt-1 text-sm text-brand-teal-600">
-                {t("totalUsable", { total: String(builtAreaM2(placedModules)), usable: String(placedModules.length * 7) })}
+                {t("totalUsable", { total: String(builtAreaM2(placedModules)), usable: String(placedModules.length * MODULE_INTERIOR_AREA) })}
               </div>
               {/* Mini breakdown */}
               <div className="mt-2 flex flex-wrap gap-1.5">

@@ -3,6 +3,7 @@ import { render as baseRender, screen, act } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import en from "@/i18n/messages/en.json";
+import ro from "@/i18n/messages/ro.json";
 
 const { mockList } = vi.hoisted(() => ({ mockList: vi.fn() }));
 vi.mock("@/features/auth/projectService", () => ({
@@ -55,5 +56,16 @@ describe("FinalizePage (BUG-ST08 + ST12)", () => {
       selectedProducts: [{ productId: "fin-02", quantity: 2 }],
     });
     expect(document.body.textContent).toContain(`€${Math.round(expected.grandTotal).toLocaleString()}`);
+  });
+
+  it("Romanian: real floor, timber frame and the full price note", async () => {
+    await act(async () => {
+      baseRender(<NextIntlClientProvider locale="ro" messages={ro}><FinalizePage /></NextIntlClientProvider>);
+    });
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("12.5 m² utili"); // 2 × 6.25 m²; not 7 m² per module
+    expect(text).toContain(ro.design.estimateNote);
+    expect(text).toContain("3 proiecte salvate");
+    for (const old of ["CLT", "Demo Location", "Excluding land", "Project Summary", "Total Area"]) expect(text).not.toContain(old);
   });
 });

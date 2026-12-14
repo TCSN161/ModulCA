@@ -22,6 +22,7 @@ export const TRACKER_UI = {
   /** {done} of {total} */
   progress: t("{done} din {total} pași făcuți", "{done} of {total} steps completed", "{done} van {total} stappen klaar"),
   stepsFor: t("Pașii pentru ruta", "Steps for route", "Stappen voor route"),
+  stepsForLikely: t("Pașii pentru traseul probabil", "Steps for the likely route", "Stappen voor de waarschijnlijke route"),
   genericSteps: t(
     "Ruta nu e încă stabilită: lista generală de pași. Răspundeți la întrebările de mai sus ca să vedeți pașii rutei voastre.",
     "Route not settled yet: general step list. Answer the questions above to see the steps of your route.",

@@ -11,17 +11,24 @@ import { useProjectId } from "@/shared/hooks/useProjectId";
 import GardenPicker from "@/features/site-layout/components/GardenPicker";
 import { useDesignStore } from "@/features/design/store";
 import { useLandDesignSync } from "@/features/design/hooks/useLandDesignSync";
+import { useUiText } from "@/i18n/useUiText";
+
+function LoadingScene() {
+  const tx = useUiText();
+  return <div className="text-gray-400">{tx("Loading 3D scene...")}</div>;
+}
 
 const Scene3D = dynamic(() => import("./Scene3D"), {
   ssr: false,
   loading: () => (
     <div className="flex h-full items-center justify-center bg-gray-100">
-      <div className="text-gray-400">Loading 3D scene...</div>
+      <LoadingScene />
     </div>
   ),
 });
 
 export default function PreviewPage() {
+  const tx = useUiText();
   const projectId = useProjectId();
   // Ensure design store is hydrated from localStorage before rendering 3D,
   // then fall back to grid if nothing was persisted.
@@ -51,7 +58,7 @@ export default function PreviewPage() {
             href={`/project/${projectId}/style`}
             className="rounded-lg bg-brand-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-amber-600"
           >
-            Choose Style &rarr;
+            {tx("Choose Style")} →
           </Link>
         </div>
       </header>
@@ -83,7 +90,7 @@ export default function PreviewPage() {
                 <kbd className="rounded border border-gray-300 bg-gray-50 px-1.5 py-0.5 text-[10px] font-mono font-bold text-gray-600">
                   {s.key}
                 </kbd>
-                {s.label}
+                {tx(s.label)}
               </span>
             ))}
           </div>
@@ -93,14 +100,14 @@ export default function PreviewPage() {
             <button
               onClick={() => dispatchZoom(-2)}
               className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
-              title="Zoom in"
+              title={tx("Zoom in")}
             >
               +
             </button>
             <button
               onClick={() => dispatchZoom(2)}
               className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
-              title="Zoom out"
+              title={tx("Zoom out")}
             >
               -
             </button>
@@ -108,9 +115,9 @@ export default function PreviewPage() {
             <button
               onClick={dispatchReset}
               className="rounded-lg px-2 py-1.5 text-xs text-gray-500 hover:bg-gray-100"
-              title="Reset view"
+              title={tx("Reset view")}
             >
-              Reset
+              {tx("Reset")}
             </button>
           </div>
         </main>

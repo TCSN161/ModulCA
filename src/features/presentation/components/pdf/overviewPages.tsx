@@ -66,12 +66,12 @@ export function descriptionPages(c: PdfCtx): Pages {
       <Text style={{ ...s.body, marginTop: 16, lineHeight: 1.8 }}>
         {t("description.paragraph", {
           style: styleName.toLowerCase(), count: p.cost.totalModules, area: t.num(p.cost.totalArea),
-          usable: t.num(p.cost.usableArea), rooms: roomList, finish: c.finishName.toLowerCase(),
+          usable: t.num(p.cost.floorArea), rooms: roomList, finish: c.finishName.toLowerCase(),
         })}
       </Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 24 }}>
         {card(t("description.configuration"), t("common.modules", { count: p.cost.totalModules }), roomList)}
-        {card(t("description.totalArea"), `${t.num(p.cost.totalArea)} m²`, t("description.usableInterior", { usable: t.num(p.cost.usableArea) }))}
+        {card(t("description.totalArea"), `${t.num(p.cost.totalArea)} m²`, t("description.usableInterior", { usable: t.num(p.cost.floorArea) }))}
         {card(t("description.designStyle"), styleName, p.style ? t.data(p.style.tagline) : t("description.styleFallback"))}
         {card(t("description.investment"), t.eur(p.cost.grandTotal), t("description.investmentSub", {
           finish: c.finishName, perM2: t.eur(p.cost.grandTotal / (p.cost.totalArea || 1)),
@@ -110,7 +110,7 @@ export function sitePages(c: PdfCtx): Pages {
           {row(t("site.houseSize"), t("site.houseSizeValue", { w: t.num(size.w), h: t.num(size.h) }))}
           {row(t("site.totalModules"), p.cost.totalModules)}
           {row(t("site.totalArea"), `${t.num(p.cost.totalArea)} m²`)}
-          {row(t("site.usable"), `${t.num(p.cost.usableArea)} m²`)}
+          {row(t("site.usable"), `${t.num(p.cost.floorArea)} m²`)}
         </View>
       </View>
     </SlidePage>,
@@ -125,7 +125,7 @@ export function floorplanPages(c: PdfCtx): Pages {
       <View style={s.accentBar} />
       <Text style={{ ...s.sectionTitle, marginBottom: 4 }}>{t("floorplan.title")}</Text>
       <Text style={{ ...s.body, opacity: 0.6, marginBottom: 6 }}>
-        {t("floorplan.summary", { w: t.num(size.w), h: t.num(size.h), total: t.num(p.cost.totalArea), usable: t.num(p.cost.usableArea) })}
+        {t("floorplan.summary", { w: t.num(size.w), h: t.num(size.h), total: t.num(p.cost.totalArea), usable: t.num(p.cost.floorArea) })}
       </Text>
       <View style={SHEET}>
         <PlanPdf drawing={floorPlanDrawing(p.modules, planText(t))} width={730} height={395} />

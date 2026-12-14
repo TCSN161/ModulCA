@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useModuleText } from "@/i18n/useModuleText";
 import { useLandStore } from "../store";
 import type { GridCell } from "../store";
-import { MODULE_TYPES, BUILDING_PRESETS } from "@/shared/types";
+import { MODULE_TYPES, BUILDING_PRESETS, MODULE_INTERIOR_AREA } from "@/shared/types";
 import type { BuildingPreset } from "@/shared/types";
 import { useAuthStore } from "@/features/auth/store";
 import { getTierConfig } from "@/features/auth/types";
@@ -244,7 +244,7 @@ export default function ModulePalette() {
             </button>
           </div>
           <div className="text-xs text-brand-teal-600 mt-1">
-            {t("totalArea", { total: String(builtAreaM2(placedModules)), usable: String(placedModules.length * 7) })}
+            {t("totalArea", { total: String(builtAreaM2(placedModules)), usable: String(placedModules.length * MODULE_INTERIOR_AREA) })}
           </div>
         </div>
       )}

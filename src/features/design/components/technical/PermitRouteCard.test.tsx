@@ -52,6 +52,30 @@ describe("5.12 PermitRouteCard with an annex design", () => {
     expect(screen.getByTestId("permit-route-card").textContent).toContain("modulul jos");
   });
 
+  it("no answers yet → the likely route, with what it assumes and what to confirm", () => {
+    renderCard({});
+    expect(screen.getByTestId("permit-route").textContent).toBe("Probabil: Fără formalități");
+    expect(screen.getByTestId("permit-route-assumed").textContent).toContain("într-un sat");
+    expect(screen.getByTestId("permit-route-card").textContent).toContain("Ca să confirmați");
+  });
+
+  it("no answers, a use the research puts on notification → likely notification", () => {
+    useDesignStore.setState({ modules: [mod("office", "low")] });
+    renderCard({ kind: "annex", annexType: "garden-office" });
+    expect(screen.getByTestId("permit-route").textContent).toMatch(/^Probabil: Notificare/);
+  });
+
+  it("a given answer wins over the assumption", () => {
+    renderCard({ attached: true });
+    expect(screen.getByTestId("permit-route").textContent).toContain("Autorizație");
+  });
+
+  it("a house with no answers gets no guess", () => {
+    useDesignStore.setState({ modules: [mod("bedroom")] });
+    renderCard({});
+    expect(screen.getByTestId("permit-route").textContent).not.toContain("Probabil");
+  });
+
   it("questions show the annex type (with coming-soon stubs), attached and commercial use", () => {
     let last: Partial<RouteInputs> = {};
     renderCard(answers, (n) => { last = n; });

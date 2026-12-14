@@ -11,6 +11,9 @@ import * as THREE from "three";
 import { useSiteLayout } from "@/features/site-layout/useSiteLayout";
 import GardenScene from "./GardenScene";
 import { hasWebGL, WebGLBoundary } from "@/shared/lib/webgl";
+import { heightSpec } from "@/features/design/annex/moduleHeight";
+import { useUiText } from "@/i18n/useUiText";
+import { useModuleText } from "@/i18n/useModuleText";
 
 const MODULE_SIZE = 3;
 const MODULE_HEIGHT = 2.8;
@@ -197,6 +200,8 @@ function ModuleInfoPanel({
   mod: ModuleConfig;
   position: { x: number; y: number };
 }) {
+  const tx = useUiText();
+  const { typeName, roomLabel } = useModuleText();
   const [activeSection, setActiveSection] = useState<InfoSection | null>(null);
   const mt = MODULE_TYPES.find((m) => m.id === mod.moduleType);
   const finishLevel = useDesignStore((s) => s.finishLevel);
@@ -232,24 +237,24 @@ function ModuleInfoPanel({
           style={{ backgroundColor: mt?.color || "#888" }}
         />
         <span className="text-sm font-bold text-brand-teal-800">
-          {mod.label}
+          {roomLabel(mod.moduleType, mod.label)}
         </span>
       </div>
       <div className="space-y-1 text-[11px]">
         <div className="flex justify-between">
-          <span className="text-gray-500">Type</span>
-          <span className="font-medium text-brand-teal-800">{mt?.label ?? mod.moduleType}</span>
+          <span className="text-gray-500">{tx("Type")}</span>
+          <span className="font-medium text-brand-teal-800">{typeName(mod.moduleType)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-500">Size</span>
+          <span className="text-gray-500">{tx("Size")}</span>
           <span className="font-medium text-brand-teal-800">3.0 x 3.0 m</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-500">Grid</span>
-          <span className="font-medium text-brand-teal-800">Row {mod.row}, Col {mod.col}</span>
+          <span className="text-gray-500">{tx("Grid")}</span>
+          <span className="font-medium text-brand-teal-800">{tx("Row")} {mod.row}{tx(", Col")} {mod.col}</span>
         </div>
         <div className="flex justify-between pt-1 border-t border-gray-100">
-          <span className="text-gray-500 font-semibold">Est. Cost</span>
+          <span className="text-gray-500 font-semibold">{tx("Est. Cost")}</span>
           <span className="font-bold text-brand-amber-600">&euro;{formatNumber(cost)}</span>
         </div>
       </div>
@@ -266,7 +271,7 @@ function ModuleInfoPanel({
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
-            {section}
+            {tx(section)}
           </button>
         ))}
       </div>
@@ -275,23 +280,23 @@ function ModuleInfoPanel({
       {activeSection === "geometry" && (
         <div className="mt-2 space-y-1 text-[11px] rounded-md bg-gray-50 p-2">
           <div className="flex justify-between">
-            <span className="text-gray-500">Dimensions</span>
+            <span className="text-gray-500">{tx("Dimensions")}</span>
             <span className="font-medium text-brand-teal-800">3.0 x 3.0 m</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Height</span>
-            <span className="font-medium text-brand-teal-800">2.8 m</span>
+            <span className="text-gray-500">{tx("Height")}</span>
+            <span className="font-medium text-brand-teal-800">{heightSpec(mod.heightVariant).totalM.toFixed(2)} m</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Solid Walls</span>
+            <span className="text-gray-500">{tx("Solid Walls")}</span>
             <span className="font-medium text-brand-teal-800">{wallCount}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Doors</span>
+            <span className="text-gray-500">{tx("Doors")}</span>
             <span className="font-medium text-brand-teal-800">{doorCount}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Windows</span>
+            <span className="text-gray-500">{tx("Windows")}</span>
             <span className="font-medium text-brand-teal-800">{windowCount}</span>
           </div>
         </div>
@@ -300,17 +305,17 @@ function ModuleInfoPanel({
       {activeSection === "material" && (
         <div className="mt-2 space-y-1 text-[11px] rounded-md bg-gray-50 p-2">
           <div className="flex justify-between items-center">
-            <span className="text-gray-500">Floor Finish</span>
+            <span className="text-gray-500">{tx("Floor Finish")}</span>
             <span className="flex items-center gap-1 font-medium text-brand-teal-800">
               {floorMat && <span className="inline-block h-2 w-2 rounded" style={{ backgroundColor: floorMat.color }} />}
-              {floorMat?.label ?? mod.floorFinish}
+              {tx(floorMat?.label ?? mod.floorFinish)}
             </span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-gray-500">Wall Material</span>
+            <span className="text-gray-500">{tx("Wall Material")}</span>
             <span className="flex items-center gap-1 font-medium text-brand-teal-800">
               {wallMat && <span className="inline-block h-2 w-2 rounded" style={{ backgroundColor: wallMat.color }} />}
-              {wallMat?.label ?? mod.wallColor}
+              {tx(wallMat?.label ?? mod.wallColor)}
             </span>
           </div>
         </div>
@@ -319,19 +324,19 @@ function ModuleInfoPanel({
       {activeSection === "metadata" && (
         <div className="mt-2 space-y-1 text-[11px] rounded-md bg-gray-50 p-2">
           <div className="flex justify-between">
-            <span className="text-gray-500">Module Type</span>
-            <span className="font-medium text-brand-teal-800">{mt?.label ?? mod.moduleType}</span>
+            <span className="text-gray-500">{tx("Module Type")}</span>
+            <span className="font-medium text-brand-teal-800">{typeName(mod.moduleType)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Layout Preset</span>
+            <span className="text-gray-500">{tx("Layout Preset")}</span>
             <span className="font-medium text-brand-teal-800">{mod.layoutPreset}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Grid Position</span>
-            <span className="font-medium text-brand-teal-800">Row {mod.row}, Col {mod.col}</span>
+            <span className="text-gray-500">{tx("Grid Position")}</span>
+            <span className="font-medium text-brand-teal-800">{tx("Row")} {mod.row}{tx(", Col")} {mod.col}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Created</span>
+            <span className="text-gray-500">{tx("Created")}</span>
             <span className="font-medium text-brand-teal-800" suppressHydrationWarning>{new Date().toLocaleDateString()}</span>
           </div>
         </div>
@@ -350,6 +355,8 @@ type ContextMenuState = {
 type SwapState = { row: number; col: number } | null;
 
 export default function Scene3D() {
+  const tx = useUiText();
+  const { typeName, roomLabel } = useModuleText();
   const { modules, selectedModule, setSelectedModule, loadFromLocalStorage, swapModules } = useDesignStore();
   const [clickPos, setClickPos] = useState<{ x: number; y: number } | null>(null);
   const [waited, setWaited] = useState(false);
@@ -428,7 +435,7 @@ export default function Scene3D() {
 
   const no3D = (
     <div className="flex h-full items-center justify-center px-6 text-center text-gray-400">
-      3D preview is not available in this browser (WebGL is off or unsupported). Renders and the PDF still work.
+      {tx("3D preview is not available in this browser (WebGL is off or unsupported). Renders and the PDF still work.")}
     </div>
   );
   if (webgl === false) return no3D;
@@ -436,7 +443,7 @@ export default function Scene3D() {
   if (modules.length === 0) {
     return (
       <div className="flex h-full items-center justify-center text-gray-400">
-        {waited ? "No modules to preview. Complete Steps 1 & 2 first." : "Loading 3D scene..."}
+        {waited ? tx("No modules to preview. Complete Steps 1 & 2 first.") : tx("Loading 3D scene...")}
       </div>
     );
   }
@@ -535,12 +542,11 @@ export default function Scene3D() {
         >
           {(() => {
             const mod = modules.find((m) => m.row === contextMenu.row && m.col === contextMenu.col);
-            const mt = MODULE_TYPES.find((m) => m.id === mod?.moduleType);
             return (
               <>
                 <div className="px-3 py-1.5 border-b border-gray-100">
-                  <span className="text-xs font-bold text-brand-teal-800">{mod?.label || "Module"}</span>
-                  <span className="text-[10px] text-gray-400 ml-1">{mt?.label}</span>
+                  <span className="text-xs font-bold text-brand-teal-800">{mod ? roomLabel(mod.moduleType, mod.label) : tx("Module")}</span>
+                  <span className="text-[10px] text-gray-400 ml-1">{mod ? typeName(mod.moduleType) : null}</span>
                 </div>
                 <button
                   onClick={() => {
@@ -552,7 +558,7 @@ export default function Scene3D() {
                   <svg className="h-3.5 w-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Properties
+                  {tx("Properties")}
                 </button>
                 <button
                   onClick={() => {
@@ -564,7 +570,7 @@ export default function Scene3D() {
                   <svg className="h-3.5 w-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                   </svg>
-                  Swap With...
+                  {tx("Swap with...")}
                 </button>
                 <button
                   onClick={() => {
@@ -576,7 +582,7 @@ export default function Scene3D() {
                   <svg className="h-3.5 w-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
-                  View Details
+                  {tx("View details")}
                 </button>
               </>
             );
@@ -588,13 +594,13 @@ export default function Scene3D() {
       {swapSource && (
         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-40 rounded-lg bg-brand-amber-500 px-4 py-2 shadow-lg flex items-center gap-3">
           <span className="text-sm font-bold text-white">
-            Click another module to swap with {modules.find((m) => m.row === swapSource.row && m.col === swapSource.col)?.label}
+            {tx("Click another module to swap with")} {modules.find((m) => m.row === swapSource.row && m.col === swapSource.col)?.label}
           </span>
           <button
             onClick={() => setSwapSource(null)}
             className="rounded bg-white/20 px-2 py-0.5 text-xs font-medium text-white hover:bg-white/30"
           >
-            Cancel
+            {tx("Cancel")}
           </button>
         </div>
       )}

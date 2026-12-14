@@ -168,6 +168,28 @@ export function checkPermitRoute(inp: Partial<RouteInputs>): RouteResult {
   return inp.kind === "annex" ? annexRoute(inp) : houseRoute(inp);
 }
 
+/** What a detached rural annex usually is: shown as "likely" until the owner answers (never saved as answers). */
+const LIKELY_ASSUMPTIONS: Partial<RouteInputs> = {
+  setting: "rural-intravilan", protectedZone: false, metropolitanZone: false, annexLightweight: true,
+};
+
+/**
+ * 1.07: while the route is still "unknown", the route the annex would get in the
+ * usual case (village, no protected zone, not metropolitan, demountable). Given
+ * answers win over the assumptions. A use that the research (annexTypes
+ * `likelyRoute`) puts on notification is never shown as "no formalities".
+ * Null for houses and for anything already settled.
+ */
+export function likelyAnnexRoute(inp: Partial<RouteInputs>, useRoute?: "F1" | "F2" | "N1" | "AC"): RouteResult | null {
+  if (inp.kind !== "annex" || checkPermitRoute(inp).route !== "unknown") return null;
+  const known = Object.fromEntries(Object.entries(inp).filter(([, v]) => v !== undefined)) as Partial<RouteInputs>;
+  const filled = { ...LIKELY_ASSUMPTIONS, ...known };
+  const r = checkPermitRoute(filled);
+  if (r.route === "unknown") return null;
+  if (r.route === "none" && useRoute === "N1") return checkPermitRoute({ ...filled, annexLightweight: false });
+  return r;
+}
+
 function houseRoute(inp: Partial<RouteInputs>): RouteResult {
   const missing = need(inp, ["levels", "basement", "grossAreaM2", "setting", "protectedZone"]);
   // Any one known disqualifier already means AC, even with other answers missing.

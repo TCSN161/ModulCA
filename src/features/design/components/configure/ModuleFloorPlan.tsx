@@ -8,6 +8,8 @@ import { getModuleLayout } from "../../layoutRotation";
 import { resolveDoor, type Door } from "../../door";
 import { moduleWithHouseDoors } from "../../houseDoors";
 import { DoorPlanSvg } from "../shared/DoorPlanSvg";
+import { useUiText } from "@/i18n/useUiText";
+import { useModuleText } from "@/i18n/useModuleText";
 
 const SIZE = 300; // px for 3000mm
 const WALL = 12;
@@ -204,6 +206,8 @@ interface Props {
 }
 
 export default function ModuleFloorPlan({ module }: Props) {
+  const tx = useUiText();
+  const { roomLabel } = useModuleText();
   const mt = MODULE_TYPES.find((m) => m.id === module.moduleType);
   const color = mt?.color || "#888";
   const updateWallConfig = useDesignStore((s) => s.updateWallConfig);
@@ -276,7 +280,7 @@ export default function ModuleFloorPlan({ module }: Props) {
             <button
               key={type}
               onClick={() => interior && type === "shared" ? handleWallClick(side) : setWallType(side, type)}
-              title={`${wallTypeLabel(type)}${isActive ? " (active)" : ""}`}
+              title={`${tx(wallTypeLabel(type))}${isActive ? ` ${tx("(active)")}` : ""}`}
               className={`flex items-center rounded px-1 py-0.5 transition-all border ${
                 isActive
                   ? type === "shared"
@@ -365,7 +369,7 @@ export default function ModuleFloorPlan({ module }: Props) {
                 textAnchor="middle"
                 className="text-[8px] fill-gray-400 pointer-events-none select-none"
               >
-                {cycleHint(wc[w.side], isInterior[w.side])}
+                {tx(cycleHint(wc[w.side], isInterior[w.side]))}
               </text>
             );
           })}
@@ -396,7 +400,7 @@ export default function ModuleFloorPlan({ module }: Props) {
                   className="text-[7px] font-bold uppercase"
                   fill="#555"
                 >
-                  {item.label}
+                  {tx(item.label)}
                 </text>
               </g>
             );
@@ -409,44 +413,44 @@ export default function ModuleFloorPlan({ module }: Props) {
         className="mt-3 inline-flex rounded-md px-3 py-1 text-xs font-bold text-white"
         style={{ backgroundColor: color }}
       >
-        {module.label}
+        {roomLabel(module.moduleType, module.label)}
       </div>
 
       {/* Wall legend */}
       <div className="mt-4 rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-sm">
         <div className="mb-2 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-          Wall Types
+          {tx("Wall Types")}
         </div>
         <div className="grid grid-cols-6 gap-3 text-[10px] text-gray-600">
           <div className="flex flex-col items-center gap-1.5">
             <WallTypeIcon type="solid" color={color} />
-            <span className="font-semibold">Full Wall</span>
-            <span className="text-[8px] text-gray-400 text-center leading-tight">Complete wall, solid</span>
+            <span className="font-semibold">{tx("Full Wall")}</span>
+            <span className="text-[8px] text-gray-400 text-center leading-tight">{tx("Complete wall, solid")}</span>
           </div>
           <div className="flex flex-col items-center gap-1.5">
             <WallTypeIcon type="window" color={color} />
-            <span className="font-semibold">Window</span>
-            <span className="text-[8px] text-gray-400 text-center leading-tight">Wall with glass opening</span>
+            <span className="font-semibold">{tx("Window")}</span>
+            <span className="text-[8px] text-gray-400 text-center leading-tight">{tx("Wall with glass opening")}</span>
           </div>
           <div className="flex flex-col items-center gap-1.5">
             <WallTypeIcon type="window-high" color={color} />
-            <span className="font-semibold">High Window</span>
-            <span className="text-[8px] text-gray-400 text-center leading-tight">60 × 40 cm, sill 1.70 m</span>
+            <span className="font-semibold">{tx("High Window")}</span>
+            <span className="text-[8px] text-gray-400 text-center leading-tight">{tx("60 × 40 cm, sill 1.70 m")}</span>
           </div>
           <div className="flex flex-col items-center gap-1.5">
             <WallTypeIcon type="door" color={color} />
-            <span className="font-semibold">Door</span>
-            <span className="text-[8px] text-gray-400 text-center leading-tight">Wall with door swing</span>
+            <span className="font-semibold">{tx("Door")}</span>
+            <span className="text-[8px] text-gray-400 text-center leading-tight">{tx("Wall with door swing")}</span>
           </div>
           <div className="flex flex-col items-center gap-1.5">
             <WallTypeIcon type="none" color="#6b7280" />
-            <span className="font-semibold">No Wall</span>
-            <span className="text-[8px] text-gray-400 text-center leading-tight">Corner poles only</span>
+            <span className="font-semibold">{tx("No Wall")}</span>
+            <span className="text-[8px] text-gray-400 text-center leading-tight">{tx("Corner poles only")}</span>
           </div>
           <div className="flex flex-col items-center gap-1.5">
             <WallTypeIcon type="shared" color="#f59e0b" />
-            <span className="font-semibold">Same Room</span>
-            <span className="text-[8px] text-gray-400 text-center leading-tight">Open to the next module</span>
+            <span className="font-semibold">{tx("Same Room")}</span>
+            <span className="text-[8px] text-gray-400 text-center leading-tight">{tx("Open to the next module")}</span>
           </div>
         </div>
       </div>
@@ -457,7 +461,7 @@ export default function ModuleFloorPlan({ module }: Props) {
           <div className="h-px w-16 bg-gray-300" />
           <div className="h-2 w-px bg-gray-300" />
         </div>
-        SCALE 1:50
+        {tx("SCALE 1:50")}
       </div>
     </div>
   );

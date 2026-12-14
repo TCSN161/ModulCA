@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useUiText } from "@/i18n/useUiText";
 
 const TOOLS = [
   { id: "select", label: "SELECT", icon: "▸" },
@@ -12,6 +13,7 @@ const BOTTOM_TOOLS = [
 ];
 
 export default function ToolsSidebar() {
+  const tx = useUiText();
   const [activeTool, setActiveTool] = useState("select");
 
   return (
@@ -38,7 +40,7 @@ export default function ToolsSidebar() {
           >
             <span className="text-base">{tool.icon}</span>
             <span className="mt-0.5 text-[7px] font-semibold tracking-wider">
-              {tool.label}
+              {tx(tool.label)}
             </span>
           </button>
         ))}
@@ -56,7 +58,7 @@ export default function ToolsSidebar() {
           >
             <span className="text-base">{tool.icon}</span>
             <span className="mt-0.5 text-[7px] font-semibold tracking-wider">
-              {tool.label}
+              {tx(tool.label)}
             </span>
           </button>
         ))}
@@ -64,7 +66,7 @@ export default function ToolsSidebar() {
 
       {/* Add Module button */}
       <button className="mt-3 flex w-12 items-center justify-center rounded-lg bg-brand-teal-800 py-2 text-[8px] font-bold text-white">
-        + Add
+        + {tx("Add")}
       </button>
     </div>
   );

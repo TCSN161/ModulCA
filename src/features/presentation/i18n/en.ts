@@ -164,7 +164,7 @@ export const en = {
     furniture: "Furniture",
     pieces: "{count, plural, one {# piece} other {# pieces}}",
     area: "Area",
-    areaValue: "9 m² (7 m² usable)",
+    areaValue: "9 m² (6.25 m² usable)",
   },
   renders: {
     title: "AI Renders",

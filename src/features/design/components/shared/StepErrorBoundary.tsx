@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiText } from "@/i18n/useUiText";
 import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -24,6 +25,7 @@ export default function StepErrorBoundary({
   stepName,
   hint,
 }: StepErrorBoundaryProps) {
+  const tx = useUiText();
   useEffect(() => {
     console.error(`[ModulCA ${stepName} Error]`, error);
     Sentry.captureException(error);
@@ -52,11 +54,10 @@ export default function StepErrorBoundary({
         </div>
 
         <h1 className="text-xl font-bold text-brand-charcoal mb-2">
-          {stepName} Step Error
+          {tx("Something went wrong in this step")}
         </h1>
         <p className="text-sm text-gray-500 mb-1">
-          Something went wrong in the <strong>{stepName}</strong> step.
-          Your design data is saved locally and won&apos;t be lost.
+          {tx("Your project is saved in this browser and will not be lost.")}
         </p>
         {hint && (
           <p className="text-xs text-gray-400 mb-1">{hint}</p>
@@ -72,13 +73,13 @@ export default function StepErrorBoundary({
             onClick={reset}
             className="rounded-lg bg-brand-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-teal-700 transition-colors"
           >
-            Try Again
+            {tx("Try Again")}
           </button>
           <Link
             href="/dashboard"
             className="rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-brand-charcoal hover:bg-gray-50 transition-colors"
           >
-            Go to Dashboard
+            {tx("Go to Dashboard")}
           </Link>
         </div>
       </div>

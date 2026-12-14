@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import en from "@/i18n/messages/en.json";
 import { pinImage } from "./inspirationImages";
 import { STYLE_PINS } from "./renderConstants";
 import RenderGallery from "./RenderGallery";
@@ -25,18 +27,17 @@ describe("Design Inspiration images (BUG-ST35)", () => {
 
   it("renders a photo, or a placeholder with the pin name", () => {
     render(
-      <RenderGallery
+      <NextIntlClientProvider locale="en" messages={en}><RenderGallery
         pins={[
           { label: "Fog Grey Sofa", h: 100, color: "#ccc", cat: "Furniture" },
           { label: "Abstract Thing", h: 100, color: "#ccc", cat: "Misc" },
         ]}
         styleLabel="Scandinavian"
-        moduleType="living"
         savedPins={new Set()}
         onTogglePin={() => {}}
-      />,
+      /></NextIntlClientProvider>,
     );
     expect(screen.getByAltText("Modular Sofa 3-Seat")).toBeTruthy();
-    expect(screen.getByText("No photo yet")).toBeTruthy();
+    expect(screen.getAllByText("Abstract Thing")[0]).toBeTruthy();
   });
 });

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BetaPromoNotice } from "@/features/beta/components/BetaPromoNotice";
 import { useAuthStore } from "../store";
+import { currentReturnTo, rememberReturnTo, withReturnTo } from "@/shared/lib/returnTo";
 import { isDemoMode } from "@/shared/lib/supabase";
 
 interface AuthFormProps {
@@ -24,6 +25,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [name, setName] = useState("");
 
   const isLogin = mode === "login";
+  // Read after mount, so the page itself stays static
+  const [returnTo, setReturnTo] = useState<string | null>(null);
+  useEffect(() => setReturnTo(currentReturnTo()), []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,7 +43,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
     if (success) {
       // Small delay to ensure auth state is hydrated before navigation
       await new Promise((r) => setTimeout(r, 100));
-      router.push("/dashboard");
+      router.push(returnTo ?? "/dashboard");
     }
   };
 
@@ -65,7 +69,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
       {/* Google OAuth */}
       <button
         type="button"
-        onClick={signInWithGoogle}
+        onClick={() => {
+          rememberReturnTo(returnTo);
+          void signInWithGoogle();
+        }}
         className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24">
@@ -161,14 +168,14 @@ export default function AuthForm({ mode }: AuthFormProps) {
         {isLogin ? (
           <>
             {tSignIn("noAccount")}{" "}
-            <Link href="/register" className="font-medium text-brand-teal-800 hover:underline">
+            <Link href={withReturnTo("/register", returnTo)} className="font-medium text-brand-teal-800 hover:underline">
               {tSignIn("signUpFree")}
             </Link>
           </>
         ) : (
           <>
             {tSignUp("hasAccount")}{" "}
-            <Link href="/login" className="font-medium text-brand-teal-800 hover:underline">
+            <Link href={withReturnTo("/login", returnTo)} className="font-medium text-brand-teal-800 hover:underline">
               {tSignUp("signInLink")}
             </Link>
           </>

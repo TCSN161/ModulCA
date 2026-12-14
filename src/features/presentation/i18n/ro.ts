@@ -163,7 +163,7 @@ export const ro: PresentationMessages = {
     furniture: "Mobilier",
     pieces: "{count, plural, one {# piesă} few {# piese} other {# de piese}}",
     area: "Suprafață",
-    areaValue: "9 m² (7 m² utili)",
+    areaValue: "9 m² (6,25 m² utili)",
   },
   renders: {
     title: "Randări AI",

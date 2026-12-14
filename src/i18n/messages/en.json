@@ -908,7 +908,10 @@
       "terracePergolaMaybeNone": "If the terrace or pergola is demountable, has no fixed roof and the plot is not in a protected zone, no formalities may be needed (art. 299 (2) b) 4). A covered terrace is named separately (art. 299 (2) c)).",
       "cumulativeArea": "The 20 and 50 m² limits are \"cumulative\": add the annexes already on the plot until the town hall confirms what is added up.",
       "kitchenBathExtension": "Art. 294 (2) b) (iv) allows notification for extending a kitchen or a bathroom; it is unclear whether this covers houses. Ask the town hall or an architect."
-    }
+    },
+    "likely": "Likely: {route}",
+    "likelyWhen": "For a demountable module, detached from the house, in a village, outside protected and metropolitan zones.",
+    "confirm": "To confirm, also answer: {fields}"
   },
   "steps": {
     "loading": "Loading step...",
@@ -2035,5 +2038,6 @@
     "loadError": "The 3D view could not load.",
     "editRoom": "Edit room",
     "house3d": "3D house"
-  }
+  },
+  "ui": {}
 }

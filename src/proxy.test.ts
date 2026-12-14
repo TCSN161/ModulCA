@@ -18,4 +18,10 @@ describe("proxy: what a visitor without an account can open", () => {
   it("the dashboard still asks for sign-in", () => {
     expect(redirectedTo("/dashboard")).toContain("/login?returnTo=%2Fdashboard");
   });
+
+  it("starting a project leads a new visitor to sign-up and keeps the chosen annex", () => {
+    expect(redirectedTo("/project/new?start=annex&use=sauna")).toContain(
+      "/register?returnTo=%2Fproject%2Fnew%3Fstart%3Dannex%26use%3Dsauna",
+    );
+  });
 });

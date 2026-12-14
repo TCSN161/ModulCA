@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { ARTICLES, CATEGORIES, REGIONS } from "@/knowledge/_index";
 import { CATEGORY_DEFINITIONS } from "@/knowledge/_taxonomy";
 import type { KBDocumentMeta } from "@/knowledge/_types";
+import { useUiText } from "@/i18n/useUiText";
 
 /**
  * KnowledgeBasePanel — browsable reference library powered by the
@@ -33,6 +34,7 @@ function difficultyColor(d: string) {
 /* ------------------------------------------------------------------ */
 
 function ArticleView({ article, onBack }: { article: KBDocumentMeta; onBack: () => void }) {
+  const tx = useUiText();
   const region = article.region
     ? REGIONS.find((r) => r.code === article.region)
     : null;
@@ -46,7 +48,7 @@ function ArticleView({ article, onBack }: { article: KBDocumentMeta; onBack: () 
         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
         </svg>
-        Back
+        {tx("Back")}
       </button>
 
       <h4 className="mb-2 text-sm font-bold text-gray-800">{article.title}</h4>
@@ -80,7 +82,7 @@ function ArticleView({ article, onBack }: { article: KBDocumentMeta; onBack: () 
       {/* Sources */}
       {article.sources.length > 0 && (
         <div className="mb-3">
-          <div className="text-[10px] font-bold text-gray-400 uppercase mb-1">Sources</div>
+          <div className="text-[10px] font-bold text-gray-400 uppercase mb-1">{tx("Sources")}</div>
           {article.sources.map((src, i) => (
             <div key={i} className="text-[11px] text-gray-600">{src}</div>
           ))}
@@ -90,7 +92,7 @@ function ArticleView({ article, onBack }: { article: KBDocumentMeta; onBack: () 
       {/* Related articles */}
       {article.relatedArticles && article.relatedArticles.length > 0 && (
         <div className="mb-3">
-          <div className="text-[10px] font-bold text-gray-400 uppercase mb-1">Related</div>
+          <div className="text-[10px] font-bold text-gray-400 uppercase mb-1">{tx("Related")}</div>
           <div className="flex flex-wrap gap-1">
             {article.relatedArticles.map((relId) => {
               const rel = ARTICLES.find((a) => a.id === relId);
@@ -105,7 +107,7 @@ function ArticleView({ article, onBack }: { article: KBDocumentMeta; onBack: () 
       )}
 
       <div className="mt-4 rounded-lg bg-gray-50 p-3 text-[11px] text-gray-500 leading-relaxed">
-        Full article content available in the Neufert AI consultant — ask a question about this topic for detailed, personalized guidance.
+        {tx("Full article content available in the Neufert AI consultant — ask a question about this topic for detailed, personalized guidance.")}
       </div>
     </div>
   );
@@ -128,6 +130,7 @@ function CategoryView({
   onRegionFilter: (r: string | null) => void;
   showRegionFilter: boolean;
 }) {
+  const tx = useUiText();
   const filtered = regionFilter
     ? articles.filter((a) => a.region === regionFilter || (!a.region && regionFilter === "EU"))
     : articles;
@@ -143,7 +146,7 @@ function CategoryView({
               !regionFilter ? "bg-brand-teal-800 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >
-            All ({articles.length})
+            {tx("All")} ({articles.length})
           </button>
           {REGIONS.filter((r) => r.articleCount && r.articleCount > 0).map((r) => (
             <button
@@ -206,7 +209,7 @@ function CategoryView({
         })}
         {filtered.length === 0 && (
           <div className="py-4 text-center text-xs text-gray-400">
-            No articles in this filter
+            {tx("No articles in this filter")}
           </div>
         )}
       </div>
@@ -225,6 +228,7 @@ export default function KnowledgeBasePanel({
   open: boolean;
   onClose: () => void;
 }) {
+  const tx = useUiText();
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [activeArticle, setActiveArticle] = useState<KBDocumentMeta | null>(null);
   const [search, setSearch] = useState("");
@@ -278,10 +282,10 @@ export default function KnowledgeBasePanel({
         <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
           <div>
             <h2 className="text-base font-bold text-gray-900">
-              Knowledge Library
+              {tx("Knowledge Library")}
             </h2>
             <p className="text-[11px] text-gray-500 mt-0.5">
-              {ARTICLES.length} articles · {REGIONS.filter((r) => (r.articleCount ?? 0) > 0).length} regions · {categories.length} categories
+              {ARTICLES.length} {tx("articles ·")} {REGIONS.filter((r) => (r.articleCount ?? 0) > 0).length} {tx("regions ·")} {categories.length} {tx("categories")}
             </p>
           </div>
           <button
@@ -319,7 +323,7 @@ export default function KnowledgeBasePanel({
                 setActiveArticle(null);
                 setRegionFilter(null);
               }}
-              placeholder="Search standards, dimensions, regulations..."
+              placeholder={tx("Search standards, dimensions, regulations...")}
               className="w-full rounded-lg border border-gray-200 py-2 pl-10 pr-3 text-sm text-gray-700 placeholder:text-gray-400 focus:border-brand-teal-800 focus:outline-none focus:ring-1 focus:ring-brand-teal-800"
             />
           </div>
@@ -341,10 +345,10 @@ export default function KnowledgeBasePanel({
                 <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
-                All categories
+                {tx("All categories")}
               </button>
               <h3 className="mb-3 text-sm font-bold text-gray-800">
-                {activeCategory.icon} {activeCategory.label}
+                {activeCategory.icon} {tx(activeCategory.label)}
               </h3>
               <CategoryView
                 articles={categoryArticles}
@@ -357,7 +361,7 @@ export default function KnowledgeBasePanel({
           ) : search.trim() ? (
             <div>
               <div className="mb-3 text-xs text-gray-500">
-                {searchResults.length} result{searchResults.length !== 1 ? "s" : ""} for &ldquo;{search}&rdquo;
+                {searchResults.length} {tx(searchResults.length !== 1 ? "results for" : "result for")} &ldquo;{search}&rdquo;
               </div>
               <CategoryView
                 articles={searchResults}
@@ -379,10 +383,10 @@ export default function KnowledgeBasePanel({
                     <span className="text-2xl">{cat.icon}</span>
                     <div className="flex-1">
                       <div className="text-sm font-semibold text-gray-800 group-hover:text-brand-teal-800">
-                        {cat.label}
+                        {tx(cat.label)}
                       </div>
                       <div className="text-[11px] text-gray-500">
-                        {cat.articleCount} article{cat.articleCount !== 1 ? "s" : ""}
+                        {cat.articleCount} {tx(cat.articleCount !== 1 ? "articles" : "article")}
                         {cat.hasRegions && (
                           <span className="ml-1">
                             · {REGIONS.filter((r) => (r.articleCount ?? 0) > 0).map((r) => r.flag).join(" ")}
@@ -409,7 +413,7 @@ export default function KnowledgeBasePanel({
         {/* Footer */}
         <div className="border-t border-gray-100 px-5 py-3">
           <div className="text-[10px] text-gray-400 text-center">
-            ModulCA Knowledge Library v2.0 — {ARTICLES.length} articles across {REGIONS.filter((r) => (r.articleCount ?? 0) > 0).length} country codes + EU standards
+            ModulCA · {ARTICLES.length} {tx("articles")}
           </div>
         </div>
       </div>
