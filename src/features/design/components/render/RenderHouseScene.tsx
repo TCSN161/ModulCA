@@ -25,14 +25,15 @@ import { gardenBounds, gardenPose } from "./gardenView";
 import { computeCameraPose, focalToVerticalFov, type CameraPose, type CameraPreset } from "./cameraPresets";
 import { ViewportRig, orbitPropsFor, type SceneCapture } from "./ViewportRig";
 import { ScaleFigures } from "./ScaleFigures";
+import { NightLights } from "./NightLights";
 
 export type PreviewLighting = "daylight" | "evening" | "night";
 
-/** Daylight = the viewer's light; evening / night as the old preview. */
-const LIGHT: Record<PreviewLighting, { bg: string; sky: number; sun: number; sunColor: string; lamp: number }> = {
-  daylight: { bg: "#f6f5f1", sky: 1.1, sun: 1.5, sunColor: "#ffffff", lamp: 0 },
-  evening: { bg: "#2a1810", sky: 0.45, sun: 0.9, sunColor: "#ff9944", lamp: 0.8 },
-  night: { bg: "#0a0a1a", sky: 0.2, sun: 0.3, sunColor: "#6688cc", lamp: 1.4 },
+/** Daylight = the viewer's light; evening = dusk, low warm sun; night = blue moonlight, dark but readable (the AI starts from it). */
+const LIGHT: Record<PreviewLighting, { bg: string; sky: number; skyColor: string; groundColor: string; sun: number; sunColor: string; lamp: number }> = {
+  daylight: { bg: "#f6f5f1", sky: 1.1, skyColor: "#ffffff", groundColor: "#cfc8bb", sun: 1.5, sunColor: "#ffffff", lamp: 0 },
+  evening: { bg: "#59607a", sky: 1, skyColor: "#b4c2f0", groundColor: "#a08f94", sun: 0.9, sunColor: "#ffcfae", lamp: 5 },
+  night: { bg: "#1b2438", sky: 0.7, skyColor: "#8ba6dc", groundColor: "#4a5470", sun: 0.7, sunColor: "#a9c1f2", lamp: 8 },
 };
 
 /** Grass outside the plot. */
@@ -89,7 +90,7 @@ function Scene({ modules, camera, focalMm, garden = null, lighting = "daylight",
   return (
     <>
       <color attach="background" args={[l.bg]} />
-      <hemisphereLight args={["#ffffff", "#cfc8bb", l.sky]} />
+      <hemisphereLight args={[l.skyColor, l.groundColor, l.sky]} />
       <directionalLight
         position={[cx + radius * 0.5, radius * 1.4 + 4, cz + radius]}
         intensity={l.sun}
@@ -105,9 +106,7 @@ function Scene({ modules, camera, focalMm, garden = null, lighting = "daylight",
         shadow-bias={-0.0002}
         shadow-normalBias={0.03}
       />
-      {l.lamp > 0 && house.filter((h) => !h.open).map((h) => (
-        <pointLight key={h.key} position={[h.x + M / 2, h.heights.floorTopM + h.heights.clearM - 0.3, h.z + M / 2]} intensity={l.lamp} color="#ffcc88" />
-      ))}
+      {l.lamp > 0 && <NightLights house={house} garden={site ? garden : null} strength={l.lamp} glow={camera === "exterior" || camera === "garden"} />}
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, site ? -0.03 : -0.01, cz]} receiveShadow>
         <planeGeometry args={[400, 400]} />
