@@ -18,7 +18,7 @@ import { planSides } from "./sharedPlan";
 import { LayeredRect, SlopedBands } from "./layerKit";
 import { moduleOpenings } from "./planFloor";
 import type { SheetProps } from "./planSheets";
-import { FRAME_AT_M, FRAME_BEAM_M, FRAME_SIDE_M, POST_M, TimberMark, type Timber } from "./structure";
+import { FRAME_AT_M, FRAME_BEAM_M, FRAME_SIDE_M, POST_M, TimberMark, bandsWithFrameAt, frameLines, wallFrameOf, type Timber } from "./structure";
 import { AREA, Caption, DimV, FS, Ground, Level, levelRo, LW } from "./svgKit";
 import { SupportsSide } from "./supportsSide";
 import { LevelTN, SunkBaseSide, SunkLevels } from "./sunkBaseSide";
@@ -116,11 +116,14 @@ export function SectionSheet({ modules, project, denom }: SheetProps) {
   const supportsX = supportLine(n).map((d) => x0 + p(d));
   // 5.33e: shared walls between the rows of the cut column, drawn once (owner's openings), symmetric bands.
   const sides = planSides(modules);
+  const lines = frameLines(modules);
   const sharedCuts = colMods.flatMap((m) => {
     const ps = sides.get(`${m.row},${m.col}`)!;
     return (["north", "south"] as const).filter((s) => ps.shared.includes(s)).map((s) => {
       const fromNorth = (m.row - b.minRow) * PITCH_M + (s === "north" ? 0 : MODULE_EXT_M - WALL_M);
-      return { x: x0 + W - p(fromNorth) - t, ...wallSolid(m, s, s === "south" ? cutLocal : MODULE_EXT_M - cutLocal, bu, head) };
+      const at = wallFrameOf(lines, m, b, s).at; // from the wall's outer face; the drawing runs south → north
+      const f0 = s === "south" ? at : WALL_M - at - POST_M;
+      return { x: x0 + W - p(fromNorth) - t, f0, ...wallSolid(m, s, s === "south" ? cutLocal : MODULE_EXT_M - cutLocal, bu, head) };
     });
   });
   const lx = Math.min(300, x0 + W + 38);
@@ -148,12 +151,12 @@ export function SectionSheet({ modules, project, denom }: SheetProps) {
         <LayeredRect key={`n${i}`} x={x0 + W - t} y={yFloorTop - p(c)} w={t} h={p(c - a)} bands={walls} outside="right" />
       ))}
       {sharedCuts.flatMap((c, k) => c.parts.map(([a, z], i) => (
-        <LayeredRect key={`c${k}-${i}`} x={c.x} y={yFloorTop - p(z)} w={t} h={p(z - a)} bands={SHARED_WALL_BANDS} outside="left" />
+        <LayeredRect key={`c${k}-${i}`} x={c.x} y={yFloorTop - p(z)} w={t} h={p(z - a)} bands={bandsWithFrameAt(SHARED_WALL_BANDS, c.f0)} outside="left" />
       )))}
       {[
         { x: (d: number) => x0 + p(d), parts: sw.parts, f0: FRAME_AT_M },
         { x: (d: number) => x0 + W - p(d), parts: nw.parts, f0: FRAME_AT_M },
-        ...sharedCuts.map((c) => ({ x: (d: number) => c.x + p(d), parts: c.parts, f0: (WALL_M - POST_M) / 2 })),
+        ...sharedCuts.map((c) => ({ x: (d: number) => c.x + p(d), parts: c.parts, f0: c.f0 })),
       ].map((w, i) => <WallBeams key={`b${i}`} {...w} y={(z) => yFloorTop - p(z)} clear={bu.clear} />)}
       {doorSouth && (
         <g>

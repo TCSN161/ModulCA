@@ -1,17 +1,38 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { ModuleConfig } from "@/features/design/store";
+import type { ModuleConfig, WallSide } from "@/features/design/store";
 import { SAMPLE_MODULES, SAMPLE_P2, SAMPLE_P2_SUNK, SAMPLE_SUNK_MODULES } from "../sample";
 import { SAMPLE_P3, SAMPLE_P3_MODULES } from "../sampleP3";
 import { drawingSheets } from "../pdf/DrawingSet";
 import { SHARED_WALL_BANDS, wallBandsFit } from "./layers";
 import { planSides } from "./sharedPlan";
-import { framePosts, frameSpan, joistCentres, wallEnd, wallTimbers } from "./structure";
+import { bandDepths, bandsWithFrameAt, frameLines, framePosts, joistCentres, POST_M, sharedOffAxis, wallEnd, wallFrameOf, wallTimbers } from "./structure";
 
 const mod = (row: number, col: number, walls: Record<string, string>) =>
   ({ ...SAMPLE_MODULES[0], row, col, wallConfigs: { north: "solid", south: "solid", east: "solid", west: "solid", ...walls } }) as ModuleConfig;
 const svg = (tree: unknown) => renderToStaticMarkup(<svg>{tree as never}</svg>);
+
+const L_HOUSE = [mod(0, 0, {}), mod(0, 1, {}), mod(1, 0, {})];
+const Z_HOUSE = [mod(0, 0, {}), mod(0, 1, {}), mod(1, 1, {}), mod(1, 2, {})];
+
+/** Every frame side that touches a post, in footprint metres, and its post. */
+function framesAtPosts(modules: ModuleConfig[]) {
+  const b = { minRow: Math.min(...modules.map((m) => m.row)), minCol: Math.min(...modules.map((m) => m.col)) };
+  const lines = frameLines(modules), all = planSides(modules);
+  return modules.flatMap((m) => {
+    const ps = all.get(`${m.row},${m.col}`)!, ox = (m.col - b.minCol) * 2.75, oy = (m.row - b.minRow) * 2.75;
+    return [...ps.ext, ...ps.shared].flatMap((side: WallSide) => {
+      const f = wallFrameOf(lines, m, b, side), c = f.at + POST_M / 2;
+      const across = side === "north" ? oy + c : side === "south" ? oy + 3 - c : side === "west" ? ox + c : ox + 3 - c;
+      const horizontal = side === "north" || side === "south";
+      return f.span.map((s, i) => {
+        const along = (horizontal ? ox : oy) + s + (i ? POST_M / 2 : -POST_M / 2);
+        return horizontal ? { x: along, y: across } : { x: across, y: along };
+      });
+    });
+  });
+}
 
 describe("timber structure in the drawings", () => {
   it("one module: four 10 × 10 posts in the frame layer, 2.60 m frames between them", () => {
@@ -19,9 +40,39 @@ describe("timber structure in the drawings", () => {
     expect(framePosts(one)).toHaveLength(4);
     expect(framePosts(one)).toContainEqual({ x: 0.15, y: 0.15 });
     expect(framePosts(one)).toContainEqual({ x: 2.85, y: 2.85 });
-    const ps = planSides(one).get("0,0")!;
-    expect(frameSpan(ps, "north")).toEqual([0.2, 2.8]);
-    expect(wallEnd(ps, "west")).toBe("mitre");
+    expect(wallFrameOf(frameLines(one), one[0], { minRow: 0, minCol: 0 }, "north")).toEqual({ span: [0.2, 2.8], at: 0.1 });
+    expect(wallEnd(planSides(one), one[0], "north", "west")).toBe("mitre");
+  });
+
+  it("every frame side is in line with its post, also at the inner corner of an L and in a Z", () => {
+    for (const house of [[mod(0, 0, {})], [mod(0, 0, {}), mod(0, 1, {})], L_HOUSE, Z_HOUSE, SAMPLE_P3_MODULES]) {
+      const posts = framePosts(house);
+      for (const e of framesAtPosts(house)) {
+        expect(posts.some((q) => Math.abs(q.x - e.x) < 1e-6 && Math.abs(q.y - e.y) < 1e-6), JSON.stringify(e)).toBe(true);
+      }
+    }
+  });
+
+  it("the plan says when a shared frame leaves its axis (L), not for two modules in a row", () => {
+    expect(sharedOffAxis(L_HOUSE)).toBe(true);
+    expect(sharedOffAxis([mod(0, 0, {}), mod(0, 1, {})])).toBe(false);
+    expect(sharedOffAxis([mod(0, 0, {})])).toBe(false);
+  });
+
+  it("moving the frame 2.5 cm keeps the wall 25 cm thick", () => {
+    // the positions frameLines can give: a façade 0.10 or on the axis, a shared wall up to 2.5 cm off it
+    for (const [bands, at] of [[wallBandsFit(), 0.1], [wallBandsFit(), 0.075], [SHARED_WALL_BANDS, 0.05], [SHARED_WALL_BANDS, 0.075], [SHARED_WALL_BANDS, 0.1]] as const) {
+      const b = bandsWithFrameAt(bands, at);
+      expect(b.reduce((s, x) => s + x.m, 0)).toBeCloseTo(0.25, 6);
+      expect(bandDepths(b)[b.findIndex((x) => x.kind === "frame")][0]).toBeCloseTo(at, 6);
+      for (const x of b) expect(x.m).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("the façade layers turn also at the inner corner of an L", () => {
+    expect(wallEnd(planSides(L_HOUSE), L_HOUSE[1], "south", "west")).toBe("concave");
+    expect(wallEnd(planSides(L_HOUSE), L_HOUSE[2], "east", "north")).toBe("concave");
+    expect(wallEnd(planSides(L_HOUSE), L_HOUSE[0], "north", "east")).toBe("open");
   });
 
   it("a solid wall: two frame sides of 5 cm and five uprights on each face panel (Costin's elevation)", () => {
@@ -42,7 +93,7 @@ describe("timber structure in the drawings", () => {
 
   it("modules side by side share the posts: 6 for two, 8 for an L of three; also where the room is open", () => {
     expect(framePosts([mod(0, 0, {}), mod(0, 1, {})])).toHaveLength(6);
-    expect(framePosts([mod(0, 0, {}), mod(0, 1, {}), mod(1, 0, {})])).toHaveLength(8);
+    expect(framePosts(L_HOUSE)).toHaveLength(8);
     expect(framePosts(SAMPLE_P3_MODULES)).toHaveLength(6);
     expect(wallTimbers(SHARED_WALL_BANDS, 0.2, 2.8).filter((x) => x.kind === "panel")).toHaveLength(10);
   });

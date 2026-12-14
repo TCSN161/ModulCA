@@ -2,7 +2,7 @@
  * 5.33e — the shared-wall rule (design/sharedWalls.ts) turned into plan
  * geometry for the permit drawings: which sides of a module are drawn as
  * exterior walls, which shared wall it draws (the owner only, once), where
- * the open joints and the 10 × 10 node posts are, and the axes. Footprint
+ * the open joints are, and the axes (posts and frames: structure.tsx). Footprint
  * metres from the north-west corner of the bounding box. A single module
  * has only exterior sides, so its drawings are unchanged.
  */
@@ -10,7 +10,7 @@ import { deriveWalls, type ModuleWalls } from "@/features/design/sharedWalls";
 import { cellKey } from "@/features/design/houseWalls";
 import type { ModuleConfig, WallSide } from "@/features/design/store";
 import { MODULE_EXT_M } from "../projectData";
-import { gridBox, moduleXY, PITCH_M, SHARED_AXIS_M, spanM, WALL_M } from "./geometry";
+import { PITCH_M, SHARED_AXIS_M, spanM, WALL_M } from "./geometry";
 
 const SIDES: WallSide[] = ["north", "south", "east", "west"];
 
@@ -53,43 +53,6 @@ export function sharedSpan(ps: PlanSides, side: WallSide): [number, number] {
   const [a, b]: WallSide[] = horizontal ? ["west", "east"] : ["north", "south"];
   const stop = (s: WallSide) => (horizontal ? ps.ext.includes(s) : closedSide(ps, s));
   return [stop(a) ? WALL_M : 0, stop(b) ? MODULE_EXT_M - WALL_M : MODULE_EXT_M];
-}
-
-/** Frame centre of an exterior wall from its outer face, m (frame 0.10–0.20). */
-const EXT_FRAME_M = 0.15;
-
-/**
- * 10 × 10 posts at the ends of every shared wall (decision §1a): on the
- * shared axis across the wall; along it, on the exterior frame line where it
- * meets the façade, else on the axis of the crossing wall. Centres, m.
- */
-export function nodePosts(modules: ModuleConfig[]): { x: number; y: number }[] {
-  if (!modules.length) return [];
-  const b = gridBox(modules);
-  const sides = planSides(modules);
-  const seen = new Map<string, { x: number; y: number }>();
-  const r3 = (v: number) => Math.round(v * 1000) / 1000;
-  for (const m of modules) {
-    const ps = sides.get(cellKey(m.row, m.col))!;
-    const o = moduleXY(m, b);
-    const end = (s: WallSide, from: number, sign: 1 | -1) => from + sign * (ps.walls[s].role === "exterior" ? EXT_FRAME_M : SHARED_AXIS_M);
-    for (const s of ps.shared) {
-      const pts = s === "north" || s === "south"
-        ? [0, 1].map((i) => ({
-          x: i ? end("east", o.x + MODULE_EXT_M, -1) : end("west", o.x, 1),
-          y: s === "north" ? o.y + SHARED_AXIS_M : o.y + MODULE_EXT_M - SHARED_AXIS_M,
-        }))
-        : [0, 1].map((i) => ({
-          x: s === "west" ? o.x + SHARED_AXIS_M : o.x + MODULE_EXT_M - SHARED_AXIS_M,
-          y: i ? end("south", o.y + MODULE_EXT_M, -1) : end("north", o.y, 1),
-        }));
-      for (const p of pts) {
-        const q = { x: r3(p.x), y: r3(p.y) };
-        seen.set(`${q.x},${q.y}`, q);
-      }
-    }
-  }
-  return [...seen.values()];
 }
 
 /**

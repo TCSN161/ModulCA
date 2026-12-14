@@ -11,10 +11,10 @@
 import { cellKey } from "@/features/design/houseWalls";
 import type { ModuleConfig, WallSide } from "@/features/design/store";
 import { MODULE_EXT_M } from "../projectData";
-import { gridBox, moduleXY, SHARED_AXIS_M } from "./geometry";
-import type { Band } from "./layers";
+import { gridBox, moduleXY, PITCH_M, SHARED_AXIS_M, WALL_M } from "./geometry";
+import { SHARED_WALL_BANDS, wallBandsFit, type Band } from "./layers";
 import { FILL } from "./layerKit";
-import { nodePosts, planSides, type PlanSides } from "./sharedPlan";
+import { closedSide, planSides, sharedSpan, type PlanSides } from "./sharedPlan";
 import { LW } from "./svgKit";
 
 export const POST_M = 0.1;
@@ -74,39 +74,83 @@ export function wallTimbers(bands: Band[], from: number, to: number, openings: {
   return out.map((t) => ({ ...t, s0: r3(t.s0), s1: r3(t.s1), d0: r3(t.d0), d1: r3(t.d1) }));
 }
 
-/** Post face along a wall, from the module's edge: 0.20 at a corner, 0.175 on the axis of a joint. */
-const postFace = (ps: PlanSides, adjacent: WallSide) => (ps.walls[adjacent].role === "exterior" ? FRAME_AT_M : SHARED_AXIS_M - POST_M / 2) + POST_M;
+/**
+ * One structural axis per grid line. An exterior wall has its frame 0.10 from
+ * the outer face and a shared wall on the grid axis, 2.5 cm apart; where both
+ * stand on the same line (the inner corner of an L) the whole line follows
+ * the exterior wall, so posts and frames are always in line. If exterior
+ * walls of the line face both ways (a Z), all its frames stay on the axis.
+ */
+export interface FrameLines { x: number[]; y: number[] }
 
-/** Faces of the two posts at the ends of a module's wall. */
-export function frameSpan(ps: PlanSides, side: WallSide): [number, number] {
-  const [a, b]: WallSide[] = side === "north" || side === "south" ? ["west", "east"] : ["north", "south"];
-  return [r3(postFace(ps, a)), r3(MODULE_EXT_M - postFace(ps, b))];
+export function frameLines(modules: ModuleConfig[]): FrameLines {
+  const b = gridBox(modules), sides = planSides(modules);
+  const line = (i: number, before: WallSide, after: WallSide, of: (m: ModuleConfig) => number) => {
+    // the wall on line i is the `before` side of the modules after it and the `after` side of those before it
+    const on = (s: WallSide, k: number) => modules.some((m) => of(m) === k && sides.get(cellKey(m.row, m.col))!.walls[s].role === "exterior");
+    const low = on(before, i), high = on(after, i - 1);
+    const shift = FRAME_AT_M + POST_M / 2 - SHARED_AXIS_M;
+    return r3(i * PITCH_M + SHARED_AXIS_M + (low === high ? 0 : low ? shift : -shift));
+  };
+  const idx = (n: number) => Array.from({ length: n + 1 }, (_, i) => i);
+  return {
+    x: idx(b.maxCol - b.minCol + 1).map((i) => line(i, "west", "east", (m) => m.col - b.minCol)),
+    y: idx(b.maxRow - b.minRow + 1).map((i) => line(i, "north", "south", (m) => m.row - b.minRow)),
+  };
+}
+
+/** Structural axes around one module, from its own west / north edge, m. */
+function moduleAxes(lines: FrameLines, m: ModuleConfig, b: { minRow: number; minCol: number }): Record<WallSide, number> {
+  const o = moduleXY(m, b), c = m.col - b.minCol, r = m.row - b.minRow;
+  return { west: r3(lines.x[c] - o.x), east: r3(lines.x[c + 1] - o.x), north: r3(lines.y[r] - o.y), south: r3(lines.y[r + 1] - o.y) };
+}
+
+export interface WallFrame { /** Faces of the posts at both ends, along the wall. */ span: [number, number]; /** Frame from the wall's outer face. */ at: number }
+
+export function wallFrameOf(lines: FrameLines, m: ModuleConfig, b: { minRow: number; minCol: number }, side: WallSide): WallFrame {
+  const ax = moduleAxes(lines, m, b), half = POST_M / 2;
+  const [a, z]: WallSide[] = side === "north" || side === "south" ? ["west", "east"] : ["north", "south"];
+  const axis = side === "north" || side === "west" ? ax[side] : MODULE_EXT_M - ax[side];
+  return { span: [r3(ax[a] + half), r3(ax[z] - half)], at: r3(axis - half) };
+}
+
+/** Some shared wall has its frame off its middle, to stay in line with a façade. */
+export function sharedOffAxis(modules: ModuleConfig[]): boolean {
+  const b = gridBox(modules), lines = frameLines(modules), all = planSides(modules);
+  return modules.some((m) => all.get(cellKey(m.row, m.col))!.shared.some((s) => Math.abs(wallFrameOf(lines, m, b, s).at + POST_M / 2 - WALL_M / 2) > 1e-6));
+}
+
+/** The wall's bands with its frame `at` from the outer face: the layers beside it take up the difference. */
+export function bandsWithFrameAt(bands: Band[], at: number): Band[] {
+  const f = bands.findIndex((b) => b.kind === "frame");
+  const diff = at - bandDepths(bands)[f][0];
+  if (Math.abs(diff) < 1e-6) return bands;
+  const pick = (from: number, to: number, kinds: Band["kind"][]) => {
+    for (const k of kinds) for (let i = from; i < to; i++) if (bands[i].kind === k) return i;
+    return from;
+  };
+  const out = pick(0, f, ["fibre", "batten"]), inn = pick(f + 1, bands.length, ["batten"]);
+  return bands.map((b, i) => (i === out ? { ...b, m: b.m + diff } : i === inn ? { ...b, m: b.m - diff } : b));
 }
 
 /**
- * All 10 × 10 posts of the house (centres, footprint metres): the corners of
- * every module on the façade and the nodes of the shared walls (§1a: one post
- * per grid node). Only a node inside one open room has none drawn.
+ * All 10 × 10 posts of the house (centres, footprint metres): one per grid
+ * node that has a façade or a shared wall (§1a). Only a node inside one open
+ * room has none drawn.
  */
 export function framePosts(modules: ModuleConfig[]): { x: number; y: number }[] {
   if (!modules.length) return [];
-  const b = gridBox(modules), sides = planSides(modules);
-  const out = nodePosts(modules);
-  const add = (p: { x: number; y: number }) => {
-    if (!out.some((q) => Math.abs(q.x - p.x) < 0.06 && Math.abs(q.y - p.y) < 0.06)) out.push(p);
-  };
+  const b = gridBox(modules), sides = planSides(modules), lines = frameLines(modules);
+  const out = new Map<string, { x: number; y: number }>();
   for (const m of modules) {
-    const ps = sides.get(cellKey(m.row, m.col))!, o = moduleXY(m, b);
-    const off = (s: WallSide) => (ps.walls[s].role === "exterior" ? FRAME_AT_M + POST_M / 2 : SHARED_AXIS_M);
+    const { walls } = sides.get(cellKey(m.row, m.col))!;
     for (const ns of ["north", "south"] as const) for (const we of ["west", "east"] as const) {
-      if (ps.walls[ns].role !== "exterior" && ps.walls[we].role !== "exterior") continue;
-      add({
-        x: r3(we === "west" ? o.x + off(we) : o.x + MODULE_EXT_M - off(we)),
-        y: r3(ns === "north" ? o.y + off(ns) : o.y + MODULE_EXT_M - off(ns)),
-      });
+      if (walls[ns].role === "open" && walls[we].role === "open") continue;
+      const i = m.col - b.minCol + (we === "east" ? 1 : 0), j = m.row - b.minRow + (ns === "south" ? 1 : 0);
+      out.set(`${i},${j}`, { x: lines.x[i], y: lines.y[j] });
     }
   }
-  return out;
+  return [...out.values()];
 }
 
 const TIMBER_FILL = { post: "#D9A866", frame: "#E6C28C", panel: "#F0DDBC" };
@@ -126,16 +170,20 @@ export function TimberMark({ at, t }: { at: At; t: Timber }) {
 
 /**
  * mitre = the wall turns the corner here and its layers meet the next wall's;
- * open = it runs on into the next module; cut = it ends (a side without wall).
+ * concave = the same at the inner corner of an L; open = it runs on into the
+ * next module; cut = it ends (a side without wall).
  */
-export type WallEnd = "mitre" | "open" | "cut";
+export type WallEnd = "mitre" | "concave" | "open" | "cut";
 
 /** Layers of a wall in plan, from `from` to `to`. */
-export function WallLayers({ at, from, to, bands, start, end }: { at: At; from: number; to: number; bands: Band[]; start: WallEnd; end: WallEnd }) {
+export function WallLayers({ at, from, to, bands, start, end, faces = true }: {
+  at: At; from: number; to: number; bands: Band[]; start: WallEnd; end: WallEnd; /** Cut lines on both faces (the plan draws them per room). */ faces?: boolean;
+}) {
   const depths = bandDepths(bands);
   const total = depths[depths.length - 1][1];
-  const s0 = (d: number) => from + (start === "mitre" ? d : 0);
-  const s1 = (d: number) => to - (end === "mitre" ? d : 0);
+  const turn = (e: WallEnd, d: number) => (e === "mitre" ? d : e === "concave" ? total - d : 0);
+  const s0 = (d: number) => from + turn(start, d);
+  const s1 = (d: number) => to - turn(end, d);
   const unit = Math.hypot(at(1, 0)[0] - at(0, 0)[0], at(1, 0)[1] - at(0, 0)[1]); // paper mm per metre
   const line = (a: Pt, b: Pt, k: string, w = LW.cut) => <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#000" strokeWidth={w} />;
   return (
@@ -155,15 +203,70 @@ export function WallLayers({ at, from, to, bands, start, end }: { at: At; from: 
           </g>
         );
       })}
-      {line(at(s0(0), 0), at(s1(0), 0), "o")}
-      {line(at(s0(total), total), at(s1(total), total), "i")}
+      {faces && line(at(s0(0), 0), at(s1(0), 0), "o")}
+      {faces && line(at(s0(total), total), at(s1(total), total), "i")}
       {start === "cut" && line(at(from, 0), at(from, total), "s")}
       {end === "cut" && line(at(to, 0), at(to, total), "e")}
     </g>
   );
 }
 
-/** How an exterior wall of a module ends at the adjacent side. */
-export function wallEnd(ps: PlanSides, adjacent: WallSide): WallEnd {
-  return ps.ext.includes(adjacent) ? "mitre" : ps.walls[adjacent].role === "exterior" ? "cut" : "open";
+const ENDS: Record<WallSide, [WallSide, WallSide]> = { north: ["west", "east"], south: ["west", "east"], west: ["north", "south"], east: ["north", "south"] };
+const STEP: Record<WallSide, [number, number]> = { north: [-1, 0], south: [1, 0], west: [0, -1], east: [0, 1] };
+
+/** How the exterior wall `side` of a module ends at the adjacent side. */
+export function wallEnd(all: Map<string, PlanSides>, m: Pick<ModuleConfig, "row" | "col">, side: WallSide, adjacent: WallSide): WallEnd {
+  const ps = all.get(cellKey(m.row, m.col))!;
+  if (ps.ext.includes(adjacent)) return "mitre";
+  if (ps.walls[adjacent].role === "exterior") return "cut";
+  const diagonal = cellKey(m.row + STEP[side][0] + STEP[adjacent][0], m.col + STEP[side][1] + STEP[adjacent][1]);
+  return all.has(diagonal) ? "concave" : "open";
+}
+
+/**
+ * All walls of the house in plan: layers, cut lines of every room and façade,
+ * then the timber. `wallAt` maps a wall of a module to paper (s, d), `at` the
+ * footprint. Openings are drawn over it.
+ */
+export function HousePlan({ modules, at, wallAt, openings }: {
+  modules: ModuleConfig[]; at: At; wallAt: (m: ModuleConfig, side: WallSide) => At; openings: (m: ModuleConfig, side: WallSide) => { a: number; w: number }[];
+}) {
+  const all = planSides(modules), b = gridBox(modules), lines = frameLines(modules);
+  const walls = modules.flatMap((m) => {
+    const ps = all.get(cellKey(m.row, m.col))!;
+    return [...ps.ext, ...ps.shared].map((side) => {
+      const ext = ps.ext.includes(side), frame = wallFrameOf(lines, m, b, side);
+      return { m, ps, side, ext, frame, at: wallAt(m, side), bands: bandsWithFrameAt(ext ? wallBandsFit() : SHARED_WALL_BANDS, frame.at), key: `${m.row},${m.col},${side}` };
+    });
+  });
+  const line = (a: Pt, z: Pt, k: string) => <line key={k} x1={a[0]} y1={a[1]} x2={z[0]} y2={z[1]} stroke="#000" strokeWidth={LW.cut} />;
+  const P = MODULE_EXT_M;
+  return (
+    <g>
+      {/* Shared walls first: at an inner corner the façade layers turn over them. */}
+      {[...walls].sort((x, y) => Number(x.ext) - Number(y.ext)).map((w) => {
+        const [a, z] = ENDS[w.side];
+        const [from, to] = w.ext ? [0, P] : sharedSpan(w.ps, w.side);
+        return <WallLayers key={w.key} at={w.at} from={from} to={to} bands={w.bands} faces={false}
+          start={w.ext ? wallEnd(all, w.m, w.side, a) : "open"} end={w.ext ? wallEnd(all, w.m, w.side, z) : "open"} />;
+      })}
+      {walls.filter((w) => w.ext).map((w) => {
+        const [a, z] = ENDS[w.side].map((e) => (wallEnd(all, w.m, w.side, e) === "concave" ? WALL_M : 0));
+        return line(w.at(a, 0), w.at(P - z, 0), `o${w.key}`);
+      })}
+      {/* The inner face of every wall, as seen from its room. */}
+      {modules.flatMap((m) => {
+        const ps = all.get(cellKey(m.row, m.col))!;
+        return (Object.keys(ENDS) as WallSide[]).filter((s) => closedSide(ps, s)).map((s) => {
+          const [a, z] = ENDS[s].map((e) => (closedSide(ps, e) ? WALL_M : 0));
+          const f = wallAt(m, s);
+          return line(f(a, WALL_M), f(P - z, WALL_M), `i${m.row},${m.col},${s}`);
+        });
+      })}
+      {walls.flatMap((w) => wallTimbers(w.bands, ...w.frame.span, openings(w.m, w.side)).map((t, i) => <TimberMark key={`${w.key}${i}`} at={w.at} t={t} />))}
+      {framePosts(modules).map((q, i) => (
+        <TimberMark key={`p${i}`} at={(x, y) => at(q.x + x, q.y + y)} t={{ s0: -POST_M / 2, s1: POST_M / 2, d0: -POST_M / 2, d1: POST_M / 2, kind: "post" }} />
+      ))}
+    </g>
+  );
 }

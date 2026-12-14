@@ -16,10 +16,10 @@ import { SUNK_PLAN } from "../sunkBase";
 import { MODULE_EXT_M, MODULE_INT_M } from "../projectData";
 import type { PackageLevel, ProjectData } from "../types";
 import { buildUp, doorOffset, entranceSteps, gridBox, moduleXY, paper, PITCH_M, sectionCut, spanM, WALL_M } from "./geometry";
-import { axisPositions, planSides, sharedSpan, wallBreaks, type PlanSides } from "./sharedPlan";
+import { axisPositions, planSides, wallBreaks, type PlanSides } from "./sharedPlan";
 import { hingeAtLowEnd, resolveDoor } from "@/features/design/door";
-import { bandLinesRo, SHARED_FACE_M, SHARED_WALL_BANDS, wallBandsFit } from "./layers";
-import { framePosts, frameSpan, TimberMark, wallEnd, WallLayers, wallTimbers } from "./structure";
+import { bandLinesRo, SHARED_FACE_M, wallBandsFit } from "./layers";
+import { HousePlan, sharedOffAxis } from "./structure";
 import { FURNITURE_RO } from "./roLabels";
 import { AREA, Caption, DimH, DimV, FS, levelRo, LW } from "./svgKit";
 
@@ -115,28 +115,11 @@ function OpeningSymbol({ o, at, steps, interior }: { o: PlanOpening; at: (s: num
   );
 }
 
-const ENDS: Record<WallSide, [WallSide, WallSide]> = { north: ["west", "east"], south: ["west", "east"], west: ["north", "south"], east: ["north", "south"] };
-
-/** Frame sides and panel uprights of a module's walls (drawn over all the layers, so a neighbour's wall never hides them). */
-function ModuleTimbers({ m, mx, my, denom, sides }: { m: ModuleConfig; mx: number; my: number; denom: number; sides: PlanSides }) {
-  const ops = moduleOpenings(m);
-  return (
-    <g>
-      {[...sides.ext, ...sides.shared].flatMap((s) => {
-        const at = wallFrame(s, mx, my, paper(MODULE_EXT_M, denom), denom);
-        return wallTimbers(sides.ext.includes(s) ? wallBandsFit() : SHARED_WALL_BANDS, ...frameSpan(sides, s), ops.filter((o) => o.side === s))
-          .map((t, i) => <TimberMark key={`${s}${i}`} at={at} t={t} />);
-      })}
-    </g>
-  );
-}
-
 function ModulePlan({ m, mx, my, denom, sides, steps }: {
   m: ModuleConfig; mx: number; my: number; denom: number; sides: PlanSides; steps: ReturnType<typeof entranceSteps>;
 }) {
   const p = (v: number) => paper(v, denom);
   const P = p(MODULE_EXT_M);
-  const bands = wallBandsFit();
   // 5.33e: exterior walls as before; a shared wall only on its owner (sharedPlan.ts).
   const walls = sides.ext;
   const ops = moduleOpenings(m).filter((o) => walls.includes(o.side));
@@ -156,14 +139,6 @@ function ModulePlan({ m, mx, my, denom, sides, steps }: {
             )}
           </g>
         );
-      })}
-      {walls.map((s) => {
-        const [a, b] = ENDS[s];
-        return <WallLayers key={s} at={wallFrame(s, mx, my, P, denom)} from={0} to={MODULE_EXT_M} bands={bands} start={wallEnd(sides, a)} end={wallEnd(sides, b)} />;
-      })}
-      {sides.shared.map((s) => {
-        const [a, c] = sharedSpan(sides, s);
-        return <WallLayers key={s} at={wallFrame(s, mx, my, P, denom)} from={a} to={c} bands={SHARED_WALL_BANDS} start="open" end="open" />;
       })}
       {/* Open joint (same room, no wall): the grid axis, dashed. */}
       {sides.open.map((s) => {
@@ -277,13 +252,14 @@ function Notes({ x, y, lines, bold = [0] }: { x: number; y: number; lines: strin
 }
 
 /** 5.33e: the shared-wall note on a multi-module plan (short lines: right column). */
-export function sharedNoteRo(): string[] {
+export function sharedNoteRo(offAxis = false): string[] {
   const f = roNum(SHARED_FACE_M * 100, 1);
   return [
     "",
     "Perete comun între module 25 cm (unul singur),",
     `simetric față de ax: ${f} panou + finisaj | 10 cadru C24`,
     `pe ax | ${f} panou + finisaj; fără placare exterioară.`,
+    ...(offAxis ? ["La colțul interior al casei cadrul trece cu 2,5 cm", "de pe ax pe linia fațadei, în linie cu stâlpii."] : []),
     `Pas între module ${roNum(PITCH_M)} m: L = N × ${roNum(PITCH_M)} + ${roNum(WALL_M)} m.`,
   ];
 }
@@ -307,7 +283,6 @@ export function FloorPlanSheet({ modules, project, denom, level }: { modules: Mo
   const W = p(Wm), H = p(Hm);
   const ox = AREA.cx - 25 - W / 2, oy = AREA.cy - 8 - H / 2;
   const sides = planSides(modules);
-  const posts = framePosts(modules);
   const steps = entranceSteps(buildUp(project));
   const stepOut = p(steps.treads.length * steps.depth);
   const doorOn = (s: WallSide) => modules.some((m) => moduleOpenings(m).some((o) => o.side === s && o.kind === "door"));
@@ -321,6 +296,9 @@ export function FloorPlanSheet({ modules, project, denom, level }: { modules: Mo
   return (
     <g>
       <Axes ox={ox} oy={oy} cols={cols} rows={rows} denom={denom} />
+      <HousePlan modules={modules} at={(x, y) => [ox + p(x), oy + p(y)]}
+        wallAt={(m, s) => { const o = moduleXY(m, b); return wallFrame(s, ox + p(o.x), oy + p(o.y), p(MODULE_EXT_M), denom); }}
+        openings={(m, s) => moduleOpenings(m).filter((o) => o.side === s)} />
       {modules.map((m) => {
         const o = moduleXY(m, b);
         const mx = ox + p(o.x), my = oy + p(o.y);
@@ -333,13 +311,6 @@ export function FloorPlanSheet({ modules, project, denom, level }: { modules: Mo
           </g>
         );
       })}
-      {modules.map((m) => {
-        const o = moduleXY(m, b);
-        return <ModuleTimbers key={`t${m.row},${m.col}`} m={m} mx={ox + p(o.x)} my={oy + p(o.y)} denom={denom} sides={sides.get(`${m.row},${m.col}`)!} />;
-      })}
-      {posts.map((q, i) => (
-        <TimberMark key={`post${i}`} at={(s, d) => [ox + p(q.x + s), oy + p(q.y + d)]} t={{ s0: -0.05, s1: 0.05, d0: -0.05, d1: 0.05, kind: "post" }} />
-      ))}
       {/* Outer chains: openings + overall (A6). */}
       {<Chain pts={chains.north} at={oy - 8} horizontal denom={denom} o={ox} />}
       <DimH x1={ox} x2={ox + W} y={oy - 15} cm={Wm * 100} />
@@ -377,7 +348,7 @@ export function FloorPlanSheet({ modules, project, denom, level }: { modules: Mo
         "laturi 5×10 între stâlpi, montanți 5 și 10 cm pe panouri.",
         ...(level === "P0" || level === "P1" ? [] : ["Detalii 1:5: planșele A-08 și A-09."]),
         "Alcătuire orientativă (R10), de confirmat de inginer.",
-        ...(modules.length > 1 ? sharedNoteRo() : []),
+        ...(modules.length > 1 ? sharedNoteRo(sharedOffAxis(modules)) : []),
       ]} />
     </g>
   );
