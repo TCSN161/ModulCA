@@ -45,7 +45,7 @@ export const PRESET_FOCAL_MM: Record<CameraPreset, number> = {
   exterior: 28,
   interior: 18,
   garden: 35,
-  "garden-eye": 28,
+  "garden-eye": 35,
 };
 
 export const FOCAL_MIN_MM = 16;

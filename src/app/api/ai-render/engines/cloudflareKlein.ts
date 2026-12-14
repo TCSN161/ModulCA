@@ -41,15 +41,26 @@ export const CF_KLEIN_MAX_SIDE = Math.min(
   Math.max(256, Number(process.env.CF_KLEIN_MAX_SIDE) || 1024)
 );
 
+/**
+ * "High" (1536×864) for paying plans only: CF_KLEIN_MAX_SIDE saves the shared
+ * free quota, but it also cut the High button down to the small size. 6 tiles
+ * ≈ 189 neurons with the 3D view as input. `tier` is the server's, never the client's.
+ */
+export const CF_KLEIN_HIGH_SIDE = 1536;
+export function kleinMaxSide(width: number, height: number, tier?: string): number {
+  const paying = !!tier && tier !== "free" && tier !== "guest_free";
+  return paying && Math.max(width, height) >= CF_KLEIN_HIGH_SIDE ? CF_KLEIN_HIGH_SIDE : CF_KLEIN_MAX_SIDE;
+}
+
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || "";
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN || "";
 const TIMEOUT_MS = 60_000;
 
-/** Fit (w,h) inside CF_KLEIN_MAX_SIDE keeping aspect, multiples of 16, ≥256. */
-export function kleinSize(width: number, height: number): { width: number; height: number } {
+/** Fit (w,h) inside maxSide keeping aspect, multiples of 16, ≥256. */
+export function kleinSize(width: number, height: number, maxSide = CF_KLEIN_MAX_SIDE): { width: number; height: number } {
   const w0 = Number.isFinite(width) && width > 0 ? width : 1024;
   const h0 = Number.isFinite(height) && height > 0 ? height : 576;
-  const scale = Math.min(1, CF_KLEIN_MAX_SIDE / Math.max(w0, h0));
+  const scale = Math.min(1, maxSide / Math.max(w0, h0));
   const snap = (d: number) => Math.max(256, Math.round((d * scale) / 16) * 16);
   return { width: snap(w0), height: snap(h0) };
 }
@@ -76,7 +87,7 @@ export const cloudflareKleinEngine: AiRenderEngine = async (
   }
 
   const startMs = Date.now();
-  const { width, height } = kleinSize(req.width, req.height);
+  const { width, height } = kleinSize(req.width, req.height, kleinMaxSide(req.width, req.height, req.tier));
   const hasRef = !!req.baseImage;
 
   const form = new FormData();

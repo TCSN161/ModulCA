@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { isEngineDisabled, engineEnvName } from "./killSwitch";
-import { kleinSize, kleinNeurons, decodeBaseImage, CF_KLEIN_MODEL } from "./cloudflareKlein";
+import { kleinSize, kleinMaxSide, kleinNeurons, decodeBaseImage, CF_KLEIN_MODEL } from "./cloudflareKlein";
 
 describe("killSwitch", () => {
   it("builds the per-engine env name", () => {
@@ -24,6 +24,11 @@ describe("cloudflareKlein helpers", () => {
     expect(kleinSize(512, 512)).toEqual({ width: 512, height: 512 });
     expect(kleinSize(NaN, 0)).toEqual({ width: 1024, height: 576 });
     expect(kleinSize(100, 100)).toEqual({ width: 256, height: 256 });
+  });
+  it("High is really 1536 × 864, only for paying plans", () => {
+    expect(kleinSize(1536, 864, kleinMaxSide(1536, 864, "constructor"))).toEqual({ width: 1536, height: 864 });
+    for (const t of [undefined, "free", "guest_free"]) expect(kleinMaxSide(1536, 864, t)).toBe(1024);
+    expect(kleinMaxSide(1024, 576, "constructor")).toBe(1024);
   });
   it("estimates neurons per tile", () => {
     expect(kleinNeurons(512, 512, false)).toBe(26);
