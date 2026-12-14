@@ -1,65 +1,81 @@
 # W51 (Lun 14 – Dum 20 dec 2026): plan
 
-Scris de **1.07 MAIN**: ciornă joi 10 dec, **definitivat vineri 11 dec** după testul 3 (trecut). Multe puncte din ciornă s-au făcut deja în W50 (5.30 plan de situație + schemă electrică, 4.09 factură / TVA, E2 și E3 în vizualizator, P3 și P4 aduse înainte). Planul de mai jos e ce rămâne.
-Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**. MAIN verifică fiecare PR (și în browser) înainte de unire. Costin unește PR-urile cu „bypass rules”.
+Rescris de **1.07 MAIN** luni 14 dec, la închiderea W50. MAIN pentru W51: **1.08**.
+Ciorna din 11 dec (în istoricul git) s-a făcut aproape toată înainte de termen; ce nu s-a făcut e mutat în §4.
+Ritm: **max 2 sesiuni în paralel cât e Blender deschis, 3 fără**. MAIN verifică fiecare PR (și în browser) și unește PR-urile verzi. Întreabă înainte pe Costin pentru plăți, texte juridice, prețuri, migrații, securitate.
 
 ## 1. Obiectivele săptămânii
 
-1. **Pereții comuni între module** (5.33, decizia din 11 dec): grila de 2,75 m, stâlpi comuni la noduri, cost mai mic; proiectele de un modul neschimbate.
-2. **P2 gata de vânzare**: a doua trecere a arhitectului, testul 4 pe un **teren real**, corecturile găsite la testul 3; plăți reale doar după răspunsul contabilului (R12 §8) și conectarea programului de facturare la e-Factura.
-3. **P3 / P4 verificate** de arhitectul partener (structura, formularele oficiale) și **pagina de vânzare P3** pregătită (fără vânzare reală).
-4. **Modelul real al modulului**: exporturile ArchiCAD pe module comparate cu structura din Blender.
+1. **Probele însoțite (V0)**, 16–22 dec: 3–5 cunoscuți ai lui Costin, pe rând, câte 45 min, pe traseul de **anexă**. Țintă: 4 din 5 ajung la preț și la traseul legal fără ajutor, zero erori care blochează.
+2. **Reparațiile din probe**, în aceeași zi când se poate.
+3. **P2 gata de dat**: a doua citire a arhitectului, testul 4 pe un teren real. Plățile reale rămân oprite până răspunde contabilul.
+4. **Grădina în randare și PDF** (5.38, partea a doua) și decizia despre configurator (5.37).
 
-## 2. Zi cu zi (propunere)
+## 2. Zi cu zi
 
-| Zi | Sesiuni | Costin |
+| Zi | MAIN + sesiuni | Costin |
 |---|---|---|
-| **Lun 14** | MAIN verifică și dă spre unire PR-ul 5.33 (pereți comuni) · **5.34** corecturile testului 3: pagina pachetului arată nivelul corect (P2 / P3 / P4), previzualizarea din Render pe scena nouă, handler-ul care scrie în clipboard | Unește PR-urile; export Supabase (înainte de 15 dec) |
-| **Mar 15** | **4.10** integrarea facturării (numai după răspunsul contabilului; altfel amânat) · **5.35** pagina de vânzare P3 (în modul TEST, flag oprit) | Contabilul: întrebările din R12 §8; PDF-urile P2 / P3 / P4 la arhitect |
-| **Mie 16** | **5.36** corecturi după arhitect (P2 / P3 / P4) · deciziile B2 / B4 / atic, dacă vin răspunsuri | Răspunsuri arhitect / inginer (lista din `MCA-DOC-INTREBARI-INGINER-2026-12-10.md`) |
-| **Joi 17** | **Testul 4**: teren real → anexă → P2 + fotomontaj pe poza reală | Poza terenului + anexa dorită |
-| **Vin 18** | **3.19** exporturi ArchiCAD → modelul din Blender · **9.05** Radar · **1.11** închidere W51 + plan W52 · resurse PC | Exporturile ArchiCAD |
-| **Sâm–Dum** | **6.0x** texte pe utilizare E1 (dacă nu le-a făcut 5.10) · **E4** (unirea pașilor) doar ca plan, după MVP | — |
+| **Lun 14** | ✅ reparații V0 (#74), securitate (#73), Premium gratuit (#75), Termeni (#76), predare W50 → W51 | login Google ca administrator; alege 3–5 oameni; trimite mesajele către arhitect și contabil |
+| **Mar 15** | scenariul probelor (o pagină, RO); verificarea finală a traseului de anexă pe prod. **Fără teste 16:15–17:15** (mentenanță Supabase); după, `/api/health` | un mesaj și o abonare de probă de pe `/contact` |
+| **Mie 16** | repară ce iese la probe | prima probă |
+| **Joi 17** | 5.38 partea 2 (grădina în randare, Express, PDF); testul 4 | poza unui teren real + anexa dorită; a doua probă |
+| **Vin 18** | 9.05 Radar; 3.x exporturile ArchiCAD comparate cu modelul Blender; închidere W51 + plan W52; resurse PC | exporturile ArchiCAD pe module (jos întâi) |
+| **Sâm–Dum** | R14 prioritatea 2 (2.24), dacă probele sunt curate | — |
 
 ## 3. Lista lui Costin
 
 | # | Ce | Termen |
 |---|---|---|
-| 1 | Export Supabase (backup) | înainte de 15 dec |
-| 2 | PDF-ul P2 corectat către arhitect (`docs/research/permit-package/5.28-*`, apoi cel din 5.30) | Mar 15 |
-| 3 | Contabil: factură pentru plata unică P2, TVA, e-Factura B2C | până la pornirea plăților reale |
-| 4 | Deciziile B2 (izolația acoperișului) / B4 (reazemul din mijloc) / atica | Mie 16 |
-| 5 | O poză reală de teren + anexa dorită (testul 4, fotomontaj) | Joi 17 (cel târziu 20 dec) |
-| 6 | Exporturile ArchiCAD pe module (jos întâi) | Vin 18 |
-| 7 | `SENTRY_AUTH_TOKEN`; conturi Profitshare / 2Performant | când ai timp |
+| 1 | Login cu Google pe `/login` cu contul de administrator, apoi `/admin/analytics` și `/admin/gallery` | Lun 14 |
+| 2 | 3–5 oameni pentru probe (numele nu intră în repo) | Lun 14 seara |
+| 3 | Mesajele către arhitect și contabil (ciorne private, `5-parteneri`) | Lun 14 – Mar 15 |
+| 4 | Un mesaj și o abonare reale de pe `/contact` | Mar 15 |
+| 5 | Părerea despre configurator (PR #67, vezi §4.2) și despre cele 3 schițe de grădină | Joi 17 |
+| 6 | Pagina de presă: „1 mai 2026” → „ianuarie 2027”? | oricând |
+| 7 | Poza unui teren real + anexa dorită (testul 4) | Joi 17, cel târziu 20 dec |
+| 8 | Deciziile B2 (izolația acoperișului) / B4 (reazemul din mijloc) / atica, după arhitect sau inginer | când vin răspunsurile |
+| 9 | Exporturile ArchiCAD pe module | Vin 18 |
+| 10 | OK pentru curățenie pe disc (§4.4) | când ai timp |
+| 11 | `SENTRY_AUTH_TOKEN`; conturi Profitshare / 2Performant | când ai timp |
 
-## 4. Rămase din W50 (de verificat la închidere)
+## 4. Mutate din W50 (nimic pierdut)
 
-- `PLAN_LIMITS_ENFORCE=1` numai dacă trece testul 3 (vineri).
-- Ecranul ușii (#38) și vederea „Structură” deblocată: verificate pe prod după unirea lui #39.
-- `docs/research/blender-3d/3.15/annex-kit-3.15.blend`: salvat de MAIN pe 9 dec cu modificările nesalvate ale sesiunii 3.15. E modificat față de git și nu e comis; decide 3.15 / 3.18.
-- Worktree-urile `angry-chatelet` (4 fișiere de cod necomise) și `lucid-hodgkin` (un commit nepus pe master): de verificat vineri.
-- Ianuarie: banana-claude (Gemini) + WSL; întrebările pentru arhitectul partener (15 ian).
+### 4.1 Poarta W50
+- ✅ Anexa cap-coadă fără pictat pe hartă (testul 3, 11 dec) · ✅ Termeni + Confidențialitate, `REFERRAL_ENABLED=1`, `PLAN_LIMITS_ENFORCE=1` · ✅ specificații lemn / R7 / 2,5 m · ✅ copie a 5 tabele Supabase (12 dec, privat) · ❓ bugetul lunar sub 50 €: de verificat vineri.
 
-## 5. Coada de sesiuni (MAIN, vin 11 dec seara)
+### 4.2 Deschise, pe domenii
+- **5.37 configurator (PR #67, deschis, ascuns)**: partea 2 (clic pe perete, finisaje, opțiuni) și partea 3 (salvare, distribuire, cerere de ofertă, PDF) doar după părerea lui Costin. Întrebări: prețul nu depinde de înălțime; foișorul deschis (9.180 €) și terasa acoperită (+7.776 €) par mari față de modulul izolat (10.692 €); estimarea include transport / montaj / TVA? (textele din aplicație și de pe paginile publice diferă); 5 utilizări fără tip de anexă lipsesc.
+- **5.38 grădina, partea 2**: elementele schiței în promptul de randare, grădina în `RenderHouseScene` și imaginile Express, planul de situație cu grădină în PDF.
+- **2.24 R14 prioritatea 2**: §11 din R14; dormitorul din 2 module; ferestrele sunt mereu centrate (nu există încă poziție).
+- **Premium gratuit (#75)**: înainte de 1 feb un e-mail care anunță sfârșitul lunii gratuite (azi există doar pentru cele 3 luni).
+- **Verificări nefăcute încă**: login Google pe prod, contul de administrator pe paginile de admin, un mesaj și o abonare reale, o casă nouă și o randare cu grădină pe prod, limba olandeză pe ecran, un telefon real.
+- **Mărunte**: textul din interiorul planșelor tehnice e în engleză; pe telefon butonul AI acoperă butonul „mai departe”; pagina biroului de grădină spune 17,25 m² față de 9 m²; paginile de utilizare nu au preț; butoanele de pe pereți acoperă mobila în Configure; pagina de prețuri folosește încă linkuri mailto; pagina de prețuri nu explică regula terasei; în plimbare se poate trece prin partea plină a unui perete cu ușă; `visualize/CombinedScene3D.tsx` și `render/RenderScene3D.tsx` nu mai sunt folosite; planșele de autorizare arată mobila din amenajare, nu cea mutată de om; bannerul cookie acoperă bara de jos din configurator la prima vizită.
+- **De verificat, din 2.23**: mutarea ușii și plimbarea în demo, pe prod.
+- **E4** (unirea pașilor): doar plan, după MVP.
 
-În lucru: **8.04** Express (verificare pe master + go / no-go) · **6.04** texte marketing pe utilizări (mostră la Costin înainte de unire).
+### 4.3 Așteaptă pe alții
+- Arhitect / inginer: a doua citire P2, P3, P4; B2, B4, atica, L-shape 2,5 cm (`MCA-DOC-INTREBARI-INGINER-2026-12-10.md`). Acord + DPA: 15 ian 2027.
+- Contabil: factura pentru plata unică, TVA, e-Factura B2C (R12 §8) → migrația 019 + `INVOICING_ENABLED`, apoi vânzarea P2 / P3 și Stripe live.
 
-După ele, în ordine (fără input de la Costin; 2 în paralel după repornirea PC-ului):
-1. **Express**: dacă 8.04 spune GO → Costin decide `EXPRESS_ENABLED=1`; MAIN pornește prin conectorul Vercel și verifică pe prod.
-2. **3.19** catalog „tradițional românesc” (golul G2 din Express) + produse pentru noile tipuri de anexe.
-3. **5.35** pagina de vânzare P3 în modul TEST (flag oprit; fără prețuri noi, folosește structura 4.08).
-4. **5.36** restul pereților comuni: desenul combinat din Technical, quiz / showcase `N × 9`, editorul de plan (peretele comun ca o singură linie), varianta 30 cm (pas 2,85 m).
-5. **2.21** variante de izolație pentru acoperiș (B2): PIR 100 / vată 150–200 și efectul pe înălțime (P2 ≤ 2,50 m), pregătit pentru inginer.
-6. **Vin 18**: 9.05 Radar · 1.11 închidere W51 + plan W52 · resurse PC.
+### 4.4 Curățenie (numai cu OK-ul lui Costin)
+- C: 5,9 GB liberi pe 14 dec. `node_modules` + `.next` din worktree-ul `shared-walls-533-67e3cb` (≈ 2,1 GB): se pot șterge, PR #73 e unit. Nu se golește niciodată `node_modules` printr-o legătură junction.
+- Worktree-uri verificate pe 14 dec: `gifted-cray`, `p4-permit-532`, `shared-walls-533` nu au nimic nesalvat. `p3-sales-535` are doar 3 fișiere de test în `public/zz/`. `engines-318` are 85 imagini de lucru necomise (54 MB; 11 fișiere din 3.18 sunt pe master): de ales înainte de ștergere. `lucid-hodgkin`: repararea CRLF există deja pe master.
+- **De păstrat**: `angry-chatelet-fc62db` are 4 fișiere de cod din aprilie necomise (ecran „Ai teren / Doar încerc”, mesaje la randare, PDF și Prezentare). Codul s-a schimbat mult de atunci; de citit ca idee pentru intrarea în aplicație, nu de unit.
+- Ramurile locale `hungry-mayer` și `tech-specs-518`: conținutul e deja pe master.
+- `docs/research/blender-3d/3.15/annex-kit-3.15.blend` din checkout-ul principal: modificat, necomis (salvat pe 9 dec). Nu se atinge până nu decide o sesiune Blender.
+- Sesiunile vechi din noiembrie încă nearhivate: de arhivat cu OK-ul lui Costin.
 
-Așteaptă input: răspunsurile arhitectului / inginerului (B2, B4, atic, L-shape 2,5 cm), contabilul (R12 §8 → facturare), poza unui teren real (testul 4), exporturile ArchiCAD, exportul Supabase.
+### 4.5 Înainte de beta (11 ian)
+Copii automate ale bazei · verificare completă · invitațiile · ciorne de conținut pe ianuarie (privat) · lista scurtă de 10 producători (până pe 22 dec) · banana-claude + WSL (ianuarie).
 
-### 2.23 (după PR-ul de plan al lui 8.05): mobilarea și golurile, împreună
+## 5. Ce e pornit pe prod (14 dec)
 
-Baza: R14 §10–§12 și ordinea 16 → 2 → 3 → 4 → 1 → 5. Cerința lui Costin (12 dec): poziția ușii și a geamului se alege **împreună cu mobilierul**.
-- **PR 1:** reparațiile R14 de prioritatea 1.
-- **PR 2:** pentru camerele propuse automat, motorul încearcă pozițiile ușii (stânga / mijloc / dreapta, balamale, deschidere înăuntru / în afară; datele există din 5.29), variantele de geam permise și mobilarea rotită sau oglindită, apoi păstrează combinația cu scorul cel mai bun. Verifică: ușa nu lovește mobila, drum liber, capul patului pe perete plin, birou și ecran perpendicular pe geam, plita nu lângă ușă. Ce a ales omul manual **nu se mută**: primește doar o sugestie cu motivul.
-- Ușa comună a două camere se judecă pentru amândouă. Geamurile doar pe pereți exteriori.
+`REFERRAL_ENABLED=1` (recompensele oprite) · `PLAN_LIMITS_ENFORCE=1` · Express pornit, fără linkuri publice · vânzarea P2 / P3, facturarea și Stripe live oprite · motoarele AI plătite oprite pentru Premium gratuit · migrațiile 013–018 și 020–022 aplicate, **019 nu** · configuratorul ascuns.
 
-**Decis de Costin (12 dec): terasa în limita planului.** O terasă gratuită la fiecare 3 module închise: `numărate = închise + max(0, terase − ⌊închise / 3⌋)`. Cifrele planurilor (4 / 6 / 12 / 50 / 200) rămân. Foișorul / pergola de sine stătătoare se numără normal. Costul, suprafața și traseul legal includ terasa ca înainte. Implementare: 8.05 (generator + Express, apoi editorul de teren).
+**Premium gratuit (decis de Costin, 14 dec):** cont creat până la 31 ian 2027 → 3 luni; de la 1 feb → 1 lună; cine e pe listă → 3 luni oricând. Regula e în `src/features/beta/offer.ts`; datele apar și în texte (înscriere, Prețuri, FAQ, Termeni §5).
+
+## 6. Jurnal
+
+| Când | Eveniment |
+|---|---|
+| Lun 14 | **1.07 MAIN.** Parcurs complet al traseului de anexă; cinci reparații urgente unite (#74: pași în română, traseul legal probabil, înscriere înainte de proiect) și securitatea rutelor de e-mail și admin (#73). Cont de probă făcut de Costin pe prod: înscrierea și e-mailul de bun venit merg. Găsit: site-ul promitea 3 luni Premium tuturor, dar le primeau doar cei de pe listă → regula nouă (#75), cu panoul de proiecte în RO / EN / NL și limitele corecte; Termenii §5 (#76, text aprobat de Costin). Verificat pe prod: contul de probă are Premium 90 de zile, 10 proiecte, 50 imagini. Formularul de contact și abonarea nu au încă nicio înregistrare. **W50 închis**; restul mutat în §4. |
