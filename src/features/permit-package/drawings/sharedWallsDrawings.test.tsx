@@ -16,8 +16,9 @@ import { memoriuP2 } from "../memoriu";
 import { drawingSheets } from "../pdf/DrawingSet";
 import { facadeWidth, footprintM, openings, sectionCut, setScale, supportLine, supports } from "./geometry";
 import { SHARED_WALL_BANDS } from "./layers";
-import { axisPositions, nodePosts, planSides, sharedSpan, wallBreaks } from "./sharedPlan";
+import { axisPositions, planSides, sharedSpan, wallBreaks } from "./sharedPlan";
 import { moduleOpenings } from "./planFloor";
+import { framePosts } from "./structure";
 
 type Walls = Record<WallSide, string>;
 const mod = (row: number, col: number, walls: Walls, extra: Partial<ModuleConfig> = {}) =>
@@ -91,17 +92,15 @@ describe("5.33e shared walls drawn once", () => {
     expect(doors).toHaveLength(1);
   });
   it("posts 10 × 10: on the exterior frame line at the façade, on the axis at a 4-way node", () => {
-    expect(nodePosts(TWO)).toEqual([{ x: 2.875, y: 0.15 }, { x: 2.875, y: 2.85 }]);
-    const g = nodePosts(GRID);
+    expect(framePosts(TWO)).toEqual(expect.arrayContaining([{ x: 2.875, y: 0.15 }, { x: 2.875, y: 2.85 }]));
+    const g = framePosts(GRID);
     expect(g).toContainEqual({ x: 2.875, y: 2.875 });
-    expect(g).toHaveLength(5); // 4 T nodes on the façades + the centre
-    expect(nodePosts(SAMPLE_MODULES)).toEqual([]);
+    expect(g).toHaveLength(9); // 4 corners, 4 T nodes on the façades and the centre
   });
-  it("open joint (one room, the P3 sample): no wall, no post, the axis dashed", () => {
+  it("open joint (one room, the P3 sample): no wall, the axis dashed", () => {
     const s = planSides(SAMPLE_P3_MODULES);
     expect(s.get("0,0")!.open).toEqual(["east"]);
     expect(s.get("0,0")!.shared).toEqual([]);
-    expect(nodePosts(SAMPLE_P3_MODULES)).toEqual([]);
   });
   it("axes and wall chain: 0 · 2.875 · 5.75 and 25 | 250 | 25 | 250 | 25", () => {
     expect(axisPositions(1)).toEqual([0, 3]);
@@ -116,7 +115,7 @@ describe("5.33e sheets of a two-module package", () => {
     expect(a01).toContain(">575<");
     expect(a01).not.toContain(">600<");
     expect(a01).toContain("Perete comun între module 25 cm");
-    expect(a01).toContain("Stâlp 10×10");
+    expect(a01).toContain("stâlpi 10×10 la colțuri și noduri");
   });
   it("P3 sample (open plan, 2 medium modules): every sheet uses 5.75 m", () => {
     expect(SAMPLE_P3.project.builtAreaM2).toBe(17.25);

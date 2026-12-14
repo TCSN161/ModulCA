@@ -11,6 +11,7 @@ import { translateRo } from "../drawings/roLabels";
 import { FoundationSheet, PlanSheet, RoofSheet } from "../drawings/planSheets";
 import { ElevationSheet, SectionSheet } from "../drawings/viewSheets";
 import { BaseDetailSheet } from "../drawings/baseDetailSheet";
+import { PlanDetailSheet, SectionDetailSheet } from "../drawings/structureDetailSheets";
 import { SitePlanSheet, sitePlanScale } from "../drawings/sitePlanSheet";
 import { ElectricalSheet } from "../drawings/electricalSheet";
 import { ZoneSheet } from "../drawings/zoneSheet";
@@ -40,6 +41,8 @@ export function drawingSheets(inp: PackageInputs, rawModules: ModuleConfig[]): S
     "A-05": <ElevationSheet {...props} sides={["east", "west"]} />,
     "A-06": <RoofSheet {...props} />,
     "A-07": <BaseDetailSheet />,
+    "A-08": <PlanDetailSheet {...props} />,
+    "A-09": <SectionDetailSheet {...props} />,
     "A-00": <SitePlanSheet inp={inp} />,
     "U-01": <ZoneSheet inp={inp} />,
     "U-02": <SitePlanSheet inp={inp} mode="existing" />,

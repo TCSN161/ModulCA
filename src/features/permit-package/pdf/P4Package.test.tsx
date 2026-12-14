@@ -138,7 +138,7 @@ describe("documents and sheets", () => {
     for (const id of ["fisa-art299", "fisa-art294", "memoriu-sinteza", "f-not-01"]) expect(ids).not.toContain(id);
   });
   it("P4 sheets add U-03 (connections); CU-1 / CU-2 from U-01 / A-00", () => {
-    expect(sheetsFor("P4", 50, { electrical: true }).map((s) => s.number)).toEqual(["U-01", "U-02", "A-00", "U-03", "A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "IE-01"]);
+    expect(sheetsFor("P4", 50, { electrical: true }).map((s) => s.number)).toEqual(["U-01", "U-02", "A-00", "U-03", "A-01", "A-02", "A-03", "A-04", "A-05", "A-06", "A-08", "A-09", "IE-01"]);
     expect(sheetsFor("P3", 50, { electrical: true }).map((s) => s.number)).not.toContain("U-03");
     expect(cuSheets(drawingSheets(SAMPLE_P4, SAMPLE_P4_MODULES)).map((s) => s.info.number)).toEqual(["CU-1", "CU-2"]);
   });

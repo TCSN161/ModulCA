@@ -18,6 +18,7 @@ import { planSides } from "./sharedPlan";
 import { LayeredRect, SlopedBands } from "./layerKit";
 import { moduleOpenings } from "./planFloor";
 import type { SheetProps } from "./planSheets";
+import { FRAME_AT_M, FRAME_BEAM_M, FRAME_SIDE_M, POST_M, TimberMark, bandsWithFrameAt, frameLines, wallFrameOf, type Timber } from "./structure";
 import { AREA, Caption, DimV, FS, Ground, Level, levelRo, LW } from "./svgKit";
 import { SupportsSide } from "./supportsSide";
 import { LevelTN, SunkBaseSide, SunkLevels } from "./sunkBaseSide";
@@ -46,6 +47,28 @@ function Leader({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: nu
     <g>
       <circle cx={x1} cy={y1} r={0.45} fill="#000" />
       <polyline points={`${x1},${y1} ${x2 - 3},${y2} ${x2},${y2}`} fill="none" stroke="#000" strokeWidth={LW.thin} />
+    </g>
+  );
+}
+
+/** 1.08: beams cut in one wall line: frame top / bottom, rails at an opening, edge beams of the floor. */
+function WallBeams({ x, y, parts, clear, f0 }: {
+  x: (d: number) => number; y: (z: number) => number; parts: [number, number][]; clear: number; f0: number;
+}) {
+  const joist = FLOOR_BANDS.findIndex((b) => b.kind === "joist");
+  const above = FLOOR_BANDS.slice(0, joist).reduce((s, b) => s + b.m, 0);
+  const list: [number, number][] = [[-above - FLOOR_BANDS[joist].m, -above]];
+  for (const [a, c] of parts) {
+    const h = (v: number) => Math.min(v, c - a);
+    list.push([c - h(c >= clear ? FRAME_BEAM_M : FRAME_SIDE_M), c]);
+    if (c - a > 2 * FRAME_BEAM_M) list.push([a, a + (a <= 0 ? FRAME_BEAM_M : FRAME_SIDE_M)]);
+  }
+  return (
+    <g>
+      {list.map(([a, c], i) => {
+        const t: Timber = { s0: a, s1: c, d0: f0, d1: f0 + POST_M, kind: "frame" };
+        return <TimberMark key={i} at={(s, d) => [x(d), y(s)]} t={t} />;
+      })}
     </g>
   );
 }
@@ -93,11 +116,14 @@ export function SectionSheet({ modules, project, denom }: SheetProps) {
   const supportsX = supportLine(n).map((d) => x0 + p(d));
   // 5.33e: shared walls between the rows of the cut column, drawn once (owner's openings), symmetric bands.
   const sides = planSides(modules);
+  const lines = frameLines(modules);
   const sharedCuts = colMods.flatMap((m) => {
     const ps = sides.get(`${m.row},${m.col}`)!;
     return (["north", "south"] as const).filter((s) => ps.shared.includes(s)).map((s) => {
       const fromNorth = (m.row - b.minRow) * PITCH_M + (s === "north" ? 0 : MODULE_EXT_M - WALL_M);
-      return { x: x0 + W - p(fromNorth) - t, ...wallSolid(m, s, s === "south" ? cutLocal : MODULE_EXT_M - cutLocal, bu, head) };
+      const at = wallFrameOf(lines, m, b, s).at; // from the wall's outer face; the drawing runs south → north
+      const f0 = s === "south" ? at : WALL_M - at - POST_M;
+      return { x: x0 + W - p(fromNorth) - t, f0, ...wallSolid(m, s, s === "south" ? cutLocal : MODULE_EXT_M - cutLocal, bu, head) };
     });
   });
   const lx = Math.min(300, x0 + W + 38);
@@ -125,8 +151,13 @@ export function SectionSheet({ modules, project, denom }: SheetProps) {
         <LayeredRect key={`n${i}`} x={x0 + W - t} y={yFloorTop - p(c)} w={t} h={p(c - a)} bands={walls} outside="right" />
       ))}
       {sharedCuts.flatMap((c, k) => c.parts.map(([a, z], i) => (
-        <LayeredRect key={`c${k}-${i}`} x={c.x} y={yFloorTop - p(z)} w={t} h={p(z - a)} bands={SHARED_WALL_BANDS} outside="left" />
+        <LayeredRect key={`c${k}-${i}`} x={c.x} y={yFloorTop - p(z)} w={t} h={p(z - a)} bands={bandsWithFrameAt(SHARED_WALL_BANDS, c.f0)} outside="left" />
       )))}
+      {[
+        { x: (d: number) => x0 + p(d), parts: sw.parts, f0: FRAME_AT_M },
+        { x: (d: number) => x0 + W - p(d), parts: nw.parts, f0: FRAME_AT_M },
+        ...sharedCuts.map((c) => ({ x: (d: number) => c.x + p(d), parts: c.parts, f0: c.f0 })),
+      ].map((w, i) => <WallBeams key={`b${i}`} {...w} y={(z) => yFloorTop - p(z)} clear={bu.clear} />)}
       {doorSouth && (
         <g>
           <rect x={x0 + p(0.12)} y={yFloorTop - p(head.door)} width={p(0.06)} height={p(head.door)} fill="#fff" stroke="#000" strokeWidth={LW.mid} />
@@ -143,6 +174,9 @@ export function SectionSheet({ modules, project, denom }: SheetProps) {
       )}
       {/* Roof laid to falls, high at the south. */}
       <SlopedBands x0={x0} x1={x0 + W} yBottom={yCeil} bands={rb} firstLeft={rb[0].t} firstRight={rb[0].t - p(fall)} />
+      {[[FRAME_AT_M, rb[0].t], [L - FRAME_AT_M - POST_M, rb[0].t - p(fall)]].map(([d, h], i) => (
+        <TimberMark key={`r${i}`} at={(s, k) => [x0 + p(k), yCeil - s]} t={{ s0: 0, s1: h, d0: d, d1: d + POST_M, kind: "frame" }} />
+      ))}
       <polygon points={`${x0},${yCeil} ${x0 + W},${yCeil} ${x0 + W},${yTopR} ${x0},${yTopL}`} fill="none" stroke="#000" strokeWidth={LW.cut} />
       <polyline points={`${x0 - p(0.03)},${yTopL + p(0.06)} ${x0 - p(0.03)},${yTopL - 0.2} ${x0 + p(0.1)},${yTopL - 0.2}`} fill="none" stroke="#000" strokeWidth={LW.mid} />
       {/* Gutter + downpipe on the north edge (A5). */}

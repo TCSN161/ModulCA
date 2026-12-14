@@ -39,8 +39,8 @@ describe("geometry", () => {
     expect(setScale({ gridCols: 3, gridRows: 1 }, "P2")).toBe(100);
     expect(setScale({ gridCols: 3, gridRows: 1 }, "P3")).toBe(50);
     const p3 = drawingSheets({ ...SAMPLE_P2, level: "P3" }, SAMPLE_MODULES);
-    // 5.31: the site sheets (U-01 zone plan, U-02 existing, A-00 proposed) have their own scale.
-    expect(p3.filter((s) => !["A-00", "U-01", "U-02"].includes(s.info.number)).every((s) => s.info.scale === "1:50")).toBe(true);
+    // 5.31: the site sheets (U-01 zone plan, U-02 existing, A-00 proposed) have their own scale; details are 1:5.
+    expect(p3.filter((s) => !["A-00", "U-01", "U-02", "A-08", "A-09"].includes(s.info.number)).every((s) => s.info.scale === "1:50")).toBe(true);
     expect(drawingSheets(SAMPLE_P2, SAMPLE_MODULES)[1].info.scale).toBe("1:25");
     // 5.30: the 24 × 50 m sample plot fits A3 at 1:500 (1:200 would need 120 × 250 mm).
     expect(drawingSheets(SAMPLE_P2, SAMPLE_MODULES)[0].info.scale).toBe("1:500");
@@ -168,14 +168,14 @@ describe("5.30 A-00 site plan", () => {
 
 describe("drawing set PDF", () => {
   for (const foundation of ["pads", "screw-piles", "concrete"] as const) {
-    it(`renders borderou + 8 A3 sheets (${foundation})`, async () => {
+    it(`renders borderou + 10 A3 sheets (${foundation})`, async () => {
       const inp = { ...SAMPLE_P2, project: { ...SAMPLE_P2.project, foundation } };
       const sheets = drawingSheets(inp, SAMPLE_MODULES);
       const buf = await renderToBuffer(
         <DrawingSetDocument inp={inp} modules={SAMPLE_MODULES} borderou={<BorderouPage inp={inp} sheets={sheets.map((s) => s.info)} />} />,
       );
       if (process.env.PDF_OUT && foundation === "pads") writeFileSync(join(process.env.PDF_OUT, "p2-drawing-set.pdf"), buf);
-      expect(pageCount(buf)).toBe(9);
+      expect(pageCount(buf)).toBe(11);
     }, 30000);
   }
 });
