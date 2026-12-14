@@ -5,7 +5,7 @@ import { generateSite } from "@/features/site-layout/generate";
 import { withDefaultWalls } from "@/features/site-layout/testDesigns";
 import { EXTRA_IDS, GARDEN_STYLES } from "@/features/site-layout/types";
 import { buildHouse, houseBounds } from "../viewer/houseModel";
-import { EYE_HEIGHT, eyeRange, focalToVerticalFov, PRESET_FOCAL_MM } from "./cameraPresets";
+import { EYE_HEIGHT, eyeRange, focalToVerticalFov, maxPolarFor, PRESET_FOCAL_MM } from "./cameraPresets";
 import { gardenEyePose, gardenPose, gardenWords } from "./gardenView";
 import { PROMPT_TEMPLATES } from "./renderConstants";
 import { buildViewPrompt, IMG2IMG_PROMPT_MAX } from "./viewPrompt";
@@ -43,6 +43,7 @@ describe("garden view", () => {
         for (const p of site.plants) expect(Math.hypot(p.at[0] - x, p.at[1] - z), p.kind).toBeGreaterThan(p.r);
         const cam = new PerspectiveCamera(focalToVerticalFov(PRESET_FOCAL_MM["garden-eye"]), 16 / 9, 0.05, 300);
         expect(target[1]).toBe(y); // level camera: walls stay vertical in the picture
+        expect(maxPolarFor("garden-eye")).toBeGreaterThanOrEqual(Math.PI / 2); // the orbit limit must not lift it
         cam.position.set(x, y, z);
         cam.lookAt(...target);
         cam.updateMatrixWorld(true);

@@ -22,7 +22,7 @@ import { useWASD } from "../visualize/scene/useWASD";
 import type { SiteLayout } from "@/features/site-layout/types";
 import Garden3D from "@/features/site-layout/components/Garden3D";
 import { gardenBounds, gardenEyePose, gardenPose } from "./gardenView";
-import { computeCameraPose, eyeRange, focalToVerticalFov, isGardenCamera, type CameraPose, type CameraPreset } from "./cameraPresets";
+import { computeCameraPose, eyeRange, focalToVerticalFov, isGardenCamera, maxPolarFor, type CameraPose, type CameraPreset } from "./cameraPresets";
 import { EyeHeightRig, ViewportRig, orbitPropsFor, type SceneCapture } from "./ViewportRig";
 import { ScaleFigures } from "./ScaleFigures";
 import { NightLights } from "./NightLights";
@@ -131,7 +131,7 @@ function Scene({ modules, camera, focalMm, eyeM, onEyeChange, garden = null, lig
         ref={orbitRef}
         makeDefault
         enablePan={!rig.pose.firstPerson}
-        {...orbitPropsFor(rig.pose.firstPerson, { minDistance: 0.5, maxDistance: (span * 1.4 + 4) * 2, maxPolarAngle: Math.PI / 2.05 })}
+        {...orbitPropsFor(rig.pose.firstPerson, { minDistance: 0.5, maxDistance: (span * 1.4 + 4) * 2, maxPolarAngle: maxPolarFor(camera) })}
       />
       <ViewportRig
         pose={rig.pose}
