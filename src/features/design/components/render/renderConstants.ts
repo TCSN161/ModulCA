@@ -66,7 +66,7 @@ export const PROMPT_TEMPLATES: Record<PromptTemplate, { label: string; descripti
   magazine: {
     label: "Magazine Cover Shot",
     description: "Wide angle, dramatic lighting",
-    suffix: "wide angle lens, dramatic lighting, interior design magazine cover, award-winning architectural photography, ultra high resolution, cinematic composition",
+    suffix: "wide angle lens, dramatic lighting, award-winning editorial architectural photography, clean image without any text or lettering, ultra high resolution, cinematic composition",
   },
   cozy: {
     label: "Cozy Interior",
