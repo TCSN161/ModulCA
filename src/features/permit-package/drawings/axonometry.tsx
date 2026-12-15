@@ -13,6 +13,10 @@ import { heightSpec } from "@/features/design/annex/moduleHeight";
 import { buildUp, entranceSteps, footprintM, gridBox, moduleXY } from "./geometry";
 import { moduleOpenings } from "./planFloor";
 import { withHouseDoors } from "@/features/design/houseDoors";
+import { cellKey } from "@/features/design/houseWalls";
+import { hasOpenModules, hasRoof, openCells } from "./openModules";
+import { planSides } from "./sharedPlan";
+import { OpenModuleAxo } from "./axonometryOpen";
 
 export type AxoView = "se" | "nw";
 
@@ -54,6 +58,10 @@ export function Axonometry({ modules, project, view, x, y, w, h }: {
   const depth = (m: ModuleConfig) => { const o = moduleXY(m, b); const [X, Y] = rot([o.x + M / 2, o.y + M / 2, 0]); return X + Y; };
   const sorted = [...withHouseDoors(modules)].sort((a, c) => depth(a) - depth(c));
   const steps = entranceSteps(bu);
+  // 1.08: gazebos / terraces: open modules drawn by axonometryOpen.tsx, rooms show every exterior wall.
+  const open = hasOpenModules(modules);
+  const cells = open ? openCells(modules) : null;
+  const ext = open ? planSides(modules) : null;
 
   /** World point on a face: s along the wall from its west / north end, z height above ground. */
   const face = (m: ModuleConfig, side: WallSide) => {
@@ -69,8 +77,17 @@ export function Axonometry({ modules, project, view, x, y, w, h }: {
       {bu.sunk && poly([[-0.6, -0.6, 0], [Wm + 0.6, -0.6, 0], [Wm + 0.6, Dm + 0.6, 0], [-0.6, Dm + 0.6, 0]], "#D9D2C0", "#8a8170", 0.15)}
       {poly([[0.1, 0.1, 0], [Wm + 0.35, 0.1, 0], [Wm + 0.35, Dm + 0.35, 0], [0.1, Dm + 0.35, 0]], "#000", "none", 0, { fillOpacity: 0.18 })}
       {sorted.map((m) => {
-        const sides = visible.filter((s) => !at.has(`${m.row + nb[s][0]},${m.col + nb[s][1]}`));
         const { x: x0, y: y0 } = moduleXY(m, b);
+        const cell = cells?.get(cellKey(m.row, m.col));
+        if (cell && cell.cover !== "walls") {
+          return (
+            <OpenModuleAxo key={`${m.row},${m.col}`} cell={cell} origin={{ x: x0, y: y0 }} view={view} top={top} roofT={roofT} gap={gap} fl={fl}
+              poly={(vs, fill, stroke, sw) => poly(vs, fill, stroke, sw)} depth={(v) => { const [X, Y] = rot(v); return X + Y; }} />
+          );
+        }
+        const sides = ext
+          ? visible.filter((s) => ext.get(cellKey(m.row, m.col))!.ext.includes(s))
+          : visible.filter((s) => !at.has(`${m.row + nb[s][0]},${m.col + nb[s][1]}`));
         return (
           <g key={`${m.row},${m.col}`}>
             {sides.map((side) => {
@@ -114,7 +131,7 @@ export function Axonometry({ modules, project, view, x, y, w, h }: {
           </g>
         );
       })}
-      {view === "nw" && (
+      {view === "nw" && (!open || hasRoof(modules)) && (
         <g>
           <polyline points={`${P([-0.05, -0.08, top - 0.08])} ${P([Wm + 0.05, -0.08, top - 0.08])}`} stroke="#8A8A8A" strokeWidth={Math.max(0.6, 0.12 * k)} fill="none" />
           <polyline points={`${P([0.15, -0.1, top - 0.1])} ${P([0.15, -0.1, 0.12])}`} stroke="#8A8A8A" strokeWidth={Math.max(0.5, 0.08 * k)} fill="none" />
