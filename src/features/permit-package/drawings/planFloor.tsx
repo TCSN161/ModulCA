@@ -19,6 +19,7 @@ import { buildUp, doorOffset, entranceSteps, gridBox, moduleXY, paper, PITCH_M, 
 import { axisPositions, planSides, wallBreaks, type PlanSides } from "./sharedPlan";
 import { hingeAtLowEnd, resolveDoor } from "@/features/design/door";
 import { bandLinesRo, SHARED_FACE_M, wallBandsFit } from "./layers";
+import { hasOpenModules, hasRooms, openModulesShortRo } from "./openModules";
 import { HousePlan, sharedOffAxis } from "./structure";
 import { FURNITURE_RO } from "./roLabels";
 import { AREA, Caption, DimH, DimV, FS, levelRo, LW } from "./svgKit";
@@ -338,7 +339,15 @@ export function FloorPlanSheet({ modules, project, denom, level }: { modules: Mo
           : `Treaptă de intrare: ${steps.risers} contratrepte de ${roNum(steps.riser * 100, 0)} cm (teren ${levelRo(buildUp(project).groundLevel)}).`,
         ...(lowHeightWarningRo(project) ? ["", ...splitNote(lowHeightWarningRo(project)!)] : []),
       ]} />
-      <Notes x={300} y={AREA.y + 34} bold={[0, 1]} lines={[
+      {/* 1.08: a project of gazebos / terraces only has no wall to describe. */}
+      {!hasRooms(modules) ? (
+        <Notes x={300} y={AREA.y + 34} bold={[0]} lines={[
+          "Structură din lemn, fără pereți",
+          ...openModulesShortRo(modules),
+          ...(level === "P0" || level === "P1" ? [] : ["Detalii 1:5: planșele A-08 și A-09."]),
+          "Alcătuire orientativă (R10), de confirmat de inginer.",
+        ]} />
+      ) : <Notes x={300} y={AREA.y + 34} bold={[0, 1]} lines={[
         "Perete exterior 25 cm (sandviș)",
         "din exterior spre interior:",
         ...bandLinesRo(wallBandsFit()),
@@ -349,7 +358,8 @@ export function FloorPlanSheet({ modules, project, denom, level }: { modules: Mo
         ...(level === "P0" || level === "P1" ? [] : ["Detalii 1:5: planșele A-08 și A-09."]),
         "Alcătuire orientativă (R10), de confirmat de inginer.",
         ...(modules.length > 1 ? sharedNoteRo(sharedOffAxis(modules)) : []),
-      ]} />
+        ...(hasOpenModules(modules) ? ["", ...openModulesShortRo(modules)] : []),
+      ]} />}
     </g>
   );
 }

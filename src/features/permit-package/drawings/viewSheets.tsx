@@ -10,7 +10,7 @@
  */
 import type { WallSide } from "@/features/design/store";
 import { roNum } from "../conformity";
-import { buildUp, downpipeCount, entranceSteps, facadeWidth, openings, paper, runCount, SIDE_RO, supportLine, type Opening } from "./geometry";
+import { buildUp, downpipeCount, entranceSteps, facadeWidth, openings, paper, runCount, SIDE_RO, supportLine } from "./geometry";
 import { ROOF_FALL_PCT, ROOF_FORM_RO } from "./layers";
 import { AREA, type SheetProps } from "./planSheets";
 import { Boards, Caption, DimH, DimV, FS, Ground, Level, LW } from "./svgKit";
@@ -18,54 +18,14 @@ import { SupportsSide } from "./supportsSide";
 import { SunkBaseSide } from "./sunkBaseSide";
 import { SUNK_PLAN } from "../sunkBase";
 
+import { northEnd, OpeningView } from "./elevationKit";
+import { OpenElevation } from "./elevationOpen";
+import { hasOpenModules, hasRoof, hasRooms, openModulesRo } from "./openModules";
+
 export { SectionSheet } from "./sectionSheet";
 
-const CASING_M = 0.06;
-
-/** Dashed opening triangle: from the two corners of the free side to the middle of the hinge side. */
-function OpeningLines({ x, y, w, h, hinge }: { x: number; y: number; w: number; h: number; hinge: Opening["hinge"] }) {
-  const hx = hinge === "left" ? x : x + w;
-  const fx = hinge === "left" ? x + w : x;
-  return (
-    <polyline points={`${fx},${y} ${hx},${y + h / 2} ${fx},${y + h}`} fill="none" stroke="#000" strokeWidth={LW.thin} strokeDasharray="1 0.7" />
-  );
-}
-
-function OpeningView({ o, x0, yFloorTop, denom }: { o: Opening; x0: number; yFloorTop: number; denom: number }) {
-  const p = (m: number) => paper(m, denom);
-  const ox = x0 + p(o.x), oy = yFloorTop - p(o.head), ow = p(o.width), oh = p(o.head - o.sill);
-  const c = p(CASING_M);
-  return (
-    <g>
-      {/* Exterior casing (ancadrament) on the sides and the head; doors run it down to the threshold. */}
-      <rect x={ox - c} y={oy - c} width={ow + 2 * c} height={oh + c} fill="#E3C9A1" stroke="#000" strokeWidth={LW.mid} />
-      <rect x={ox} y={oy} width={ow} height={oh} fill="#fff" stroke="#000" strokeWidth={LW.mid} />
-      {o.kind === "window" ? (
-        <g>
-          <line x1={ox + ow / 2} y1={oy} x2={ox + ow / 2} y2={oy + oh} stroke="#000" strokeWidth={LW.mid} />
-          <rect x={ox + p(0.05)} y={oy + p(0.05)} width={ow / 2 - p(0.075)} height={oh - p(0.1)} fill="none" stroke="#000" strokeWidth={LW.thin} />
-          <rect x={ox + ow / 2 + p(0.025)} y={oy + p(0.05)} width={ow / 2 - p(0.075)} height={oh - p(0.1)} fill="none" stroke="#000" strokeWidth={LW.thin} />
-          <OpeningLines x={ox} y={oy} w={ow / 2} h={oh} hinge="left" />
-          <OpeningLines x={ox + ow / 2} y={oy} w={ow / 2} h={oh} hinge="right" />
-          <rect x={ox - c - p(0.03)} y={oy + oh} width={ow + 2 * c + p(0.06)} height={p(0.04)} fill="#888" stroke="#000" strokeWidth={LW.thin} />
-        </g>
-      ) : (
-        <g>
-          <rect x={ox + p(0.06)} y={oy + p(0.06)} width={ow - p(0.12)} height={oh - p(0.06)} fill="none" stroke="#000" strokeWidth={LW.thin} />
-          <OpeningLines x={ox} y={oy} w={ow} h={oh} hinge={o.hinge} />
-          <circle cx={o.hinge === "left" ? ox + ow - p(0.12) : ox + p(0.12)} cy={yFloorTop - p(1.0)} r={0.45} fill="#000" />
-        </g>
-      )}
-    </g>
-  );
-}
-
-/** Which corner of a façade (seen from outside) is north, for the gutter / downpipes. */
-function northEnd(side: WallSide): "left" | "right" | "all" | "none" {
-  return side === "north" ? "all" : side === "east" ? "right" : side === "west" ? "left" : "none";
-}
-
 function Elevation({ modules, project, denom, side, cx, yG }: SheetProps & { side: WallSide; cx: number; yG: number }) {
+  if (hasOpenModules(modules)) return <OpenElevation modules={modules} project={project} denom={denom} side={side} cx={cx} yG={yG} />;
   const p = (m: number) => paper(m, denom);
   const bu = buildUp(project);
   const Wm = facadeWidth(modules, side);
@@ -136,6 +96,30 @@ export function ElevationSheet({ sides, ...props }: SheetProps & { sides: [WallS
   const bu = buildUp(props.project);
   const yG = AREA.cy + paper(bu.total, props.denom) / 2 - (bu.sunk ? paper(0.55, props.denom) : 0);
   const pipes = downpipeCount(props.modules);
+  if (hasOpenModules(props.modules)) {
+    // 1.08: gazebos / terraces: the notes name walls, joinery and roof only where the project has them.
+    const rooms = hasRooms(props.modules), roof = hasRoof(props.modules);
+    const lines = [
+      rooms
+        ? `Finisaj exterior: ${props.project.claddingRo}; culori: ${props.project.colorRo}. Ancadramente din lemn la uși și ferestre.`
+        : `Structură din lemn aparent, fără pereți; culori: ${props.project.colorRo}.`,
+      roof
+        ? `${ROOF_FORM_RO.charAt(0).toUpperCase() + ROOF_FORM_RO.slice(1)}; bordură din lemn cu șorț de tablă gri antracit; jgheab pe nord, ${pipes === 2 ? "două burlane" : "un burlan"} Ø80.`
+        : "Fără acoperiș: doar pardoseala din lemn.",
+      `${rooms ? "Tâmplărie din lemn / PVC cu geam termoizolant; linia punctată arată sensul de deschidere (vârful spre balamale). " : ""}Înălțime maximă ${roNum(roof ? bu.total : bu.groundGap + bu.floor)} m de la teren. Cote în cm.`,
+      ...(props.project.foundation === "pads"
+        ? ["Reazeme reglabile (plots / lemn clasa 4) pe plăcuțe EPDM / DPC, de la teren până sub caseta de pardoseală (15 cm), fără beton: construcție fără fundație."] : []),
+      ...openModulesRo(props.modules),
+    ];
+    return (
+      <g>
+        <Elevation {...props} side={sides[0]} cx={AREA.cx - 95} yG={yG} />
+        <Elevation {...props} side={sides[1]} cx={AREA.cx + 85} yG={yG} />
+        <text x={AREA.x + 2} y={AREA.y + 180} fontSize={FS.small} fontWeight="bold">Materiale și culori</text>
+        {lines.map((l, i) => <text key={i} x={AREA.x + 2} y={AREA.y + 184 + 4 * i} fontSize={FS.small}>{l}</text>)}
+      </g>
+    );
+  }
   return (
     <g>
       <Elevation {...props} side={sides[0]} cx={AREA.cx - 95} yG={yG} />

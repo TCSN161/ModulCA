@@ -189,34 +189,37 @@ export function facadeWidth(modules: ModuleConfig[], side: WallSide): number {
 }
 
 export function openings(modules: ModuleConfig[], side: WallSide, p: Pick<ProjectData, "heightVariant">): Opening[] {
-  const h = heightSpec(p.heightVariant);
   const b = gridBox(modules);
-  const out: Opening[] = [];
   const horizontal = side === "north" || side === "south";
-  for (const m of facadeModules(withHouseDoors(modules), side)) {
-    const wt: WallType = m.wallConfigs?.[side] ?? "solid";
-    if (wt !== "door" && wt !== "window") continue;
-    const idx = horizontal ? m.col - b.minCol : m.row - b.minRow;
-    const fromWestOrNorth = idx * PITCH_M;
-    const width = wt === "door" ? 0.9 : 1.2;
-    const off = wt === "door" ? doorOffset(m, side) : 0;
-    const centre = fromWestOrNorth + MODULE_EXT_M / 2 + off;
-    const total = facadeWidth(modules, side);
-    // Seen from outside: south and west run with the grid, north and east mirrored.
-    const withGrid = side === "south" || side === "west";
-    const c = withGrid ? centre : total - centre;
-    // Doors: the door data's hinge (already seen from outside); windows: grid-start side.
-    const hinge: Opening["hinge"] = wt === "door" ? resolveDoor(m, side).hinge : withGrid ? "left" : "right";
-    out.push({
-      kind: wt,
-      x: Math.round((c - width / 2) * 100) / 100,
-      width,
-      sill: wt === "door" ? 0 : Math.max(0.6, Math.round((h.windowTopM - 1.0) * 100) / 100),
-      head: wt === "door" ? h.doorM : h.windowTopM,
-      hinge,
-    });
-  }
-  return out;
+  const total = facadeWidth(modules, side);
+  return facadeModules(withHouseDoors(modules), side).flatMap((m) => {
+    const o = openingOf(m, side, horizontal ? m.col - b.minCol : m.row - b.minRow, total, p);
+    return o ? [o] : [];
+  });
+}
+
+/** The door or window of one module's side, seen from outside; `idx` = its place along a façade `total` m long. */
+export function openingOf(m: ModuleConfig, side: WallSide, idx: number, total: number, p: Pick<ProjectData, "heightVariant">): Opening | null {
+  const h = heightSpec(p.heightVariant);
+  const wt: WallType = m.wallConfigs?.[side] ?? "solid";
+  if (wt !== "door" && wt !== "window") return null;
+  const fromWestOrNorth = idx * PITCH_M;
+  const width = wt === "door" ? 0.9 : 1.2;
+  const off = wt === "door" ? doorOffset(m, side) : 0;
+  const centre = fromWestOrNorth + MODULE_EXT_M / 2 + off;
+  // Seen from outside: south and west run with the grid, north and east mirrored.
+  const withGrid = side === "south" || side === "west";
+  const c = withGrid ? centre : total - centre;
+  // Doors: the door data's hinge (already seen from outside); windows: grid-start side.
+  const hinge: Opening["hinge"] = wt === "door" ? resolveDoor(m, side).hinge : withGrid ? "left" : "right";
+  return {
+    kind: wt,
+    x: Math.round((c - width / 2) * 100) / 100,
+    width,
+    sill: wt === "door" ? 0 : Math.max(0.6, Math.round((h.windowTopM - 1.0) * 100) / 100),
+    head: wt === "door" ? h.doorM : h.windowTopM,
+    hinge,
+  };
 }
 
 export const SIDE_RO: Record<WallSide, string> = { north: "Nord", south: "Sud", east: "Est", west: "Vest" };
