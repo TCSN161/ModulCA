@@ -7,7 +7,8 @@
  * gemini-nano-banana-2.1). This module is the one place that decides whether
  * a Gemini call may run:
  *
- *   1. key present (GEMINI_API_KEY) and the engine not killed
+ *   1. key present (GEMINI_IMAGE_API_KEY: its own paid AI Studio project, so
+ *      the free GEMINI_API_KEY used for text stays free) and the engine not killed
  *      (AI_ENGINES_DISABLED=gemini or ENGINE_GEMINI_DISABLED=1);
  *   2. explicit choice only: gemini is in NO automatic fallback chain
  *      (chains.ts); it runs only when the request names engine "gemini";
@@ -35,7 +36,7 @@ let parkedUntil = 0;
 let monthly = { month: "", images: 0, usd: 0 };
 
 export function geminiKey(env: Env = process.env): string {
-  return (env.GEMINI_API_KEY || "").trim();
+  return (env.GEMINI_IMAGE_API_KEY || "").trim();
 }
 
 export function geminiAllowedUsers(env: Env = process.env): Set<string> {

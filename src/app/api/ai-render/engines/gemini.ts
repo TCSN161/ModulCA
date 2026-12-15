@@ -9,7 +9,7 @@
  * text2img: prompt only. img2img: the 3D capture (baseImage) is sent with
  * the prompt, so the model edits the 3D view and keeps camera + geometry.
  *
- * Requires GEMINI_API_KEY (sent as the x-goog-api-key header, never in the URL).
+ * Requires GEMINI_IMAGE_API_KEY (its own paid project; sent as the x-goog-api-key header, never in the URL).
  */
 
 import type { AiRenderEngine, AiRenderRequest, AiRenderResult } from "./types";

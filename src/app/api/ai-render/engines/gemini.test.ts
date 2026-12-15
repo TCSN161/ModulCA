@@ -6,7 +6,7 @@ import {
 import { getFallbackChain } from "./chains";
 
 const USER = "11111111-2222-3333-4444-555555555555";
-const ENV = { GEMINI_API_KEY: "k", GEMINI_ALLOWED_USERS: ` ${USER.toUpperCase()} , other ` };
+const ENV = { GEMINI_IMAGE_API_KEY: "k", GEMINI_ALLOWED_USERS: ` ${USER.toUpperCase()} , other ` };
 const req = { prompt: "turn this 3D view into a photo", width: 1536, height: 864, seed: "1", userId: USER };
 
 function okResponse() {
@@ -23,8 +23,8 @@ describe("gemini spend guard", () => {
     expect(geminiDenyReason(USER, ENV)).toBeNull();
     expect(geminiDenyReason("someone-else", ENV)).toBe("not-allowed");
     expect(geminiDenyReason(undefined, ENV)).toBe("not-allowed");
-    expect(geminiDenyReason(USER, { GEMINI_API_KEY: "k" })).toBe("not-allowed");
-    expect(geminiDenyReason(USER, { ...ENV, GEMINI_API_KEY: "" })).toBe("no-key");
+    expect(geminiDenyReason(USER, { GEMINI_IMAGE_API_KEY: "k" })).toBe("not-allowed");
+    expect(geminiDenyReason(USER, { ...ENV, GEMINI_IMAGE_API_KEY: "" })).toBe("no-key");
   });
 
   it("obeys the kill switch", () => {
@@ -76,7 +76,7 @@ describe("gemini request", () => {
 
 describe("geminiEngine", () => {
   it("never calls Google for a user who is not allow-listed", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "k");
+    vi.stubEnv("GEMINI_IMAGE_API_KEY", "k");
     vi.stubEnv("GEMINI_ALLOWED_USERS", USER);
     vi.spyOn(console, "info").mockImplementation(() => {});
     const fetchMock = vi.fn();
@@ -86,7 +86,7 @@ describe("geminiEngine", () => {
   });
 
   it("renders for the allow-listed user, key in a header, and records the spend", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "k");
+    vi.stubEnv("GEMINI_IMAGE_API_KEY", "k");
     vi.stubEnv("GEMINI_ALLOWED_USERS", USER);
     vi.spyOn(console, "info").mockImplementation(() => {});
     const fetchMock = vi.fn().mockResolvedValue(okResponse());
@@ -101,7 +101,7 @@ describe("geminiEngine", () => {
   });
 
   it("parks after a billing error and then stops calling", async () => {
-    vi.stubEnv("GEMINI_API_KEY", "k");
+    vi.stubEnv("GEMINI_IMAGE_API_KEY", "k");
     vi.stubEnv("GEMINI_ALLOWED_USERS", USER);
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(console, "info").mockImplementation(() => {});
