@@ -54,8 +54,6 @@ export interface Plant { kind: PlantKind; at: Pt; /** crown radius */ r: number;
 /** Straight clipped hedge or timber screen. */
 export interface Barrier {
   kind: "hedge" | "screen"; a: Pt; b: Pt; width: number; h: number;
-  /** Open vertical slats one sees through (the screen of the corner deck). */
-  slats?: boolean;
 }
 
 export type ItemKind = "table" | "chair" | "lounger" | "bench" | "sandpit" | "swing" | "light" | "step" | "pergola" | "barrel";
@@ -77,6 +75,6 @@ export interface SiteLayout {
   unreached: number;
   /** 5.39: recommended elements that found a place; missing = none were asked for. */
   extras?: ExtraId[];
-  /** The second deck sits in the inner corner of an L house, with a dining table. */
+  /** The second deck sits in front of the inner corner of an L house, with a dining table. */
   cornerDeck?: boolean;
 }

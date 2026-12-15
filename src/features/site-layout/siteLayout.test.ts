@@ -130,36 +130,37 @@ describe("recommended elements (5.39)", () => {
       }
     }
   });
-  it("L house: the second deck fills the sheltered inner corner, with a table for six and a slatted screen (Costin, 15 Dec 2026)", () => {
+  it("L house: the second deck a few steps out of the inner corner, a table for six, a path, no screen (Costin, 15 Dec 2026)", () => {
     for (const style of GARDEN_STYLES) for (const [p, site] of Object.entries(PLOTS)) {
       const g = generateSite({ modules: DESIGNS["house L"], ...site }, style, EXTRA_IDS)!, name = `${style} ${p}`;
       // turned plots can put the way down from the terrace into the corner: then the deck goes against a wall
       if (p === "none" || p === "30 × 40") expect(g.cornerDeck, name).toBe(true);
       if (!g.cornerDeck) continue;
       const deck = g.areas.find((a) => a.kind === "deck")!, xs = deck.pts.map((q) => q[0]), zs = deck.pts.map((q) => q[1]);
-      // corner cell row 1, col 0: against the kitchen (north) and the gazebo (east)
+      // in front of corner cell row 1, col 0: south of the kitchen, west of the gazebo, away from both
       const kitchen = moduleOrigin(0, 0), gazebo = moduleOrigin(1, 1);
-      expect(Math.min(...zs) - (kitchen.z + 3), name).toBeCloseTo(0.02);
-      expect(gazebo.x - Math.max(...xs), name).toBeCloseTo(0.02);
+      expect(Math.min(...zs) - (kitchen.z + 3), name).toBeGreaterThan(0.8);
+      expect(gazebo.x - Math.max(...xs), name).toBeGreaterThan(0.8);
+      expect(Math.max(...xs), name).toBeGreaterThan(gazebo.x - 3.3); // still in front of the corner, not elsewhere
+      // reached by paving
+      expect(g.paths.some((pa) => pathBlobs(pa).some((bl) => gap({ pts: deck.pts, r: 0 }, bl) < 0.6)), name).toBe(true);
       const inside = (q: Pt) => q[0] > Math.min(...xs) && q[0] < Math.max(...xs) && q[1] > Math.min(...zs) && q[1] < Math.max(...zs);
       expect(g.items.filter((i) => i.kind === "chair" && inside(i.at)), name).toHaveLength(6);
       expect(g.items.filter((i) => i.kind === "table" && inside(i.at) && i.h > 0.7), name).toHaveLength(1);
-      const slats = g.barriers.filter((b) => b.slats);
-      expect(slats, name).toHaveLength(1);
-      // on an open side of the deck, along its edge
-      for (const q of [slats[0].a, slats[0].b]) expect(inside(q) || xs.some((x) => Math.abs(q[0] - x) < 0.1) || zs.some((z) => Math.abs(q[1] - z) < 0.1), name).toBe(true);
+      for (const s of g.barriers.filter((b) => b.kind === "screen")) expect(gap({ pts: [s.a, s.b], r: 0 }, { pts: deck.pts, r: 0 }), name).toBeGreaterThan(0.3); // none on the deck
     }
   });
-  it("a door into the corner keeps its landing: the deck goes against a wall as before", () => {
+  it("a door into the corner keeps its landing; the deck stays out in front of it", () => {
     const modules = DESIGNS["house L"].map((m) => (m.moduleType === "kitchen" ? { ...m, wallConfigs: { ...m.wallConfigs, south: "door" as const } } : m));
     const g = generateSite({ modules, ...PLOTS.none }, "natural", EXTRA_IDS)!;
-    expect(g.cornerDeck).toBeUndefined();
     expect(g.extras).toContain("deck");
+    const landing = g.areas.filter((a) => a.kind === "landing"), deck = g.areas.find((a) => a.kind === "deck")!;
+    expect(landing.length).toBe(g.exits.length);
+    for (const l of landing) expect(gap({ pts: l.pts, r: 0 }, { pts: deck.pts, r: 0 })).toBeGreaterThan(0.4);
   });
   it("no inner corner, no corner deck: a straight row keeps the deck against a wall", () => {
     const g = generateSite({ modules: DESIGNS["office + terrace"], ...PLOTS.none }, "natural", EXTRA_IDS)!;
     expect(g.cornerDeck).toBeUndefined();
-    expect(g.barriers.some((b) => b.slats)).toBe(false);
   });
   it("each element can be left out", () => {
     for (const e of EXTRA_IDS) {

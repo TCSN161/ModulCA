@@ -27,8 +27,12 @@ describe("garden view", () => {
     const { cx, cz } = boundsCenter(b);
     expect(x).toBeLessThan(cx);
     expect(z).toBeGreaterThan(cz);
-    expect(gardenWords(layout)).toContain("a dining deck in the inner corner");
-    expect(gardenWords(layout)).toContain("an open vertical slat screen");
+    expect(gardenWords(layout)).toContain("a second timber deck with a dining table");
+    // the house to the right of the deck in the picture
+    const pose = gardenEyePose(b, layout), deck = layout.areas.find((a) => a.kind === "deck")!;
+    const dc = [deck.pts.reduce((s, p) => s + p[0], 0) / 4, deck.pts.reduce((s, p) => s + p[1], 0) / 4];
+    const v = [pose.target[0] - pose.position[0], pose.target[2] - pose.position[2]], right = [-v[1], v[0]];
+    expect((cx - dc[0]) * right[0] + (cz - dc[1]) * right[1]).toBeGreaterThan(0);
   });
 
   for (const [name, modules, polygon] of [["annex", annex, []], ["house", home, []], ["house on a large plot", home, big]] as const) {
