@@ -11,7 +11,7 @@
 
 export const IMG2IMG_PRIMARY = "cloudflare-klein";
 /** Engines in the img2img chain that only read the prompt (3D view lost). */
-export const TEXT_ONLY_ENGINES = new Set(["cloudflare", "pollinations", "gemini", "together", "huggingface"]);
+export const TEXT_ONLY_ENGINES = new Set(["cloudflare", "pollinations", "together", "huggingface"]);
 
 /**
  * Engine id without the route's mode suffix: the server reports klein img2img

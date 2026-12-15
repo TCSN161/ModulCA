@@ -1,106 +1,121 @@
 /**
- * Google Gemini Flash Image Engine ("Nano Banana")
+ * Google Gemini image engine ("Nano Banana", gemini-nano-banana-2.1).
  *
- * Gemini 2.5 Flash Image — Google's free-tier image generation model.
- * Available via AI Studio free tier (rate-limited per minute/day).
+ * PAID ONLY (checked 15 Dec 2026 on the Gemini API pricing page): image output
+ * has no free tier, ≈ $0.034 per 1K image, ≈ $0.05 per 2K image. Every call
+ * passes the spend guard in ./geminiBudget.ts (explicit choice, allow-listed
+ * user, monthly cap, kill switch). The engine is in NO automatic chain.
  *
- * Note: Imagen 3 requires paid tier, so we use Gemini Flash Image instead
- * which is free, supports text-to-image, and produces architectural photos
- * of comparable quality for our use case.
+ * text2img: prompt only. img2img: the 3D capture (baseImage) is sent with
+ * the prompt, so the model edits the 3D view and keeps camera + geometry.
  *
- * Requires GEMINI_API_KEY env variable.
- * Get free key at https://aistudio.google.com/apikey
+ * Requires GEMINI_API_KEY (sent as the x-goog-api-key header, never in the URL).
  */
 
 import type { AiRenderEngine, AiRenderRequest, AiRenderResult } from "./types";
-
+import {
+  geminiDenyReason, geminiImageSize, geminiKey, geminiPriceUsd, isGeminiParkStatus, parkGemini, recordGeminiSpend,
+} from "./geminiBudget";
 import { devLog } from "@/shared/lib/devLog";
-const API_KEY = process.env.GEMINI_API_KEY || "";
-// Upgraded 2026-11-19 per U6 (MCA-DOC-AI-ENGINES-EXTENDED): Nano Banana 2.1
-// is the newest in the Gemini image family — same free-tier quota as 2.5
-// but better instruction following + architectural coherence.
-const MODEL = "gemini-nano-banana-2.1";
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
-/** Aspect ratio chosen from dimensions — informs the prompt */
-function chooseAspect(w: number, h: number): "1:1" | "3:4" | "4:3" | "9:16" | "16:9" {
-  const r = w / h;
-  if (r > 1.6) return "16:9";
-  if (r > 1.2) return "4:3";
-  if (r > 0.85) return "1:1";
-  if (r > 0.7) return "3:4";
-  return "9:16";
+/** Stable on the models page, 15 Dec 2026. */
+export const GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1";
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent`;
+
+const ASPECTS = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"] as const;
+
+/** Closest supported aspect ratio for the requested size. */
+export function geminiAspect(w: number, h: number): (typeof ASPECTS)[number] {
+  const r = w > 0 && h > 0 ? w / h : 16 / 9;
+  let best: (typeof ASPECTS)[number] = "16:9";
+  let diff = Infinity;
+  for (const a of ASPECTS) {
+    const [x, y] = a.split(":").map(Number);
+    const d = Math.abs(Math.log(r / (x / y)));
+    if (d < diff) { diff = d; best = a; }
+  }
+  return best;
+}
+
+/** Split a base64 image (data-URI prefix allowed) into mime + raw data. */
+export function inlineImage(b64: string): { mimeType: string; data: string } {
+  const m = /^data:(image\/[a-z+]+);base64,/i.exec(b64);
+  return m ? { mimeType: m[1].toLowerCase(), data: b64.slice(m[0].length) } : { mimeType: "image/png", data: b64 };
+}
+
+/** generateContent body; `withImageConfig=false` is the retry for older API shapes. */
+export function geminiBody(req: AiRenderRequest, withImageConfig = true) {
+  const parts: Array<Record<string, unknown>> = [];
+  if (req.baseImage) parts.push({ inlineData: inlineImage(req.baseImage) });
+  parts.push({ text: req.prompt.slice(0, 4000) });
+  return {
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      responseModalities: ["IMAGE"],
+      ...(withImageConfig ? {
+        imageConfig: { aspectRatio: geminiAspect(req.width, req.height), imageSize: geminiImageSize(req.width, req.height) },
+      } : {}),
+    },
+  };
+}
+
+async function call(key: string, body: unknown): Promise<Response> {
+  return fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify(body),
+  });
 }
 
 export const geminiEngine: AiRenderEngine = async (
   req: AiRenderRequest
 ): Promise<AiRenderResult | null> => {
-  if (!API_KEY) {
-    devLog("[gemini] No GEMINI_API_KEY set, skipping");
+  const deny = geminiDenyReason(req.userId);
+  if (deny) {
+    // Always logged: an explicit Gemini request that the guard refused.
+    console.info(`[gemini] blocked by spend guard: ${deny}`);
     return null;
   }
-
+  const key = geminiKey();
   const startMs = Date.now();
   try {
-    devLog("[gemini] Generating with Gemini 2.5 Flash Image...");
-
-    // Embed aspect hint + architecture context into the prompt so the
-    // model produces the expected framing (Gemini Flash Image doesn't
-    // have a structured aspectRatio param like Imagen).
-    const aspect = chooseAspect(req.width, req.height);
-    const fullPrompt = [
-      req.prompt.slice(0, 1800),
-      `\n\nStyle: photorealistic architectural photography, professional lighting.`,
-      `Aspect ratio: ${aspect} (${req.width}x${req.height}).`,
-      `Do not include any people in the image.`,
-    ].join("");
-
-    const response = await fetch(`${API_URL}?key=${API_KEY}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ text: fullPrompt }],
-          },
-        ],
-        generationConfig: {
-          responseModalities: ["IMAGE"],
-        },
-      }),
-    });
+    devLog(`[gemini] ${GEMINI_IMAGE_MODEL} ${req.baseImage ? "img2img" : "text2img"}...`);
+    let response = await call(key, geminiBody(req));
+    if (response.status === 400) {
+      const t = await response.text().catch(() => "");
+      if (!/imageConfig|image_config|imageSize|aspectRatio/i.test(t)) {
+        console.error(`[gemini] API error 400:`, t.slice(0, 300));
+        return null;
+      }
+      response = await call(key, geminiBody(req, false)); // older shape: no imageConfig
+    }
 
     if (!response.ok) {
       const errText = await response.text().catch(() => "");
       console.error(`[gemini] API error ${response.status}:`, errText.slice(0, 300));
+      if (isGeminiParkStatus(response.status)) parkGemini();
       return null;
     }
 
     const data = await response.json();
-    // Gemini returns image parts in: candidates[0].content.parts[*].inlineData
     const parts = data?.candidates?.[0]?.content?.parts || [];
     const imagePart = parts.find(
       (p: { inlineData?: { mimeType?: string; data?: string } }) =>
         p?.inlineData?.mimeType?.startsWith("image/") && p.inlineData.data
     );
-
     const b64 = imagePart?.inlineData?.data;
-    const contentType = imagePart?.inlineData?.mimeType || "image/png";
-
     if (!b64) {
-      const finishReason = data?.candidates?.[0]?.finishReason;
-      console.error(
-        `[gemini] No image in response (finishReason: ${finishReason || "unknown"})`
-      );
+      console.error(`[gemini] No image in response (finishReason: ${data?.candidates?.[0]?.finishReason || "unknown"})`);
       return null;
     }
 
-    const buffer = Buffer.from(b64, "base64");
+    const costUsd = geminiPriceUsd(geminiImageSize(req.width, req.height));
+    recordGeminiSpend(costUsd);
     return {
-      buffer,
-      contentType,
-      engine: "gemini-flash-image",
-      costUsd: 0, // Free tier
+      buffer: Buffer.from(b64, "base64"),
+      contentType: imagePart?.inlineData?.mimeType || "image/png",
+      engine: GEMINI_IMAGE_MODEL,
+      costUsd,
       latencyMs: Date.now() - startMs,
       prompt: req.prompt,
     };

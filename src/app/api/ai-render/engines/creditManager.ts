@@ -167,7 +167,8 @@ const ENGINE_LIMITS: Record<string, EngineLimitConfig> = {
   "cloudflare-klein": { totalBudgetUsd: -1, dailyLimit: 10000 }, // CF FLUX.2 klein 4B img2img (Chat 3, $0)
   together: { totalBudgetUsd: -1, dailyLimit: -1 },
   huggingface: { totalBudgetUsd: -1, dailyLimit: -1 },
-  gemini: { totalBudgetUsd: -1, dailyLimit: 1500 },
+  // Paid only (15 Dec 2026). Real limits: allow-list + monthly cap in geminiBudget.ts.
+  gemini: { totalBudgetUsd: 10.0, dailyLimit: 60 },
   fireworks: { totalBudgetUsd: 5.0, dailyLimit: -1 },
   fal: { totalBudgetUsd: 1.0, dailyLimit: -1 },
   segmind: { totalBudgetUsd: 1.0, dailyLimit: -1 },

@@ -16,6 +16,11 @@
  *   fireworks: 54s | novita: 60s | wavespeed: 62s | ai-horde: 110s | prodia: 113s
  */
 
+/**
+ * `gemini` is in NO chain (15 Dec 2026): image output is paid only, so it runs
+ * only when chosen explicitly and allowed by engines/geminiBudget.ts.
+ */
+
 /** guest_free / free — STRICTLY €0 engines. 503 rather than spend on a non-payer. */
 export const FALLBACK_FREE = [
   // Order reviewed 2026-11-26 (Chat 3 live test, MCA-DOC-AI-ENGINES-BETA-READINESS v2)
@@ -23,14 +28,13 @@ export const FALLBACK_FREE = [
   "cloudflare-klein", // 7s   — FLUX.2 klein 4B, same 10K pool; model diversity if schnell breaks
   "pollinations",     // 2.5s — free; anonymous = 1 img/45s per IP, more with POLLINATIONS_API_KEY
   "huggingface",      // <0.5s fail today — $0.10/mo credits (resets Dec 1)
-  "gemini",           // <0.5s fail — image free tier is limit 0 (BUG-E01)
   "together",         // <0.5s fail — promo ended (BUG-E03)
   "ai-horde",         // 6–75s — volunteer GPUs, last resort (≤576² anonymous, BUG-ST01)
 ] as const;
 
 /** premium — free HERO first, then cheap paid, premium as last upgrade. */
 export const FALLBACK_PREMIUM = [
-  "cloudflare", "cloudflare-klein", "gemini", "together", "huggingface",
+  "cloudflare", "cloudflare-klein", "together", "huggingface",
   // Cheap paid — only when free depleted
   "fireworks",      // $0.0014 (EU/GDPR)
   "blackforest",    // $0.003  (FLUX authors, EU)
@@ -47,7 +51,7 @@ export const FALLBACK_PREMIUM = [
 export const FALLBACK_ARCHITECT = [
   "openai", "blackforest", "stability", "leonardo", "runway",
   "fal", "fireworks", "replicate", "deepinfra", "wavespeed", "segmind",
-  "gemini", "cloudflare", "cloudflare-klein", "together", "huggingface", "pollinations", "ai-horde",
+  "cloudflare", "cloudflare-klein", "together", "huggingface", "pollinations", "ai-horde",
 ] as const;
 
 /**
@@ -56,7 +60,7 @@ export const FALLBACK_ARCHITECT = [
  * beta renders must stay €0; paid engines only when the free pool is empty.
  */
 export const FALLBACK_CONSTRUCTOR = [
-  "cloudflare", "cloudflare-klein", "gemini", "together", "huggingface",
+  "cloudflare", "cloudflare-klein", "together", "huggingface",
   "fireworks", "blackforest", "fal", "replicate", "segmind", "deepinfra", "wavespeed",
   "openai", "stability", "leonardo", "runway",
   "pollinations", "ai-horde",
@@ -64,7 +68,7 @@ export const FALLBACK_CONSTRUCTOR = [
 
 /** Unknown tier (misconfig, admin tools) — like free, with cheap paid backup. */
 export const FALLBACK_ORDER = [
-  "cloudflare", "cloudflare-klein", "pollinations", "gemini", "huggingface", "together",
+  "cloudflare", "cloudflare-klein", "pollinations", "huggingface", "together",
   "fireworks", "blackforest", "fal", "ai-horde",
 ] as const;
 
@@ -98,7 +102,7 @@ export const IMG2IMG_FALLBACK = [
 /** Paid text2img engines: ignore baseImage. Only behind an explicit opt-in. */
 export const IMG2IMG_PAID_TEXT2IMG = [
   "blackforest", "openai", "fireworks", "runway", "leonardo",
-  "gemini", "together", "huggingface",
+  "together", "huggingface",
 ] as const;
 
 /** img2img for guest_free / free (beta) — €0 only, geometry-preserving first. */
