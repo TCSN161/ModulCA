@@ -5,7 +5,7 @@ import { generateSite } from "@/features/site-layout/generate";
 import { withDefaultWalls } from "@/features/site-layout/testDesigns";
 import { EXTRA_IDS, GARDEN_STYLES } from "@/features/site-layout/types";
 import { buildHouse, houseBounds } from "../viewer/houseModel";
-import { EYE_HEIGHT, eyeRange, focalToVerticalFov, maxPolarFor, PRESET_FOCAL_MM } from "./cameraPresets";
+import { boundsCenter, EYE_HEIGHT, eyeRange, focalToVerticalFov, maxPolarFor, PRESET_FOCAL_MM } from "./cameraPresets";
 import { gardenEyePose, gardenPose, gardenWords } from "./gardenView";
 import { PROMPT_TEMPLATES } from "./renderConstants";
 import { buildViewPrompt, IMG2IMG_PROMPT_MAX } from "./viewPrompt";
@@ -15,6 +15,26 @@ const home = withDefaultWalls([{ row: 0, col: 0, moduleType: "living" }, { row: 
 const big = [[0, 0], [0, 0.0012], [0.0006, 0.0012], [0.0006, 0]].map(([lat, lng]) => ({ lat: 44 + lat, lng: 26 + lng }));
 
 describe("garden view", () => {
+  it("an L house with a corner deck is seen into its corner (Costin, 15 Dec 2026)", () => {
+    const cells = [["kitchen", 0, 0], ["living", 0, 1], ["bedroom", 0, 2], ["bathroom", 1, 2], ["gazebo", 1, 1]] as const;
+    const modules = withDefaultWalls(cells.map(([moduleType, row, col]) => ({ row, col, moduleType })))
+      .map((m) => (m.moduleType === "kitchen" ? { ...m, wallConfigs: { ...m.wallConfigs, south: "window" as const } } : m));
+    const layout = generateSite({ modules, polygon: [], rotationDeg: 0 }, "family", EXTRA_IDS)!;
+    expect(layout.cornerDeck).toBe(true);
+    const b = houseBounds(buildHouse(modules));
+    const { position: [x, , z] } = gardenEyePose(b, layout);
+    // the corner is south-west of the middle: the camera stands on that side
+    const { cx, cz } = boundsCenter(b);
+    expect(x).toBeLessThan(cx);
+    expect(z).toBeGreaterThan(cz);
+    expect(gardenWords(layout)).toContain("a second timber deck with a dining table");
+    // the house to the right of the deck in the picture
+    const pose = gardenEyePose(b, layout), deck = layout.areas.find((a) => a.kind === "deck")!;
+    const dc = [deck.pts.reduce((s, p) => s + p[0], 0) / 4, deck.pts.reduce((s, p) => s + p[1], 0) / 4];
+    const v = [pose.target[0] - pose.position[0], pose.target[2] - pose.position[2]], right = [-v[1], v[0]];
+    expect((cx - dc[0]) * right[0] + (cz - dc[1]) * right[1]).toBeGreaterThan(0);
+  });
+
   for (const [name, modules, polygon] of [["annex", annex, []], ["house", home, []], ["house on a large plot", home, big]] as const) {
     for (const style of GARDEN_STYLES) {
       it(`${name}, ${style}: the building is in the picture and not tiny, on the side of the door`, () => {

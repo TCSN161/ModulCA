@@ -7,20 +7,22 @@
  * route without formalities (R3: art. 299 (2) b) 4); see `roof` in text.ts.
  */
 import { deriveWalls } from "@/features/design/sharedWalls";
+import { GRID_PITCH_M, MODULE_OUTER_M, moduleOrigin } from "@/features/design/sharedWalls";
 import { cellKey, isOutdoor } from "@/features/design/houseWalls";
 import type { ModuleConfig, WallSide } from "@/features/design/store";
 import { D } from "./dims";
 import { OUT, programFor } from "./exits";
 import type { Draft } from "./generate";
-import { add, dist, dot, edges, middle, perp, pointToSegment, rectAt } from "./geometry";
+import { add, box, dist, dot, edges, middle, perp, pointToSegment, rectAt } from "./geometry";
 import type { ExtraId, Pt } from "./types";
 
 const SIDES: WallSide[] = ["south", "west", "east", "north"];
 
-/** What is worth adding for this building; the sauna always has its own screen. */
+/** What is worth adding for this building; the sauna always has its own screen; an L house keeps its corner open (Costin, 15 Dec 2026). */
 export function recommendedExtras(modules: ModuleConfig[]): ExtraId[] {
   const p = programFor(modules);
   if (p.screen) return ["deck", "barrel"];
+  if (innerCorner(modules)) return p.seat === "lounge" ? ["deck", "barrel"] : ["deck", "pergola", "barrel"];
   return p.seat === "lounge" ? ["deck", "screen", "barrel"] : ["deck", "pergola", "screen", "barrel"];
 }
 
@@ -42,7 +44,7 @@ function outerWalls(modules: ModuleConfig[], house: Pt[][]): Wall[] {
 }
 
 /** Deck, pergola and barrel: before the planting, which then keeps clear of them. `join` = paved way to it. */
-export function placeExtras(g: Draft, modules: ModuleConfig[], join: (c: Pt, d: number, pts: Pt[]) => void) {
+export function placeExtras(g: Draft, modules: ModuleConfig[], join: (c: Pt, d: number, pts: Pt[], from?: Pt) => void) {
   const on = new Set(g.wanted);
   if (on.has("pergola") && g.seat) {
     const { c, w, d, u } = g.seat;
@@ -50,8 +52,61 @@ export function placeExtras(g: Draft, modules: ModuleConfig[], join: (c: Pt, d: 
     g.extras!.push("pergola");
   }
   const walls = outerWalls(modules, g.board.house);
-  if (on.has("deck") && placeDeck(g, walls.filter((w) => w.kind !== "door"), join)) g.extras!.push("deck");
+  if (g.deck?.corner) {
+    // a small path from the house corner to it
+    join(g.deck.c, g.deck.d, rectAt(g.deck.c, g.deck.w, g.deck.d, g.deck.u), g.deck.from);
+    g.extras!.push("deck");
+  } else if (on.has("deck") && placeDeck(g, walls.filter((w) => w.kind !== "door"), join)) g.extras!.push("deck");
   if (on.has("barrel") && placeBarrel(g, walls)) g.extras!.push("barrel");
+}
+
+/**
+ * An empty cell with the house on two touching sides: the sheltered inner
+ * corner of an L. Returns the deck there, against both walls, and the
+ * directions of its two open sides. First in grid order, so always the same.
+ */
+export function innerCorner(modules: ModuleConfig[], size = D.cornerDeck): { pts: Pt[]; open: [Pt, Pt] } | null {
+  const has = new Set(modules.map((m) => cellKey(m.row, m.col)));
+  const cells = [...new Set(modules.flatMap((m) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([r, c]) => `${m.row + r},${m.col + c}`)))]
+    .filter((k) => !has.has(k)).map((k) => k.split(",").map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  for (const [r, c] of cells) {
+    const n = has.has(cellKey(r - 1, c)), s = has.has(cellKey(r + 1, c)), w = has.has(cellKey(r, c - 1)), e = has.has(cellKey(r, c + 1));
+    if (n === s || w === e) continue; // a gap between two wings or a single neighbour: no corner
+    const { x, z } = moduleOrigin(r, c), face = MODULE_OUTER_M - GRID_PITCH_M + 0.02;
+    const x0 = w ? x + face : x + GRID_PITCH_M - 0.02 - size, z0 = n ? z + face : z + GRID_PITCH_M - 0.02 - size;
+    return { pts: box(x0, z0, x0 + size, z0 + size), open: [OUT[w ? "east" : "west"], OUT[n ? "south" : "north"]] };
+  }
+  return null;
+}
+
+/**
+ * 15 Dec 2026 (Costin): the second deck in front of the inner corner, a few
+ * steps out into the garden, with a table for six and a small path to it.
+ * Placed right after the landings, so gate and paths go round it. No room
+ * (a door's landing, the plot edge) = the deck goes against a wall as before.
+ */
+export function placeCornerDeck(g: Draft, modules: ModuleConfig[]) {
+  const corner = innerCorner(modules);
+  if (!corner) return;
+  const size = D.cornerDeck, [oa, ob] = corner.open;
+  for (const k of [1, 0.75, 0.5]) {
+    const step = D.cornerDeckOut * k, pts = corner.pts.map((p) => add(add(p, oa, step), ob, step));
+    if (!g.board.free({ pts, r: 0 }, 1, { module: 0.8, landing: 0.5 })) continue;
+    const c = middle(pts);
+    g.areas.push({ kind: "deck", pts });
+    g.board.add("deck", { pts, r: 0 }); // paths go round it
+    g.deck = { c, w: size, d: size, u: [1, 0], wall: ob, corner: true, from: middle(corner.pts) };
+    furnishDeck(g, c);
+    return;
+  }
+}
+
+function furnishDeck(g: Draft, c: Pt) {
+  const table = { l: 1.8, d: 0.9 }, at = c;
+  g.items.push({ kind: "table", at, w: table.l, d: table.d, h: 0.74, rot: 0 });
+  for (const i of [-1, 0, 1]) for (const s of [1, -1]) {
+    g.items.push({ kind: "chair", at: [at[0] + (i * table.l) / 3, at[1] + s * (table.d / 2 + 0.2)], w: 0.45, d: 0.45, h: 0.8, rot: s > 0 ? 0 : Math.PI });
+  }
 }
 
 /** Against a wall without a door, sunny side and window first. */
@@ -95,7 +150,8 @@ function placeBarrel(g: Draft, walls: Wall[]): boolean {
  */
 export function extraScreen(g: Draft) {
   if (!g.wanted.includes("screen") || g.program.screen) return;
-  const spots = [g.barriers.some((b) => b.kind === "screen") ? null : g.seat, g.deck, g.seat];
+  // the deck in the garden stays open all round (Costin, 15 Dec 2026)
+  const spots = [g.barriers.some((b) => b.kind === "screen") ? null : g.seat, g.deck?.corner ? null : g.deck, g.seat];
   const neighbours = edges(g.frame.plot).filter(([p, q]) => !(g.gate && pointToSegment(g.gate.at, p, q) < 1e-3));
   for (const s of spots) {
     if (!s) continue;

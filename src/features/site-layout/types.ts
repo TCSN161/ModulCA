@@ -52,7 +52,9 @@ export type PlantKind = "tree-large" | "tree-small" | "shrub";
 export interface Plant { kind: PlantKind; at: Pt; /** crown radius */ r: number; h: number }
 
 /** Straight clipped hedge or timber screen. */
-export interface Barrier { kind: "hedge" | "screen"; a: Pt; b: Pt; width: number; h: number }
+export interface Barrier {
+  kind: "hedge" | "screen"; a: Pt; b: Pt; width: number; h: number;
+}
 
 export type ItemKind = "table" | "chair" | "lounger" | "bench" | "sandpit" | "swing" | "light" | "step" | "pergola" | "barrel";
 /** Furniture: w along local x, d along local z, turned by `rot` (radians, y up, as Three.js). */
@@ -73,4 +75,6 @@ export interface SiteLayout {
   unreached: number;
   /** 5.39: recommended elements that found a place; missing = none were asked for. */
   extras?: ExtraId[];
+  /** The second deck sits in front of the inner corner of an L house, with a dining table. */
+  cornerDeck?: boolean;
 }

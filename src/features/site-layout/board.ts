@@ -3,7 +3,7 @@ import { MODULE_OUTER_M, moduleOrigin } from "@/features/design/sharedWalls";
 import { box, dist, gap, insetIn, middle, type Blob } from "./geometry";
 import type { Path, Pt } from "./types";
 
-export type Tag = "module" | "landing" | "path" | "parking" | "seat" | "bed" | "play" | "barrier" | "tree" | "shrub" | "light";
+export type Tag = "module" | "landing" | "path" | "parking" | "seat" | "deck" | "bed" | "play" | "barrier" | "tree" | "shrub" | "light";
 /** Free space asked per tag, m; a missing tag = must not overlap; null = may overlap. */
 export type Clear = Partial<Record<Tag, number | null>>;
 
