@@ -43,6 +43,7 @@ export const DIMS = {
   deckW: dim(2.8, OWN + " (one module wall, 3.00, less a margin)"), deckD: dim(2.4, OWN + " (≥ 2.10 of Neufert p. 155)"),
   deckMinW: dim(2.1, "Neufert p. 155: smallest side of an open-air area, 2.10"), deckMinD: dim(1.8, OWN + " (bench, small table and a way past)"),
   pergolaH: dim(2.3, OWN + " (head room, below the 2.50 of the low module)"), pergolaSlat: dim(0.4, OWN),
+  cornerDeck: dim(3.3, OWN + " (table for six, 1.80 × 0.90, with chairs and a way round)"), slat: dim(0.045, OWN), cornerScreen: dim(1.6, OWN + " (half the deck side: the table stays in view)"), slatGap: dim(0.065, OWN + " (one sees through)"),
   barrel: dim(0.6, OWN + " (garden barrel of about 200 l)"), barrelH: dim(0.9, OWN),
   wallClear: dim(0.3, OWN + " (path edge to a wall it runs along)"),
   /** How far from the house the garden is arranged on a large plot. */

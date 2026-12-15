@@ -55,6 +55,15 @@ export function gardenModel(g: SiteLayout): Garden3DModel {
     if (b.kind === "hedge") {
       const n = Math.max(1, Math.round(dist(b.a, b.b) / 1.1));
       for (let i = 0; i < n; i++) bar(lerp(b.a, b.b, i / n), lerp(b.a, b.b, (i + 1) / n), 0, b.h * (0.97 + 0.05 * noise(i, b.a[0])), b.width * (0.94 + 0.1 * noise(i, b.a[1])), shade(C.hedge, 0.12 * noise(i, 4)));
+    } else if (b.slats) {
+      // vertical slats on two rails: one sees the garden through it
+      const l = dist(b.a, b.b), n = Math.floor((l - 0.1) / (D.slat + D.slatGap)), t = unit(sub(b.b, b.a));
+      for (const y of [0.12, b.h - 0.16]) bar(b.a, b.b, y, 0.05, 0.04, C.timber);
+      for (let i = 0; i <= n; i++) {
+        const c = lerp(b.a, b.b, (0.05 + (i * (l - 0.1)) / n) / l);
+        bar(add(c, t, -D.slat / 2), add(c, t, D.slat / 2), 0.04, b.h - 0.04, 0.03, shade(C.timber, 0.1 + 0.08 * noise(i, 3)));
+      }
+      for (const c of [b.a, b.b]) bar(add(c, t, -0.04), add(c, t, 0.04), 0, b.h, 0.08, C.timber);
     } else {
       const n = 11, t = unit(sub(b.b, b.a));
       for (let i = 0; i < n; i++) bar(b.a, b.b, 0.08 + (i * (b.h - 0.08)) / n, (b.h / n) * 0.72, 0.03, shade(C.timber, 0.16));

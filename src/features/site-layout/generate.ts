@@ -13,7 +13,7 @@ import type { ModuleConfig } from "@/features/design/store";
 import { Board, type Clear } from "./board";
 import { D } from "./dims";
 import { exitsOf, outFrom, programFor, type Program } from "./exits";
-import { extraScreen, placeExtras } from "./extras";
+import { extraScreen, placeCornerDeck, placeExtras } from "./extras";
 import { furnish } from "./furnish";
 import { add, bounds, dist, dot, edges, lerp, perp, rectAt, signedArea, sub, unit } from "./geometry";
 import { plantGarden } from "./planting";
@@ -40,7 +40,7 @@ export interface Draft extends SiteLayout {
   seat: { c: Pt; w: number; d: number; u: Pt } | null;
   /** 5.39: elements asked for; the second deck once it is placed. */
   wanted: ExtraId[];
-  deck: { c: Pt; w: number; d: number; u: Pt; wall: Pt } | null;
+  deck: { c: Pt; w: number; d: number; u: Pt; wall: Pt; corner?: boolean; open?: Pt[] } | null;
 }
 
 /** Edge margin of a path, m. */
@@ -59,6 +59,8 @@ export function generateSite({ modules, polygon, rotationDeg }: SiteInput, style
     gardenExit: null, seat: null, wanted, deck: null, ...(wanted.length ? { extras: [] } : {}),
   };
   const landed = placeLandings(draft);
+  // before the gate and the paths, so they go round it
+  if (wanted.includes("deck")) placeCornerDeck(draft, modules);
   draft.gardenExit = landed.find((e) => e.kind === "terrace") ?? landed.find((e) => e.moduleType === "living") ?? landed.find((e) => e.kind === "open") ?? landed[0] ?? null;
   placeGate(draft, landed[0] ?? null);
   if (program.parking) placeParking(draft);
@@ -70,7 +72,7 @@ export function generateSite({ modules, polygon, rotationDeg }: SiteInput, style
   furnish(draft);
   const { board: _b, program: _p, south: _s, houseAt: _h, gardenExit: _g, seat: _c, wanted: _w, deck: _d, ...layout } = draft;
   void [_b, _p, _s, _h, _g, _c, _w, _d];
-  return layout;
+  return draft.deck?.corner ? { ...layout, cornerDeck: true } : layout;
 }
 
 /** A paved square outside every exit; exits without room for one are dropped. */

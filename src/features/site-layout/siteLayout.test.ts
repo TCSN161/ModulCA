@@ -29,6 +29,9 @@ const DESIGNS: Record<string, ModuleConfig[]> = {
   "house 9 + terrace": house(9, true), "house 6": house(6, false),
   sauna: annex("sauna"), "office + terrace": annex("garden-office", "terrace"), kitchen: annex("summer-kitchen"),
   studio: annex("artist-studio"), gazebo: annex("gazebo"), "lounge 2": annex("garden-lounge", "garden-lounge"), workshop: annex("workshop"),
+  // house of the L render series: no door into its inner corner
+  "house L": withDefaultWalls([["kitchen", 0, 0], ["living", 0, 1], ["bedroom", 0, 2], ["bathroom", 1, 2], ["gazebo", 1, 1]].map(([moduleType, row, col]) => ({ row: row as number, col: col as number, moduleType: moduleType as string })))
+    .map((m) => (m.moduleType === "kitchen" ? { ...m, wallConfigs: { ...m.wallConfigs, south: "window" as const } } : m)),
 };
 const PLOTS: Record<string, { polygon: { lat: number; lng: number }[]; rotationDeg: number }> = {
   none: { polygon: [], rotationDeg: 0 },
@@ -126,6 +129,37 @@ describe("recommended elements (5.39)", () => {
         expect([...g.extras!].sort(), `${name} ${style}`).toEqual([...want].sort());
       }
     }
+  });
+  it("L house: the second deck fills the sheltered inner corner, with a table for six and a slatted screen (Costin, 15 Dec 2026)", () => {
+    for (const style of GARDEN_STYLES) for (const [p, site] of Object.entries(PLOTS)) {
+      const g = generateSite({ modules: DESIGNS["house L"], ...site }, style, EXTRA_IDS)!, name = `${style} ${p}`;
+      // turned plots can put the way down from the terrace into the corner: then the deck goes against a wall
+      if (p === "none" || p === "30 × 40") expect(g.cornerDeck, name).toBe(true);
+      if (!g.cornerDeck) continue;
+      const deck = g.areas.find((a) => a.kind === "deck")!, xs = deck.pts.map((q) => q[0]), zs = deck.pts.map((q) => q[1]);
+      // corner cell row 1, col 0: against the kitchen (north) and the gazebo (east)
+      const kitchen = moduleOrigin(0, 0), gazebo = moduleOrigin(1, 1);
+      expect(Math.min(...zs) - (kitchen.z + 3), name).toBeCloseTo(0.02);
+      expect(gazebo.x - Math.max(...xs), name).toBeCloseTo(0.02);
+      const inside = (q: Pt) => q[0] > Math.min(...xs) && q[0] < Math.max(...xs) && q[1] > Math.min(...zs) && q[1] < Math.max(...zs);
+      expect(g.items.filter((i) => i.kind === "chair" && inside(i.at)), name).toHaveLength(6);
+      expect(g.items.filter((i) => i.kind === "table" && inside(i.at) && i.h > 0.7), name).toHaveLength(1);
+      const slats = g.barriers.filter((b) => b.slats);
+      expect(slats, name).toHaveLength(1);
+      // on an open side of the deck, along its edge
+      for (const q of [slats[0].a, slats[0].b]) expect(inside(q) || xs.some((x) => Math.abs(q[0] - x) < 0.1) || zs.some((z) => Math.abs(q[1] - z) < 0.1), name).toBe(true);
+    }
+  });
+  it("a door into the corner keeps its landing: the deck goes against a wall as before", () => {
+    const modules = DESIGNS["house L"].map((m) => (m.moduleType === "kitchen" ? { ...m, wallConfigs: { ...m.wallConfigs, south: "door" as const } } : m));
+    const g = generateSite({ modules, ...PLOTS.none }, "natural", EXTRA_IDS)!;
+    expect(g.cornerDeck).toBeUndefined();
+    expect(g.extras).toContain("deck");
+  });
+  it("no inner corner, no corner deck: a straight row keeps the deck against a wall", () => {
+    const g = generateSite({ modules: DESIGNS["office + terrace"], ...PLOTS.none }, "natural", EXTRA_IDS)!;
+    expect(g.cornerDeck).toBeUndefined();
+    expect(g.barriers.some((b) => b.slats)).toBe(false);
   });
   it("each element can be left out", () => {
     for (const e of EXTRA_IDS) {

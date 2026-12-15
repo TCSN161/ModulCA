@@ -246,13 +246,14 @@ function treeRow(g: Draft, kind: PlantKind, n: number) {
 }
 
 function shrubsOnBeds(g: Draft) {
+  const decks = g.areas.filter((a) => a.kind === "deck");
   g.areas.filter((a) => a.kind === "bed").forEach((a, bi) => {
     const b = bounds(a.pts), step = g.style === "natural" ? 0.75 : 0.65;
     for (let x = b.x0 + 0.32, i = 0; x <= b.x1 - 0.2; x += step, i++) for (let z = b.z0 + 0.32, j = 0; z <= b.z1 - 0.2; z += step, j++) {
       // natural islands: loose, different sizes; the clipped styles: an even row
       const loose = g.style === "natural" ? 0.5 : 0;
       const at: Pt = [x + loose * (noise(bi, i, j, 1) - 0.5) + loose * 0.7 * (j % 2), z + loose * (noise(bi, i, j, 2) - 0.5)];
-      if (!inside(at, a.pts)) continue;
+      if (!inside(at, a.pts) || decks.some((d) => inside(at, d.pts))) continue;
       const k = g.style !== "natural" ? 0.62 : 0.45 + 0.6 * noise(bi, i, j) ** 2;
       g.plants.push({ kind: "shrub", at, r: 0.5 * k, h: 0.8 * k });
     }
