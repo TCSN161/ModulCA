@@ -168,8 +168,8 @@ const ENGINES: Record<string, EngineEntry> = {
   /* ── NEW engines (April 2026) ── */
   gemini: {
     fn: geminiEngine,
-    info: { id: "gemini", label: "Google Imagen 3", description: "Free 500/day FOREVER. Best for architecture.", speed: "fast" },
-    estimatedCostUsd: 0,
+    info: { id: "gemini", label: "Google Nano Banana", description: "Paid (≈$0.05/img). Explicit choice + allow-listed users only (engines/geminiBudget.ts).", speed: "medium" },
+    estimatedCostUsd: 0.05,
   },
   // Disabled until API keys are configured:
   // novita:    needs NOVITA_API_KEY    ($0.0015/img)

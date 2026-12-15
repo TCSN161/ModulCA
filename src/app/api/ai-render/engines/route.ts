@@ -48,9 +48,9 @@ const ENGINE_LIST: EngineInfo[] = [
   },
   {
     id: "gemini",
-    label: "Google Imagen 3",
-    description: "Free 500/day. Best for architecture.",
-    speed: "fast",
+    label: "Google Nano Banana",
+    description: "Paid (~$0.05/img). Keeps the 3D view. Limited access.",
+    speed: "medium",
   },
   {
     id: "novita",

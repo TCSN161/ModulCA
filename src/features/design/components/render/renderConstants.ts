@@ -17,7 +17,9 @@ export type AiEngine =
   // Ultra-cheap
   | "prodia"
   // Image → Image with structure (3.06 / 3.07)
-  | "cloudflare-klein" | "replicate-depth" | "stability-structure";
+  | "cloudflare-klein" | "replicate-depth" | "stability-structure"
+  // Paid, allow-listed users only (server guard: engines/geminiBudget.ts)
+  | "gemini";
 
 export type EngineCapability = "text2img" | "img2img";
 export type EngineTier = "free" | "low-cost" | "mid" | "premium";
@@ -39,6 +41,7 @@ export const AI_ENGINES: Record<AiEngine, EngineMetadata> = {
   "cloudflare-klein":    { label: "FLUX.2 klein (Cloudflare)", description: "Free, keeps the 3D view; default for Image → Image", speed: "Fast", capabilities: ["img2img"], costPerImage: 0, tier: "free", freeQuota: "CF daily pool", euCompliant: true },
   "replicate-depth":     { label: "FLUX Depth (Replicate)", description: "Uses the depth map of your 3D view; only when funded", speed: "Medium", capabilities: ["img2img"], costPerImage: 0.025, tier: "mid", freeQuota: "Paid", euCompliant: false },
   "stability-structure": { label: "Stability Structure", description: "Keeps the structure of the 3D view; only when funded", speed: "Medium", capabilities: ["img2img"], costPerImage: 0.05, tier: "premium", freeQuota: "Paid", euCompliant: false },
+  gemini:      { label: "Nano Banana (Google)", description: "Paid, keeps the 3D view; limited access (others fall back to Auto)", speed: "Medium", capabilities: ["text2img", "img2img"], costPerImage: 0.05, tier: "premium", freeQuota: "Paid", euCompliant: false },
   // ── Free ──
   together:    { label: "Together.ai FLUX",  description: "Free 3 months, FLUX Schnell + Kontext img2img", speed: "Fast", capabilities: ["text2img", "img2img"], costPerImage: 0, tier: "free", freeQuota: "Free 3 months", euCompliant: false },
   cloudflare:  { label: "Cloudflare AI",     description: "Free forever (10K/day), EU regions, FLUX", speed: "Fast", capabilities: ["text2img"], costPerImage: 0, tier: "free", freeQuota: "10K neurons/day forever", euCompliant: true },

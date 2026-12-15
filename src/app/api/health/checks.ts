@@ -126,7 +126,7 @@ export const IMAGE_ENGINES: { id: string; requires: string[]; recommended?: stri
   { id: "ai-horde", requires: [], free: true },
   { id: "cloudflare", requires: ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], free: true },
   { id: "cloudflare-klein", requires: ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], free: true },
-  { id: "gemini", requires: ["GEMINI_API_KEY"], free: true },
+  { id: "gemini", requires: ["GEMINI_IMAGE_API_KEY"], free: false },
   { id: "together", requires: ["TOGETHER_API_KEY"], free: true },
   { id: "huggingface", requires: ["HUGGINGFACE_API_TOKEN"], free: true },
   { id: "fal", requires: ["FAL_API_KEY"], free: false },

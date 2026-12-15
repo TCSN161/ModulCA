@@ -82,11 +82,11 @@ export default function EngineComparisonPage() {
   }, []);
 
   const freeEngineIds = [
-    "pollinations", "ai-horde", "cloudflare", "gemini", "together", "huggingface",
+    "pollinations", "ai-horde", "cloudflare", "together", "huggingface",
   ];
   const paidEngineIds = [
     "fal", "fireworks", "segmind", "deepinfra", "replicate", "leonardo",
-    "blackforest", "stability", "openai", "novita", "wavespeed", "runway", "prodia",
+    "blackforest", "stability", "openai", "novita", "wavespeed", "runway", "prodia", "gemini",
   ];
   const allEngineIds = [...freeEngineIds, ...paidEngineIds];
 
