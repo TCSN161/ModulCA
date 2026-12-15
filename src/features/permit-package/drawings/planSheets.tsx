@@ -11,6 +11,8 @@ import { SUNK_PLAN } from "../sunkBase";
 import { bandLinesRo, INSULATION_RO, ROOF_FALL_PCT, ROOF_FORM_RO, roofBandsFit } from "./layers";
 import { FloorPlanSheet } from "./planFloor";
 import { AREA, Caption, DimH, DimV, FS, Hatch, LW, Note } from "./svgKit";
+import { hasOpenModules } from "./openModules";
+import { OpenRoofSheet } from "./roofOpen";
 
 export interface SheetProps { modules: ModuleConfig[]; project: ProjectData; denom: number; /** 5.31: P3 notes on A-02. */ level?: PackageLevel }
 
@@ -160,6 +162,7 @@ export function FoundationSheet({ modules, project, denom, level }: SheetProps) 
 
 /** A-06: flat roof, 1,5–2 % fall to a gutter on the north edge, 1–2 downpipes (A2, A5). */
 export function RoofSheet({ modules, project, denom }: SheetProps) {
+  if (hasOpenModules(modules)) return <OpenRoofSheet modules={modules} project={project} denom={denom} />; // 1.08: gazebos / terraces
   const { W, H, ox, oy } = footprint(modules, denom);
   const p = (m: number) => paper(m, denom);
   const t = p(0.05);
