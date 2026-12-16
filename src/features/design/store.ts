@@ -77,6 +77,8 @@ export interface SavedRender {
   imageUrl: string;
   /** Object path in the private `project-renders` bucket (migration 015) */
   storagePath?: string;
+  /** Full-size copy (original resolution) in the same bucket; storagePath is the ≤1024 px preview */
+  fullPath?: string;
   /** In memory only: expiry (ms epoch) of a signed `imageUrl` */
   urlExpiresAt?: number;
   label: string;

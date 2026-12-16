@@ -21,11 +21,15 @@ const { mockSaveProject } = vi.hoisted(() => ({ mockSaveProject: vi.fn() }));
 vi.mock("@/features/auth/projectService", () => ({
   saveProject: (...args: unknown[]) => mockSaveProject(...args),
 }));
-vi.mock("./components/render/renderImage", () => ({ toJpegDataUrl: vi.fn(async (s: string) => s) }));
+const { fullImage } = vi.hoisted(() => ({ fullImage: { value: "data:image/jpeg;base64,RlVMTA==" as string | null } }));
+vi.mock("./components/render/renderImage", () => ({
+  toJpegDataUrl: vi.fn(async (s: string) => s),
+  toFullJpegDataUrl: vi.fn(async () => fullImage.value),
+}));
 
 import { useDesignStore, type SavedRender } from "./store";
 import { useAuthStore } from "@/features/auth/store";
-import { migrateInlineRenders, ensureRenderUrls, deleteSavedRender, _resetRenderSync, isCloudProjectId } from "./renderSync";
+import { migrateInlineRenders, ensureRenderUrls, deleteSavedRender, _resetRenderSync, isCloudProjectId, fullRenderUrl } from "./renderSync";
 import { persistSavedRender } from "./renderPersistence";
 import { saveActiveProject } from "./projectSnapshot";
 import { _resetRenderStorageFlag } from "./renderStorage";
@@ -60,6 +64,7 @@ beforeEach(() => {
     error: null,
   }));
   storageApi.remove.mockReset().mockResolvedValue({ data: [], error: null });
+  fullImage.value = "data:image/jpeg;base64,RlVMTA==";
   mockSaveProject.mockReset().mockResolvedValue({ ok: true, value: { id: PID, name: "Casa" } });
 });
 
@@ -83,6 +88,34 @@ describe("new render (signed in)", () => {
     // localStorage has no image bytes either; the in-memory copy still shows the image
     expect(localStorage.getItem("modulca-design:demo")).not.toContain("base64");
     expect(useDesignStore.getState().savedRenders[0].imageUrl).toBe(DATA);
+  });
+
+  it("also keeps the full-size original next to the preview (16 Dec 2026)", async () => {
+    await persistSavedRender(render("r1"), PID);
+    expect(storageApi.upload.mock.calls.map((c) => c[0])).toEqual([`${UID}/${PID}/r1.jpg`, `${UID}/${PID}/r1-full.jpg`]);
+    const row = mockSaveProject.mock.calls[0][1].data.savedRenders as SavedRender[];
+    expect(row[0]).toMatchObject({ storagePath: `${UID}/${PID}/r1.jpg`, fullPath: `${UID}/${PID}/r1-full.jpg` });
+    expect(JSON.stringify(mockSaveProject.mock.calls[0][1].data)).not.toContain("base64");
+  });
+
+  it("still saves the preview when the full-size copy can't be made", async () => {
+    fullImage.value = null;
+    const res = await persistSavedRender(render("r1"), PID);
+    expect(res).toEqual({ ok: true, cloud: true });
+    expect(storageApi.upload).toHaveBeenCalledTimes(1);
+    const row = mockSaveProject.mock.calls[0][1].data.savedRenders as SavedRender[];
+    expect(row[0].storagePath).toBe(`${UID}/${PID}/r1.jpg`);
+    expect(row[0].fullPath).toBeUndefined();
+  });
+
+  it("still saves the preview when the full-size upload fails", async () => {
+    storageApi.upload
+      .mockResolvedValueOnce({ data: {}, error: null })
+      .mockResolvedValueOnce({ data: null, error: { message: "The object exceeded the maximum allowed size" } });
+    await persistSavedRender(render("r1"), PID);
+    const row = mockSaveProject.mock.calls[0][1].data.savedRenders as SavedRender[];
+    expect(row[0].storagePath).toBe(`${UID}/${PID}/r1.jpg`);
+    expect(row[0].fullPath).toBeUndefined();
   });
 
   it("falls back to inline base64 when the bucket is missing (SQL not applied)", async () => {
@@ -148,9 +181,34 @@ describe("deleteSavedRender", () => {
     expect(storageApi.remove).toHaveBeenCalledWith([`${UID}/${PID}/r1.jpg`]);
   });
 
+  it("removes the full-size copy too", async () => {
+    useDesignStore.setState({
+      savedRenders: [render("r1", { storagePath: `${UID}/${PID}/r1.jpg`, fullPath: `${UID}/${PID}/r1-full.jpg` })],
+    });
+    await deleteSavedRender("r1");
+    expect(storageApi.remove).toHaveBeenCalledWith([`${UID}/${PID}/r1.jpg`, `${UID}/${PID}/r1-full.jpg`]);
+  });
+
   it("never deletes outside the user's folder", async () => {
     useDesignStore.setState({ savedRenders: [render("r1", { storagePath: `someone-else/${PID}/r1.jpg` })] });
     await deleteSavedRender("r1");
     expect(storageApi.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe("fullRenderUrl (download full size)", () => {
+  it("signs the full-size copy when there is one", async () => {
+    const url = await fullRenderUrl(render("r1", { imageUrl: "https://sb/sign/small", storagePath: `${UID}/${PID}/r1.jpg`, fullPath: `${UID}/${PID}/r1-full.jpg` }));
+    expect(url).toBe(`https://sb/sign/${UID}/${PID}/r1-full.jpg`);
+  });
+
+  it("falls back to the preview for older renders", async () => {
+    const url = await fullRenderUrl(render("r1", { imageUrl: "", storagePath: `${UID}/${PID}/r1.jpg` }));
+    expect(url).toBe(`https://sb/sign/${UID}/${PID}/r1.jpg`);
+  });
+
+  it("uses the inline image in demo mode", async () => {
+    state.demo = true;
+    expect(await fullRenderUrl(render("r1"))).toBe(DATA);
   });
 });

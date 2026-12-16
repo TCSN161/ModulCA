@@ -5,7 +5,10 @@ vi.mock("@/features/auth/projectService", () => ({
   saveProject: (...args: unknown[]) => mockSaveProject(...args),
 }));
 
-vi.mock("./components/render/renderImage", () => ({ toJpegDataUrl: vi.fn(async (s: string) => s) }));
+vi.mock("./components/render/renderImage", () => ({
+  toJpegDataUrl: vi.fn(async (s: string) => s),
+  toFullJpegDataUrl: vi.fn(async (s: string) => s),
+}));
 
 import { useDesignStore, type SavedRender } from "./store";
 import { useAuthStore } from "@/features/auth/store";
