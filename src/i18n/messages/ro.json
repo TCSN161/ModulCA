@@ -2535,6 +2535,9 @@
   "ui": {
     "with-garden": "Cu grădina",
     "save-image": "Salvează imaginea",
+    "download": "Descarcă",
+    "download-full-size": "Descarcă la mărime completă",
+    "download-failed-try-again": "Nu s-a descărcat, încearcă din nou",
     "upscale-hd": "Mărește rezoluția (HD)",
     "remove-background": "Scoate fundalul",
     "upscale-failed": "Mărirea nu a reușit.",

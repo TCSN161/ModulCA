@@ -2535,6 +2535,9 @@
   "ui": {
     "with-garden": "Met tuin",
     "save-image": "Afbeelding opslaan",
+    "download": "Downloaden",
+    "download-full-size": "Download op volledige grootte",
+    "download-failed-try-again": "Downloaden mislukt, probeer opnieuw",
     "upscale-hd": "Hogere resolutie (HD)",
     "remove-background": "Achtergrond verwijderen",
     "upscale-failed": "Vergroten is mislukt.",

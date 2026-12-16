@@ -26,7 +26,7 @@ import { saveActiveProject, getActiveProject } from "./projectSnapshot";
 import { useAuthStore } from "@/features/auth/store";
 import { getTierConfig } from "@/features/auth/types";
 import { toJpegDataUrl } from "./components/render/renderImage";
-import { uploadRenderImage } from "./renderSync";
+import { uploadFullRenderImage, uploadRenderImage } from "./renderSync";
 
 export { deleteSavedRender } from "./renderSync";
 
@@ -69,6 +69,8 @@ export async function persistSavedRender(
   // Falls back to the inline data URI when Storage can't be used.
   let stored: SavedRender = { ...render, imageUrl };
   if (cloud) stored = await uploadRenderImage(stored, userId as string, projectId);
+  // 16 Dec 2026: also keep the original resolution, so a paid image is never only in browser memory.
+  if (cloud && stored.storagePath) stored = await uploadFullRenderImage(render.imageUrl, stored, userId as string, projectId);
 
   const design = useDesignStore.getState();
   design.addSavedRender(stored);

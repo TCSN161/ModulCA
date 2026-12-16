@@ -38,6 +38,7 @@ import { isOutdoor } from "../../houseWalls";
 import type { SceneCapture } from "./ViewportRig";
 import { useAuthStore } from "@/features/auth/store";
 import PublishButton from "@/features/gallery/components/PublishButton";
+import SavedRenderDownload from "./SavedRenderDownload";
 import { getTierConfig } from "@/features/auth/types";
 import { useProjectId } from "@/shared/hooks/useProjectId";
 import { useLandDesignSync } from "@/features/design/hooks/useLandDesignSync";
@@ -821,6 +822,7 @@ export default function RenderPage() {
                       <button type="button" onClick={() => setShownSavedId(null)} className="absolute right-3 top-3 rounded-full bg-black/50 px-3 py-1 text-xs text-white">
                         ✕ 3D
                       </button>
+                      <SavedRenderDownload render={shownSaved} className="absolute bottom-3 right-3" />
                     </div>
                   )}
                   {/* AI generated image (from blob URL) */}

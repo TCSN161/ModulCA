@@ -76,6 +76,41 @@ export function toJpegDataUrl(
   return reencode(src, maxSide, "image/jpeg", quality);
 }
 
+/** Largest file the `project-renders` bucket takes is 2 MB (migration 015): stay under it. */
+export const FULL_RENDER_MAX_BYTES = 1_900_000;
+
+/** Bytes of a base64 data URI. */
+export function dataUrlBytes(dataUrl: string): number {
+  const i = dataUrl.indexOf(",");
+  const b64 = i >= 0 ? dataUrl.slice(i + 1) : dataUrl;
+  return Math.floor((b64.length * 3) / 4) - (b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0);
+}
+
+/** Size / quality steps for the full-size copy: original size first, smaller only if needed. */
+const FULL_STEPS: Array<[number, number]> = [
+  [4096, 0.92],
+  [4096, 0.85],
+  [4096, 0.78],
+  [3072, 0.82],
+  [2560, 0.8],
+  [2048, 0.8],
+];
+
+/**
+ * Full-size copy of a paid AI image, kept next to the small preview (16 Dec
+ * 2026: a 2752×1536 Gemini image was lost because only the 1024 px copy was
+ * kept). JPEG at the original size when it fits FULL_RENDER_MAX_BYTES, else
+ * the largest step that fits. null when no canvas (tests) or nothing fits.
+ */
+export async function toFullJpegDataUrl(src: string, maxBytes = FULL_RENDER_MAX_BYTES): Promise<string | null> {
+  for (const [side, quality] of FULL_STEPS) {
+    const out = await reencode(src, side, "image/jpeg", quality);
+    if (!out.startsWith("data:image/jpeg")) return null;
+    if (dataUrlBytes(out) <= maxBytes) return out;
+  }
+  return null;
+}
+
 /**
  * Same, as PNG: the depth control map (3.07 contract: PNG, same size as the
  * base image). Both come from the same canvas and pass through fitWithin()

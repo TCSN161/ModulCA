@@ -5,6 +5,8 @@
  * See renderStorage.ts for the format and the bucket rules.
  *
  *  - uploadRenderImage: new render → Storage, gets `storagePath`
+ *  - uploadFullRenderImage: the same render at full size → `fullPath`
+ *  - fullRenderUrl: link to the largest copy, for "Download full size"
  *  - migrateInlineRenders: lazy move of old data-URI renders, run before each cloud save
  *  - ensureRenderUrls: fills signed URLs for stored renders (auto, on store change)
  *  - deleteSavedRender: removes a render and its object (best effort)
@@ -15,6 +17,7 @@
 import { useDesignStore, type SavedRender } from "./store";
 import { useAuthStore } from "@/features/auth/store";
 import { getSupabase } from "@/shared/lib/supabase";
+import { toFullJpegDataUrl } from "./components/render/renderImage";
 import {
   buildRenderPath,
   extForDataUrl,
@@ -66,6 +69,40 @@ export async function uploadRenderImage(render: SavedRender, userId: string, pro
   }
   const res = await uploadRenderDataUrl(sb, path, render.imageUrl);
   return res.ok ? { ...render, storagePath: path } : render;
+}
+
+/**
+ * Keep the original resolution too (next to the ≤1024 px preview), as
+ * `{renderId}-full.jpg`. Only for a render already in Storage. Best effort:
+ * on any failure the render is returned unchanged.
+ */
+export async function uploadFullRenderImage(
+  sourceUrl: string,
+  render: SavedRender,
+  userId: string,
+  projectId: string,
+): Promise<SavedRender> {
+  const sb = storageClient();
+  if (!sb || !render.storagePath || !userId || !isCloudProjectId(projectId) || !sourceUrl) return render;
+  try {
+    const full = await toFullJpegDataUrl(sourceUrl);
+    if (!full) return render;
+    const path = buildRenderPath(userId, projectId, `${render.id}-full`, "jpg");
+    const res = await uploadRenderDataUrl(sb, path, full);
+    return res.ok ? { ...render, fullPath: path } : render;
+  } catch {
+    return render;
+  }
+}
+
+/** A link to the largest stored copy of a render (full size, else the preview). */
+export async function fullRenderUrl(render: SavedRender): Promise<string | null> {
+  const path = render.fullPath || render.storagePath;
+  const fallback = render.imageUrl || null;
+  const sb = getSupabase();
+  if (!path || !sb) return fallback;
+  const urls = await signRenderPaths(sb, [path]);
+  return urls.get(path) ?? fallback;
 }
 
 /**
@@ -143,10 +180,13 @@ export async function deleteSavedRender(id: string): Promise<void> {
   } catch {
     return;
   }
-  const path = render.storagePath as string;
   // Another render (e.g. a copied project) may still point to the same object.
-  const stillUsed = useDesignStore.getState().savedRenders.some((r) => r.storagePath === path);
-  if (path.startsWith(ownPrefix) && !stillUsed) await removeRenderObjects(sb, [path]);
+  const others = useDesignStore.getState().savedRenders;
+  const paths = [render.storagePath, render.fullPath].filter(
+    (p): p is string =>
+      !!p && p.startsWith(ownPrefix) && !others.some((r) => r.storagePath === p || r.fullPath === p),
+  );
+  if (paths.length > 0) await removeRenderObjects(sb, paths);
 }
 
 /* ── Auto: sign stored renders whenever the list changes ──────────── */
