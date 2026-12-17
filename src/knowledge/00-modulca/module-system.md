@@ -5,7 +5,7 @@ category: "modulca"
 tags: ["modulca", "module", "3x3", "grid", "system", "configurations"]
 sources: ["ModulCA Technical Specification"]
 difficulty: "beginner"
-lastUpdated: "2026-04-11"
+lastUpdated: "2026-12-17"
 proOnly: false
 relatedArticles: ["modulca-13-steps", "modulca-platform", "modular-principles"]
 ---
@@ -21,11 +21,11 @@ Every ModulCA home is built from standardized 3.00 × 3.00m modules. This simple
 |-------------|-------|-------|
 | Exterior dimensions | 3.00 × 3.00m | Module edge to edge |
 | Gross floor area | 9.00 m² | Per module |
-| Exterior wall thickness | 0.15m (150mm) | Each side |
+| Exterior wall thickness | 0.25m (250mm) | Each side, as drawn in the app; real build-ups 0.20–0.30m depending on the finish level |
 | Interior wall thickness | 0.10m (100mm) | Between different rooms |
-| Usable interior area | ~5.76 m² (single module) | After exterior walls |
+| Clear interior (single module) | 2.50 × 2.50m ≈ 6.25 m² | After exterior walls |
 | Shared wall (open plan) | 0mm | Wall removed between same-function modules |
-| Usable area (2 modules, shared) | ~14 m² | Shared wall removed |
+| Usable area (2 modules, shared) | 5.50 × 2.50m ≈ 14 m² | Shared wall removed |
 | Clear ceiling height | 2.70m | Interior |
 | Module weight | 2.5–4.0 tonnes | Empty, depending on structure |
 
