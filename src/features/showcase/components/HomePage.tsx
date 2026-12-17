@@ -10,6 +10,7 @@ import PlatformShots from "./PlatformShots";
 import UseCard from "./UseCard";
 import ContactSection from "./Contact";
 import Faq from "./Faq";
+import ProcessSteps from "./ProcessSteps";
 import { PriceIncludes, Steps } from "./Sections";
 
 /** 5.36: one shared wall between neighbours (2.75 m pitch): 3.00 · 5.75 × 3.00 · 5.75 × 5.75 m. */
@@ -29,6 +30,7 @@ export default function HomePage() {
 
       <main className="flex-1">
         <Hero />
+        <ProcessSteps />
 
         <section id="uses" className="scroll-mt-20 px-4 py-16 sm:py-20">
           <div className="mx-auto max-w-6xl">
