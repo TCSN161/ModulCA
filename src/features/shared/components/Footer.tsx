@@ -86,6 +86,11 @@ export default function Footer() {
                   {t("company.contact")}
                 </Link>
               </li>
+              <li>
+                <Link href="/design-offices" className="text-xs text-brand-gray hover:text-brand-charcoal transition-colors">
+                  {t("company.offices")}
+                </Link>
+              </li>
             </ul>
           </div>
 
