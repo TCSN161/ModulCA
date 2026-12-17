@@ -66,14 +66,24 @@ export interface PriceBand {
   totalEur: number;
 }
 
+/** A price over the finish levels (basic → premium) and at the standard finish, the usual choice. */
+export interface PriceRange {
+  low: number;
+  high: number;
+  typical: number;
+}
+
 export interface CalcResult {
   type: AnnexType;
   /** one band per finish level, cheapest first */
   bands: PriceBand[];
-  low: number;
-  high: number;
-  /** the finish most people choose */
-  typical: PriceBand;
+  /**
+   * Project price: design + dossier = DESIGN_FEE_PERCENTAGE of the works, the same
+   * for every route (no per-route project fee reaches client code).
+   */
+  project: PriceRange;
+  /** Execution price, orientativ: the modules from the price list. Foundation and assembly are in the builder's offer. */
+  execution: PriceRange;
   clearM2: { min: number; max: number };
   /** built (gross) area on the 2.75 m pitch, m² — what the law's 20 / 50 m² limits look at */
   grossM2: number;
@@ -103,7 +113,11 @@ export function calculate({ kind, place, modules }: CalcInputs): CalcResult {
       totalEur: s.totalEstimate,
     };
   });
-  const totals = bands.map((b) => b.totalEur);
+  const standard = bands.find((b) => b.finish === "standard") ?? bands[0];
+  const range = (pick: (b: PriceBand) => number, step: number): PriceRange => {
+    const v = bands.map(pick);
+    return { low: round(Math.min(...v), step), high: round(Math.max(...v), step), typical: round(pick(standard), step) };
+  };
   const grossM2 = computeDesignStats(mods, "standard").totalArea;
 
   const lowModule = type.lowModuleOk;
@@ -126,9 +140,8 @@ export function calculate({ kind, place, modules }: CalcInputs): CalcResult {
   return {
     type,
     bands,
-    low: round(Math.min(...totals), 100),
-    high: round(Math.max(...totals), 100),
-    typical: bands.find((b) => b.finish === "standard") ?? bands[0],
+    project: range((b) => b.designEur, 10),
+    execution: range((b) => b.modulesEur, 100),
     clearM2: { min: r1(n * CLEAR_M2_PER_MODULE.min), max: r1(n * CLEAR_M2_PER_MODULE.max) },
     grossM2,
     heightM,

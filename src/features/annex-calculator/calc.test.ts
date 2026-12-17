@@ -4,21 +4,31 @@ import { calculate, routeDocuments, eur, CALC_TYPES } from "./calc";
 import { CALC_TEXT, DURATION } from "./text";
 
 describe("annex calculator", () => {
-  it("prices from the app's price list: one module = finish price + design fee", () => {
+  it("splits the price: project = design fee, execution = modules from the price list", () => {
     const r = calculate({ kind: "summer-kitchen", place: "rural", modules: 1 });
     const basic = FINISH_LEVELS.find((f) => f.id === "basic")!.pricePerModule;
     const premium = FINISH_LEVELS.find((f) => f.id === "premium")!.pricePerModule;
-    expect(r.low).toBe(Math.round((basic * (1 + DESIGN_FEE_PERCENTAGE)) / 100) * 100);
-    expect(r.high).toBe(Math.round((premium * (1 + DESIGN_FEE_PERCENTAGE)) / 100) * 100);
-    expect(r.typical.finish).toBe("standard");
-    expect(r.low).toBeLessThan(r.typical.totalEur);
+    expect(r.execution.low).toBe(Math.round(basic / 100) * 100);
+    expect(r.execution.high).toBe(Math.round(premium / 100) * 100);
+    expect(r.project.low).toBe(Math.round((basic * DESIGN_FEE_PERCENTAGE) / 10) * 10);
+    expect(r.project.high).toBe(Math.round((premium * DESIGN_FEE_PERCENTAGE) / 10) * 10);
+    expect(r.execution.low).toBeLessThan(r.execution.typical);
+    expect(r.execution.typical).toBeLessThan(r.execution.high);
+  });
+
+  it("the project price is the same share for every route", () => {
+    for (const place of ["rural", "urban"] as const) for (const modules of [1, 3]) {
+      const r = calculate({ kind: "summer-kitchen", place, modules });
+      const std = r.bands.find((b) => b.finish === "standard")!;
+      expect(std.designEur / std.modulesEur).toBeCloseTo(DESIGN_FEE_PERCENTAGE);
+    }
   });
 
   it("more modules cost more; shared walls make the second one cheaper", () => {
     const one = calculate({ kind: "summer-kitchen", place: "rural", modules: 1 });
     const two = calculate({ kind: "summer-kitchen", place: "rural", modules: 2 });
-    expect(two.typical.totalEur).toBeGreaterThan(one.typical.totalEur);
-    expect(two.typical.totalEur).toBeLessThan(2 * one.typical.totalEur);
+    expect(two.execution.typical).toBeGreaterThan(one.execution.typical);
+    expect(two.execution.typical).toBeLessThan(2 * one.execution.typical);
   });
 
   it("clear area is a range of 6.3–7.3 m² per module", () => {
@@ -57,7 +67,7 @@ describe("annex calculator", () => {
     const r = calculate({ kind: "terrace-pergola", place: "rural", modules: 1 });
     expect(r.route.route).toBe("none");
     expect(r.stepKey).toBe("F2");
-    expect(r.high).toBeLessThan(calculate({ kind: "gazebo", place: "rural", modules: 1 }).high);
+    expect(r.execution.high).toBeLessThan(calculate({ kind: "gazebo", place: "rural", modules: 1 }).execution.high);
   });
 
   it("clamps the module count and falls back to a known type", () => {

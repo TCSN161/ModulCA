@@ -7,7 +7,7 @@ import { COUNTY_CENTROIDS } from "@/features/express/countyCentroids";
 import { ROUTE_STEPS_DISCLAIMER } from "@/features/design/permits/routeSteps";
 import type { AnnexKind } from "@/features/design/annex/annexTypes";
 import { DESIGN_FEE_PERCENTAGE } from "@/shared/types";
-import { CALC_TYPES, MAX_MODULES, MIN_MODULES, calculate, eur, routeDocuments, type Place } from "../calc";
+import { CALC_TYPES, MAX_MODULES, MIN_MODULES, calculate, eur, routeDocuments, type Place, type PriceRange } from "../calc";
 import { CALC_TEXT as T, DURATION, fill, type Lang } from "../text";
 
 const COUNTIES = Object.values(COUNTY_CENTROIDS)
@@ -37,7 +37,8 @@ export default function AnnexCalculator({ lang }: { lang: Lang }) {
   const [modules, setModules] = useState(2);
 
   const r = useMemo(() => calculate({ kind, place, modules }), [kind, place, modules]);
-  const modulesLabel = modules === 1 ? T.module1[lang] : fill(T.modules[lang], { n: modules });
+  const span = (p: PriceRange) => `${eur(p.low, lang)} – ${eur(p.high, lang)}`;
+  const modulesLabel =modules === 1 ? T.module1[lang] : fill(T.modules[lang], { n: modules });
   const notes = r.route.notes.filter((n) => n !== "lowModuleHeight");
   const docs = routeDocuments(r.steps, lang);
 
@@ -46,8 +47,8 @@ export default function AnnexCalculator({ lang }: { lang: Lang }) {
     modules: modulesLabel,
     place: (place === "rural" ? T.rural : T.urban)[lang].toLowerCase(),
     county: county ? `, ${county}` : "",
-    low: eur(r.low, lang),
-    high: eur(r.high, lang),
+    project: span(r.project),
+    execution: span(r.execution),
   });
   const offerHref = `/contact?topic=price&about=${encodeURIComponent(about)}`;
 
@@ -116,14 +117,24 @@ export default function AnnexCalculator({ lang }: { lang: Lang }) {
       <div className="space-y-6" aria-live="polite">
         <section className={card}>
           <h2 className={h2}>{T.priceTitle[lang]}</h2>
-          <p className="mt-2 text-3xl font-bold text-brand-olive-700">
-            {eur(r.low, lang)} – {eur(r.high, lang)}
-          </p>
-          <p className="mt-1 text-sm font-semibold text-brand-charcoal">
-            {fill(T.priceTypical[lang], { x: eur(r.typical.totalEur, lang) })}
-          </p>
-          <p className="mt-3 text-sm text-brand-gray">{fill(T.priceIncludes[lang], { pct: Math.round(DESIGN_FEE_PERCENTAGE * 100) })}</p>
-          <p className="mt-1 text-xs text-brand-gray">{T.priceExcludes[lang]}</p>
+          <div className="mt-4 border-l-4 border-brand-olive-700 pl-4">
+            <h3 className="font-semibold text-brand-charcoal">{T.projectTitle[lang]}</h3>
+            <p className="mt-1 text-2xl font-bold text-brand-olive-700">{span(r.project)}</p>
+            <p className="mt-1 text-sm text-brand-gray">
+              {fill(T.projectText[lang], { pct: Math.round(DESIGN_FEE_PERCENTAGE * 100) })}{" "}
+              {fill(T.priceTypical[lang], { x: eur(r.project.typical, lang) })}
+            </p>
+          </div>
+          <div className="mt-5 border-l-4 border-brand-bone-400 pl-4">
+            <h3 className="font-semibold text-brand-charcoal">{T.executionTitle[lang]}</h3>
+            <p className="mt-1 text-2xl font-bold text-brand-olive-700">≈ {span(r.execution)}</p>
+            <p className="mt-1 text-sm font-semibold text-brand-charcoal">
+              {fill(T.priceTypical[lang], { x: eur(r.execution.typical, lang) })}
+            </p>
+            <p className="mt-1 text-sm text-brand-gray">{T.executionText[lang]}</p>
+            <p className="mt-1 text-xs text-brand-gray">{T.executionNote[lang]}</p>
+          </div>
+          <p className="mt-4 text-xs text-brand-gray">{T.priceExcludes[lang]}</p>
         </section>
 
         <section className={card}>

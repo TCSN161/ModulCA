@@ -57,21 +57,33 @@ export const CALC_TEXT = {
     "≈ {min}–{max} m² netto · {gross} m² bebouwd",
   ),
 
-  priceTitle: t("Preț orientativ", "Indicative price", "Indicatieve prijs"),
+  priceTitle: t("Cât costă", "What it costs", "Wat het kost"),
   priceTypical: t(
     "Cu finisaj standard (cel mai ales): {x}",
     "With the standard finish (the usual choice): {x}",
     "Met standaard afwerking (de gebruikelijke keuze): {x}",
   ),
-  priceIncludes: t(
-    "Include modulele (finisaj de bază → premium) și proiectarea și coordonarea ({pct} %).",
-    "Includes the modules (basic → premium finish) and design and coordination ({pct} %).",
-    "Inclusief de modules (basis → premium afwerking) en ontwerp en coördinatie ({pct} %).",
+  projectTitle: t("1. Preț proiect", "1. Project price", "1. Projectprijs"),
+  projectText: t(
+    "Proiectarea și dosarul: {pct} % din valoarea lucrărilor.",
+    "Design and the file: {pct} % of the value of the works.",
+    "Ontwerp en dossier: {pct} % van de waarde van de werken.",
+  ),
+  executionTitle: t("2. Preț execuție (orientativ / aproximativ)", "2. Execution price (indicative / approximate)", "2. Uitvoeringsprijs (indicatief / benaderend)"),
+  executionText: t(
+    "Modulele, montajul și fundația. Prețul este orientativ: depinde de finisaje, de execuție, de teren și de alte detalii.",
+    "The modules, assembly and foundation. The price is indicative: it depends on the finishes, the execution, the land and other details.",
+    "De modules, montage en fundering. De prijs is indicatief: hij hangt af van de afwerking, de uitvoering, het terrein en andere details.",
+  ),
+  executionNote: t(
+    "Intervalul de mai sus este pentru module (finisaj de bază → premium). Fundația pe piloți, transportul și montajul se confirmă în oferta constructorului, după vizita la teren.",
+    "The range above is for the modules (basic → premium finish). The pile foundation, transport and assembly are confirmed in the builder's offer, after a site visit.",
+    "De bandbreedte hierboven geldt voor de modules (basis → premium afwerking). Paalfundering, transport en montage worden bevestigd in de offerte van de bouwer, na een bezoek ter plaatse.",
   ),
   priceExcludes: t(
-    "Nu include: transportul și macaraua, pregătirea terenului, racordurile, mobilierul, TVA după caz. Dosarul pentru notificare sau autorizație se ofertează separat.",
-    "Not included: transport and crane, site preparation, connections, furniture, VAT where due. The notification or permit file is quoted separately.",
-    "Niet inbegrepen: transport en kraan, terreinvoorbereiding, aansluitingen, meubels, btw waar van toepassing. Het meldings- of vergunningsdossier wordt apart geoffreerd.",
+    "Nu include: pregătirea terenului, racordurile, mobilierul, TVA după caz.",
+    "Not included: site preparation, connections, furniture, VAT where due.",
+    "Niet inbegrepen: terreinvoorbereiding, aansluitingen, meubels, btw waar van toepassing.",
   ),
 
   routeTitle: t("Ce acte îți trebuie (probabil)", "What paperwork you need (likely)", "Welke papieren je nodig hebt (waarschijnlijk)"),
@@ -110,9 +122,9 @@ export const CALC_TEXT = {
     "Bij de offerteaanvraag kun je het kadastraal nummer toevoegen (optioneel), zodat we het perceel kunnen nakijken.",
   ),
   offerAbout: t(
-    "Anexă: {type}, {modules}, {place}{county}. Estimare: {low}–{high}. Nr. cadastral (opțional): ",
-    "Annex: {type}, {modules}, {place}{county}. Estimate: {low}–{high}. Cadastral no. (optional): ",
-    "Bijgebouw: {type}, {modules}, {place}{county}. Raming: {low}–{high}. Kadastraal nr. (optioneel): ",
+    "Anexă: {type}, {modules}, {place}{county}. Proiect: {project}. Execuție: {execution}. Nr. cadastral (opțional): ",
+    "Annex: {type}, {modules}, {place}{county}. Project: {project}. Execution: {execution}. Cadastral no. (optional): ",
+    "Bijgebouw: {type}, {modules}, {place}{county}. Project: {project}. Uitvoering: {execution}. Kadastraal nr. (optioneel): ",
   ),
   disclaimer: t(
     "Prețurile sunt orientative, din lista de prețuri ModulCA. Nu sunt o ofertă. Prețul final vine din oferta scrisă a constructorului, după vizita la teren.",
