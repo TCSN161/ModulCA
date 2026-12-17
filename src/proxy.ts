@@ -33,6 +33,7 @@ const PUBLIC_PATHS = [
   "/gallery",
   "/cookies",
   "/contact",
+  "/design-offices",
 ];
 
 const PUBLIC_PREFIXES = [
