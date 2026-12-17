@@ -1555,6 +1555,32 @@
       "m4": "Several functions under one roof. Over 20 m², so a different permit route.",
       "note": "The tall module is 3.30 m in total, the medium one 3.00 m; the low and low sunk variants are at most 2.50 m above ground. These are design dimensions, not yet checked by an engineer."
     },
+    "process": {
+      "title": "How it works, in 4 steps",
+      "subtitle": "From idea to permit file, in one place. You always know what comes next.",
+      "configure": {
+        "title": "Configure in 3D",
+        "who": "You, in the app",
+        "text": "Choose the house or annex, its size and layout. See the space in 3D, on your own land."
+      },
+      "price": {
+        "title": "See the cost and images",
+        "who": "The app",
+        "text": "Get a cost estimate and AI images of how it could look. They are a guide, not a quote."
+      },
+      "dossier": {
+        "title": "We prepare the file",
+        "who": "Us, with an architect",
+        "text": "We prepare the documents your route needs. Where the law requires a signature, a licensed architect checks and signs them."
+      },
+      "track": {
+        "title": "Track your file",
+        "who": "You, with the step list",
+        "text": "See what comes next, which documents are needed and who handles them. Tick off each stage, up to assembly and handover."
+      },
+      "trackerCta": "See which stage your file is in",
+      "trackerNote": "Works without an account: the list is saved in your browser."
+    },
     "steps": {
       "title": "Choose, build, deliver, move in",
       "subtitle": "ModulCA is the design platform. Production and assembly are done by a producer you choose; we have no announced partner producers yet.",

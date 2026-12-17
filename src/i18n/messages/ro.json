@@ -2046,6 +2046,32 @@
       "m4": "Mai multe funcțiuni sub același acoperiș. Peste 20 m², deci alt regim de avizare.",
       "note": "Modulul înalt are 3,30 m total, cel mediu 3,00 m; variantele joasă și joasă îngropată au cel mult 2,50 m peste teren. Dimensiunile sunt de proiectare și nu au fost verificate de un inginer."
     },
+    "process": {
+      "title": "Cum lucrăm, în 4 pași",
+      "subtitle": "De la idee la dosar, într-un singur loc. Știi mereu ce urmează.",
+      "configure": {
+        "title": "Configurezi în 3D",
+        "who": "Tu, în aplicație",
+        "text": "Alegi casa sau anexa, mărimea și amenajarea. Vezi spațiul în 3D, pe terenul tău."
+      },
+      "price": {
+        "title": "Vezi costul și imaginile",
+        "who": "Aplicația",
+        "text": "Primești o estimare de cost și imagini AI cu cum poate arăta. Sunt orientative, nu o ofertă."
+      },
+      "dossier": {
+        "title": "Pregătim dosarul",
+        "who": "Noi, cu un arhitect",
+        "text": "Pregătim documentația potrivită traseului tău. Unde legea cere semnătură, un arhitect cu drept de semnătură o verifică și o semnează."
+      },
+      "track": {
+        "title": "Urmărești dosarul",
+        "who": "Tu, cu lista de etape",
+        "text": "Vezi ce urmează, ce acte trebuie și cine le face. Bifezi fiecare etapă, până la montaj și recepție."
+      },
+      "trackerCta": "Vezi în ce etapă e dosarul tău",
+      "trackerNote": "Merge și fără cont: lista se salvează în browserul tău."
+    },
     "steps": {
       "title": "Alegi, se produce, se livrează, te muți",
       "subtitle": "ModulCA este platforma de design. Producția și montajul le face un producător pe care îl alegi; nu avem încă producători parteneri anunțați.",

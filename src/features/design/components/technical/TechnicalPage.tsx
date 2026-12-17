@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useDesignStore } from "../../store";
 import { useSaveDesign } from "../../hooks/useSaveDesign";
@@ -40,6 +40,9 @@ const DRAWING_TYPES = [
   { id: "foundation-detail", label: "Foundation Detail" },
 ];
 
+const noSubscribe = () => () => {};
+const permitInUrl = () => new URLSearchParams(window.location.search).get("permit") === "1";
+
 export default function TechnicalPage() {
   const tx = useUiText();
   const { roomLabel } = useModuleText();
@@ -51,7 +54,10 @@ export default function TechnicalPage() {
   const [activeDrawing, setActiveDrawing] = useState("combined-plan");
   const [zoom, setZoom] = useState(100);
   const [kbOpen, setKbOpen] = useState(false);
-  const [permitOpen, setPermitOpen] = useState(false);
+  // 17 Dec: the landing page links here with ?permit=1 to open the tracker at once
+  const permitFromUrl = useSyncExternalStore(noSubscribe, permitInUrl, () => false);
+  const [permitChoice, setPermitOpen] = useState<boolean | null>(null);
+  const permitOpen = permitChoice ?? permitFromUrl;
   const [presentationOpen, setPresentationOpen] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<"none" | "drawings" | "specs">("none");
   const [wallTier, setWallTier] = useState<TierId>(DEFAULT_TIER); // 5.23: R10 tier for specs + Wall Detail
@@ -119,6 +125,8 @@ export default function TechnicalPage() {
             {tx("Go to Step 1")}
           </Link>
         </div>
+        {/* the tracker works without modules (draft, saved in the browser) */}
+        <PermitTracker open={permitOpen} onClose={() => setPermitOpen(false)} />
       </div>
     );
   }
