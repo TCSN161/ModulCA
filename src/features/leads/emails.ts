@@ -29,6 +29,7 @@ const KIND_RO: Record<Lead["kind"], string> = {
 };
 const TOPIC_RO: Record<string, string> = {
   annex: "Anexă în grădină", price: "Preț / ofertă", permit: "Autorizare", technical: "Problemă tehnică", partner: "Colaborare", other: "Altceva",
+  regularization: "Anexă construită fără acte",
 };
 const ROUTE_RO: Record<ProjectSummary["route"], string> = {
   none: "fără formalități (probabil)", notification: "notificare (probabil)", ac: "autorizație de construire (probabil)", unknown: "nu sunt destule răspunsuri",
@@ -54,7 +55,8 @@ export function teamLeadEmail(lead: Lead, opts: { stored: boolean }): { subject:
       + row("Ruta de autorizare", ROUTE_RO[p.route]) + (p.route === "unknown" && p.likelyRoute ? row("Ruta posibilă pentru acest tip", LIKELY_RO[p.likelyRoute]) : "") : "",
   ].join("");
   return {
-    subject: `${KIND_RO[lead.kind]}: ${detail}`.slice(0, 150),
+    // /anexa-construita waiting list: the tag comes first, so the inbox can filter on it.
+    subject: `${lead.kind === "contact" && lead.topic === "regularization" ? "[Regularizare] " : ""}${KIND_RO[lead.kind]}: ${detail}`.slice(0, 150),
     html: layout("ro", `<h2 style="margin:0 0 12px;font-size:18px;">${KIND_RO[lead.kind]}</h2><table>${rows}</table>
 ${lead.message ? `<p style="margin:16px 0 0;padding:12px;background:#f3f4f6;border-radius:8px;white-space:pre-wrap;">${esc(lead.message)}</p>` : ""}
 <p style="margin:16px 0 0;font-size:12px;color:#6b7280;">${lead.email ? "Răspunde direct la acest e-mail: ajunge la vizitator. Termen promis pe site: 24 de ore lucrătoare." : "Fără adresă de răspuns."}${p ? " Datele proiectului vin din browser și nu sunt verificate." : ""}${opts.stored ? "" : " Nu s-a salvat în baza de date: acest e-mail este singura copie."}</p>`),
