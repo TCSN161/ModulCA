@@ -9,7 +9,7 @@ const redirectedTo = (path: string) => visit(path).headers.get("location");
 
 describe("proxy: what a visitor without an account can open", () => {
   it("every page the public site links to is open", () => {
-    const publicPages = ["/", "/portfolio", "/pricing", "/faq", "/privacy", "/terms", "/cookies", "/blog", "/library"];
+    const publicPages = ["/", "/portfolio", "/pricing", "/faq", "/privacy", "/terms", "/cookies", "/blog", "/library", "/calculator-anexa"];
     for (const path of [...publicPages, ...USE_CASES.map((u) => `/uses/${u.slug}`)]) {
       expect(redirectedTo(path), path).toBeNull();
     }
