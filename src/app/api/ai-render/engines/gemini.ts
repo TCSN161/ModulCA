@@ -4,7 +4,8 @@
  * PAID ONLY (checked 15 Dec 2026 on the Gemini API pricing page): image output
  * has no free tier, ≈ $0.034 per 1K image, ≈ $0.05 per 2K image. Every call
  * passes the spend guard in ./geminiBudget.ts (explicit choice, allow-listed
- * user, monthly cap, kill switch). The engine is in NO automatic chain.
+ * user or plan quota, monthly cap, kill switch). The engine is in NO automatic chain.
+ * Plan users: per-account monthly quota in Supabase (shared/server/paidImageQuota.ts).
  *
  * text2img: prompt only. img2img: the 3D capture (baseImage) is sent with
  * the prompt, so the model edits the 3D view and keeps camera + geometry.
@@ -14,8 +15,9 @@
 
 import type { AiRenderEngine, AiRenderRequest, AiRenderResult } from "./types";
 import {
-  geminiDenyReason, geminiImageSize, geminiKey, geminiPriceUsd, isGeminiParkStatus, parkGemini, recordGeminiSpend,
+  geminiAccessPath, geminiDenyReason, geminiImageSize, geminiKey, geminiPriceUsd, isGeminiParkStatus, parkGemini, recordGeminiSpend,
 } from "./geminiBudget";
+import { checkPaidImageQuota, recordPaidImage } from "@/shared/server/paidImageQuota";
 import { devLog } from "@/shared/lib/devLog";
 
 /** Stable on the models page, 15 Dec 2026. */
@@ -70,11 +72,18 @@ async function call(key: string, body: unknown): Promise<Response> {
 export const geminiEngine: AiRenderEngine = async (
   req: AiRenderRequest
 ): Promise<AiRenderResult | null> => {
-  const deny = geminiDenyReason(req.userId);
+  const deny = geminiDenyReason(req.userId, process.env, Date.now(), req.tier);
   if (deny) {
     // Always logged: an explicit Gemini request that the guard refused.
     console.info(`[gemini] blocked by spend guard: ${deny}`);
     return null;
+  }
+  if (geminiAccessPath(req.userId, req.tier) === "plan") {
+    const q = await checkPaidImageQuota(req.userId, req.tier);
+    if (!q.allowed) {
+      console.info(`[gemini] blocked by spend guard: plan-quota (${q.used ?? "?"}/${q.quota})`);
+      return null; // the route falls back to the free engines
+    }
   }
   const key = geminiKey();
   const startMs = Date.now();
@@ -111,6 +120,7 @@ export const geminiEngine: AiRenderEngine = async (
 
     const costUsd = geminiPriceUsd(geminiImageSize(req.width, req.height));
     recordGeminiSpend(costUsd);
+    await recordPaidImage(req.userId);
     return {
       buffer: Buffer.from(b64, "base64"),
       contentType: imagePart?.inlineData?.mimeType || "image/png",

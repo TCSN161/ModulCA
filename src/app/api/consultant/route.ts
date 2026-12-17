@@ -7,20 +7,22 @@ import { searchBooks, BOOK_REGISTRY } from "@/knowledge/15-books/_registry";
 import { getTierConfig as getAuthTierConfig, type AccountTier } from "@/features/auth/types";
 
 import { devLog } from "@/shared/lib/devLog";
-import { CONSULTANT_CLAUDE_MODEL } from "./models";
-import { callClaude, getAnthropicKey, isAnthropicDisabled, type ClaudeChatInput } from "./anthropic";
+import { ALL_PROVIDERS, needsKey, providerKey, runProvider } from "./providers";
+import { pickProviderChain } from "./routing";
+import { CONSULTANT_EST_COST_USD, isPaidConsultantProvider } from "./pricing";
 import { expandQuery } from "./queryExpansion";
 import { CATUC_FACTS, CATUC_RANK_BOOST, PRE_CATUC_NOTE, isCatucAware, isCatucQuestion, isPreCatucContent } from "./catucFacts";
 import { consumeAiCallQuota, refundAiCall } from "./quotaGuard";
 import { getServerTier } from "@/shared/server/serverTier";
-import { isOverCostCap, recordUserCost, isPaidConsultantProvider, CONSULTANT_EST_COST_USD, COST_CAP_HEADER } from "@/shared/server/costCap";
+import { getCostCapState, recordUserCost, COST_CAP_HEADER } from "@/shared/server/costCap";
 import { quotaExceededResponse } from "@/shared/server/quota";
 export const dynamic = "force-dynamic";
 
 /**
  * Neufert AI Architectural Consultant — API route
  * RAG-powered: scores user question → fetches top KB articles → injects into LLM context.
- * Fallback chain (tier-specific): Anthropic → OpenAI → Groq → Pollinations → Local KB.
+ * Provider order: ./routing.ts (cheap Claude Haiku by default, Sonnet only for "detailed analysis",
+ * monthly € budget per account in @/shared/server/costCap). Providers: ./providers.ts. Last resort: local KB.
  * Kill switch: CONSULTANT_DISABLE_ANTHROPIC=1 skips Claude (see ./models.ts).
  * Includes an in-memory LRU cache (1h TTL, 100 entries) to reduce API costs.
  */
@@ -256,11 +258,9 @@ interface ConsultantTierConfig {
   maxChars: number;
   maxTokens: number;
   answerNote: string;
-  /** Provider IDs to try in order (tier-specific quality routing) */
-  providerChain: string[];
 }
 
-/** Maps the aiConsultantTier level to RAG depth + provider chain */
+/** Maps the aiConsultantTier level to RAG depth (provider order: ./routing.ts) */
 // Note: Together.ai removed from chains 2026-11-19 (free tier expired Jul 2026).
 // Config kept below for re-enable if we pay. See MCA-DOC-BLOCKERS B14.
 const CONSULTANT_DEPTH: Record<string, ConsultantTierConfig> = {
@@ -269,21 +269,18 @@ const CONSULTANT_DEPTH: Record<string, ConsultantTierConfig> = {
     maxChars: 2000,
     maxTokens: 768,
     answerNote: "Upgrade to Premium for deeper, regulation-specific answers.",
-    providerChain: ["groq", "pollinations"],
   },
   premium: {
     maxArticles: 4,
     maxChars: 6000,
     maxTokens: 1024,
     answerNote: "",
-    providerChain: ["openai", "groq", "pollinations"],
   },
   architect: {
     maxArticles: 6,
     maxChars: 12000,
     maxTokens: 2048,
     answerNote: "",
-    providerChain: ["anthropic", "openai", "groq", "pollinations"],
   },
 };
 
@@ -365,143 +362,6 @@ async function buildRAGContext(question: string, maxArticles = 4, maxChars = 600
 }
 
 /* ------------------------------------------------------------------ */
-/*  AI Provider Configuration                                          */
-/* ------------------------------------------------------------------ */
-/*
- * Provider quality tiers:
- *   Free users    → Groq (Llama 3.3 70B) → Together → Pollinations
- *   Premium users → OpenAI (GPT-4o-mini) → Groq → Together → Pollinations
- *   Architect     → Anthropic (Claude) → OpenAI → Groq → Together → Pollinations
- *
- * Platform accounts needed (create free accounts first):
- *   - Groq:         console.groq.com      — Free: 30 req/min, 14.4K tokens/min
- *   - Together:     api.together.xyz       — Free: $1 credit, then pay-as-you-go
- *   - OpenAI:       platform.openai.com    — Pay-as-you-go (~$0.25/1M input tokens for gpt-5.4-mini)
- *   - Anthropic:    console.anthropic.com  — Pay-as-you-go (Sonnet 5.5: $2/1M in, $0.10/1M cache read)
- *   - Pollinations: text.pollinations.ai   — Free, no key needed (fallback)
- *
- * Set API keys in .env.local:
- *   GROQ_API_KEY=gsk_...
- *   TOGETHER_API_KEY=...
- *   OPENAI_API_KEY=sk-...
- *   ANTHROPIC_API_KEY=sk-ant-...
- */
-
-interface FetchProvider {
-  id: string;
-  url: string;
-  model: string;
-  keyEnv?: string;
-  /** Override key resolution (e.g. when system env shadows .env.local) */
-  getKey?: () => string | undefined;
-  /** Kill switch: when it returns true the provider is skipped */
-  isDisabled?: () => boolean;
-  call?: undefined;
-  buildHeaders: (apiKey?: string) => Record<string, string>;
-  buildBody: (messages: { role: string; content: string }[], maxTokens: number) => object;
-  extractReply: (data: unknown) => string | null;
-}
-
-/** Provider called through its own SDK wrapper instead of raw fetch */
-interface SdkProvider {
-  id: string;
-  model: string;
-  keyEnv?: string;
-  getKey?: () => string | undefined;
-  isDisabled?: () => boolean;
-  call: (input: ClaudeChatInput) => Promise<string | null>;
-}
-
-type Provider = FetchProvider | SdkProvider;
-
-const ALL_PROVIDERS: Record<string, Provider> = {
-  anthropic: {
-    // Official SDK (see ./anthropic.ts): no temperature (400 on Sonnet 5.5),
-    // effort "low", prompt caching on the stable tier prompt, stop_reason checks.
-    id: "anthropic",
-    model: CONSULTANT_CLAUDE_MODEL,
-    keyEnv: "ANTHROPIC_API_KEY",
-    getKey: getAnthropicKey,
-    isDisabled: isAnthropicDisabled,
-    call: callClaude,
-  },
-  openai: {
-    id: "openai",
-    url: "https://api.openai.com/v1/chat/completions",
-    // Migrated from gpt-4o-mini → gpt-5.4-mini 2026-11-19 (MCA-U2).
-    // Handoff asked for gpt-5.1-mini but that SKU doesn't exist — OpenAI's
-    // mini/nano tier skipped 5.1/5.2/5.3/5.5 and resumes at 5.4. gpt-5.4-mini
-    // is the closest in-family equivalent, same price band, better reasoning.
-    // NOTE: gpt-5.4+ requires max_completion_tokens (not max_tokens).
-    model: "gpt-5.4-mini",
-    keyEnv: "OPENAI_API_KEY",
-    buildHeaders: (apiKey) => ({
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    }),
-    buildBody: (messages, maxTokens) => ({
-      model: "gpt-5.4-mini",
-      messages,
-      max_completion_tokens: maxTokens,
-      temperature: 0.7,
-    }),
-    extractReply: (data: any) => data?.choices?.[0]?.message?.content || null,
-  },
-  groq: {
-    id: "groq",
-    url: "https://api.groq.com/openai/v1/chat/completions",
-    // Model list verified 2026-11-19 via GET /v1/models — llama-3.3-70b-versatile
-    // is no longer available on Groq free tier. GPT-OSS 120B is the strongest
-    // free option, $0.15/1M in / $0.60/1M out beyond rate limits.
-    model: "openai/gpt-oss-120b",
-    keyEnv: "GROQ_API_KEY",
-    buildHeaders: (apiKey) => ({
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    }),
-    buildBody: (messages, maxTokens) => ({
-      model: "openai/gpt-oss-120b",
-      messages,
-      max_tokens: maxTokens,
-      temperature: 0.7,
-    }),
-    extractReply: (data: any) => data?.choices?.[0]?.message?.content || null,
-  },
-  together: {
-    id: "together",
-    url: "https://api.together.xyz/v1/chat/completions",
-    model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
-    keyEnv: "TOGETHER_API_KEY",
-    buildHeaders: (apiKey) => ({
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    }),
-    buildBody: (messages, maxTokens) => ({
-      model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
-      messages,
-      max_tokens: maxTokens,
-      temperature: 0.7,
-    }),
-    extractReply: (data: any) => data?.choices?.[0]?.message?.content || null,
-  },
-  pollinations: {
-    id: "pollinations",
-    url: "https://text.pollinations.ai/openai",
-    model: "openai",
-    buildHeaders: () => ({ "Content-Type": "application/json" }),
-    buildBody: (messages, maxTokens) => ({
-      messages,
-      model: "openai",
-      max_tokens: maxTokens,
-    }),
-    extractReply: (data: any) => {
-      const msg = data?.choices?.[0]?.message;
-      return msg?.content || msg?.reasoning_content || null;
-    },
-  },
-};
-
-/* ------------------------------------------------------------------ */
 /*  Local KB Fallback — uses full article index when AI is offline     */
 /* ------------------------------------------------------------------ */
 
@@ -543,7 +403,8 @@ export async function POST(req: NextRequest) {
     const tier = ctx.effectiveTier; // beta users (free < 3 months) → premium
     const consultantLevel = getConsultantLevel(tier);
 
-    const { messages, quizProfile } = await req.json();
+    const { messages, quizProfile, detailed } = await req.json();
+    const wantsDetailed = detailed === true;
 
     if (!messages || !Array.isArray(messages)) {
       return NextResponse.json({ error: "Messages array required" }, { status: 400 });
@@ -563,7 +424,7 @@ export async function POST(req: NextRequest) {
     // Check cache for single-turn questions (no conversation history beyond system+user)
     const userMessages = messages.filter((m: { role: string }) => m.role === "user");
     const isSimpleQuery = userMessages.length === 1 && !quizProfile;
-    const cacheKey = isSimpleQuery ? getCacheKey(question, consultantLevel) : null;
+    const cacheKey = isSimpleQuery ? getCacheKey(question, consultantLevel + (wantsDetailed ? ":detailed" : "")) : null;
 
     if (cacheKey) {
       const cached = getCachedResponse(cacheKey);
@@ -602,21 +463,13 @@ export async function POST(req: NextRequest) {
     // Stable part (cacheable for Claude) vs. per-request part (quiz profile + RAG articles)
     const stableSystem = getSystemPrompt(consultantLevel);
     const volatileSystem = quizContext + ragContext + tierNote;
-    const systemPrompt = stableSystem + volatileSystem;
+    const history = messages.slice(-20);
 
-    const fullMessages = [
-      { role: "system", content: systemPrompt },
-      ...messages.slice(-20),
-    ];
-
-    // 4.06 per-user cost cap: past it, only the free LLM pool (no-op until migration 014 is applied).
-    const overUserCap = await isOverCostCap(ctx);
-
-    // Try each provider in tier-specific order
-    const providerChain = tierCfg.providerChain
-      .map((id) => ALL_PROVIDERS[id])
-      .filter(Boolean)
-      .filter((p) => !overUserCap || !isPaidConsultantProvider(p.id));
+    // Monthly € budget per account: over it → cheap model only; at 2× → free pool only.
+    const budget = await getCostCapState(ctx);
+    const choice = pickProviderChain(consultantLevel, wantsDetailed, budget.level);
+    const providerChain = choice.chain.map((id) => ALL_PROVIDERS[id]).filter(Boolean);
+    const capHeaders = choice.capped ? { headers: { [COST_CAP_HEADER]: "reached" } } : undefined;
 
     for (const provider of providerChain) {
       if (provider.isDisabled?.()) {
@@ -624,49 +477,28 @@ export async function POST(req: NextRequest) {
         continue;
       }
       // Skip providers that need a missing API key
-      const apiKey = provider.getKey ? provider.getKey() : provider.keyEnv ? process.env[provider.keyEnv] : undefined;
-      if ((provider.keyEnv || provider.getKey) && !apiKey) {
+      const apiKey = providerKey(provider);
+      if (needsKey(provider) && !apiKey) {
         devLog(`[consultant] ${provider.id}: no API key, skipping`);
         continue;
       }
 
       try {
         devLog(`[consultant] Trying ${provider.id} (${tier} tier)...`);
-        let reply: string | null;
-        if (provider.call) {
-          reply = await provider.call({
-            stableSystem,
-            volatileSystem,
-            messages: messages.slice(-20),
-            maxTokens: tierCfg.maxTokens,
-            apiKey: apiKey!,
-          });
-        } else {
-          const response = await fetch(provider.url, {
-            method: "POST",
-            headers: provider.buildHeaders(apiKey),
-            body: JSON.stringify(provider.buildBody(fullMessages, tierCfg.maxTokens)),
-          });
-
-          if (!response.ok) {
-            const err = await response.text().catch(() => "");
-            console.error(`[consultant] ${provider.id} error ${response.status}:`, err.slice(0, 200));
-            continue;
-          }
-
-          // Pollinations returns plain text; others return JSON
-          const contentType = response.headers.get("content-type") || "";
-          if (contentType.includes("application/json")) {
-            const data = await response.json();
-            reply = provider.extractReply(data);
-          } else {
-            reply = await response.text();
-          }
-        }
+        const result = await runProvider(provider, {
+          stableSystem,
+          volatileSystem,
+          messages: history,
+          maxTokens: tierCfg.maxTokens,
+          apiKey,
+        });
+        const reply = result?.text;
 
         if (reply && reply.trim()) {
           devLog(`[consultant] ${provider.id} success (${reply.length} chars)`);
-          if (isPaidConsultantProvider(provider.id)) await recordUserCost(ctx, CONSULTANT_EST_COST_USD[provider.id]);
+          if (isPaidConsultantProvider(provider.id)) {
+            await recordUserCost(ctx, result?.costUsd ?? CONSULTANT_EST_COST_USD[provider.id]);
+          }
           const trimmedReply = reply.trim();
 
           // Cache single-turn responses
@@ -685,7 +517,8 @@ export async function POST(req: NextRequest) {
             model: provider.model,
             tier,
             articlesUsed,
-          }, overUserCap ? { headers: { [COST_CAP_HEADER]: "reached" } } : undefined);
+            detailed: provider.id === "anthropic-detailed",
+          }, capHeaders);
         }
         console.warn(`[consultant] ${provider.id} returned empty reply`);
       } catch (err) {
@@ -697,7 +530,7 @@ export async function POST(req: NextRequest) {
     const localReply = await getLocalAnswer(question);
     devLog("[consultant] All cloud providers failed, using local KB");
     await refundAiCall(ctx, quota); // no LLM answer produced
-    return NextResponse.json({ reply: localReply, provider: "local-kb", model: "keyword-match", tier, articlesUsed });
+    return NextResponse.json({ reply: localReply, provider: "local-kb", model: "keyword-match", tier, articlesUsed }, capHeaders);
   } catch (error) {
     console.error("Consultant API error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

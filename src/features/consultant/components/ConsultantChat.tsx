@@ -10,6 +10,7 @@ import { useAuthStore } from "@/features/auth/store";
 import { getTierConfig, type AccountTier } from "@/features/auth/types";
 import { useQuizStore } from "@/features/quiz/store";
 import { useProjectId } from "@/shared/hooks/useProjectId";
+import DetailedToggle from "./DetailedToggle";
 
 interface Message {
   role: "user" | "assistant";
@@ -46,6 +47,11 @@ export default function ConsultantChat() {
   const [autoSent, setAutoSent] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  /** "Analiză detaliată": stronger model on request; the cheap model is the default (17 Dec 2026). */
+  const [detailed, setDetailed] = useState(false);
+  /** Server said the monthly AI budget is reached (X-Cost-Cap: reached). */
+  const [capped, setCapped] = useState(false);
+  const isPaidConsultant = getTierConfig(userTier as AccountTier).features.aiConsultantTier !== "free";
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -77,6 +83,7 @@ export default function ConsultantChat() {
           headers: { "Content-Type": "application/json", ...(await authHeaders()) },
           body: JSON.stringify({
             messages: limitedMessages,
+            ...(isPaidConsultant && detailed ? { detailed: true } : {}),
             ...(quizProfile ? { quizProfile: {
               primaryStyle: quizProfile.primaryStyle,
               totalModules: quizProfile.totalModules,
@@ -106,6 +113,7 @@ export default function ConsultantChat() {
           return;
         }
 
+        setCapped(res.headers.get("X-Cost-Cap") === "reached");
         const data = await res.json();
         setMessages([...updated, {
           role: "assistant",
@@ -122,7 +130,7 @@ export default function ConsultantChat() {
         inputRef.current?.focus();
       }
     },
-    [messages, loading],
+    [messages, loading, detailed, isPaidConsultant],
   );
 
   // Auto-send from ?q= query param (deep-link from library)
@@ -340,6 +348,7 @@ export default function ConsultantChat() {
 
           {/* Input */}
           <div className="border-t border-brand-bone-300/60 bg-white p-3 md:p-4">
+            {isPaidConsultant && <DetailedToggle checked={detailed} onChange={setDetailed} capped={capped} />}
             <div className="max-w-3xl mx-auto flex gap-2 md:gap-3">
               <textarea
                 ref={inputRef}
