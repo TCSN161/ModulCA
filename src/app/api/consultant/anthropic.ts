@@ -1,14 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { devLog } from "@/shared/lib/devLog";
 import {
-  CONSULTANT_CLAUDE_MODEL,
-  CONSULTANT_CLAUDE_EFFORT,
+  CONSULTANT_CLAUDE_CHEAP_MODEL,
+  CONSULTANT_CLAUDE_CHEAP_EFFORT,
   CONSULTANT_CLAUDE_THINKING_HEADROOM,
   CONSULTANT_DISABLE_ANTHROPIC_ENV,
+  type ClaudeEffort,
 } from "./models";
+import { costFromUsage } from "./pricing";
 
 /**
- * Claude call for the NeufertAI consultant (Architect tier).
+ * Claude call for the NeufertAI consultant (Haiku by default, Sonnet for "detailed analysis").
  *
  * Prompt layout (prompt caching = prefix match):
  *   system[0]  stable tier prompt      ← cache_control breakpoint here
@@ -45,6 +47,17 @@ export interface ClaudeChatInput {
   apiKey: string;
 }
 
+export interface ClaudeOptions {
+  model?: string;
+  effort?: ClaudeEffort;
+}
+
+export interface ProviderReply {
+  text: string;
+  /** Real USD cost from the usage block, when the model has a price entry. */
+  costUsd?: number;
+}
+
 function toClaudeMessages(messages: ClaudeChatInput["messages"]): Anthropic.MessageParam[] {
   const out: Anthropic.MessageParam[] = messages
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
@@ -54,8 +67,10 @@ function toClaudeMessages(messages: ClaudeChatInput["messages"]): Anthropic.Mess
   return out;
 }
 
-/** Returns the reply text, or null so the caller falls through to the next provider. */
-export async function callClaude(input: ClaudeChatInput): Promise<string | null> {
+/** Returns the reply (+ real cost), or null so the caller falls through to the next provider. */
+export async function callClaude(input: ClaudeChatInput, opts: ClaudeOptions = {}): Promise<ProviderReply | null> {
+  const model = opts.model ?? CONSULTANT_CLAUDE_CHEAP_MODEL;
+  const effort = opts.effort ?? CONSULTANT_CLAUDE_CHEAP_EFFORT;
   const messages = toClaudeMessages(input.messages);
   if (messages.length === 0) return null;
 
@@ -67,11 +82,11 @@ export async function callClaude(input: ClaudeChatInput): Promise<string | null>
   let response: Anthropic.Message;
   try {
     response = await getClient(input.apiKey).messages.create({
-      model: CONSULTANT_CLAUDE_MODEL,
+      model,
       max_tokens: input.maxTokens + CONSULTANT_CLAUDE_THINKING_HEADROOM,
       system,
       messages,
-      output_config: { effort: CONSULTANT_CLAUDE_EFFORT },
+      output_config: { effort },
     });
   } catch (err) {
     if (err instanceof Anthropic.APIError) {
@@ -83,7 +98,7 @@ export async function callClaude(input: ClaudeChatInput): Promise<string | null>
 
   const u = response.usage;
   devLog(
-    `[consultant] anthropic usage: in=${u.input_tokens} cache_write=${u.cache_creation_input_tokens ?? 0} ` +
+    `[consultant] anthropic ${model} usage: in=${u.input_tokens} cache_write=${u.cache_creation_input_tokens ?? 0} ` +
       `cache_read=${u.cache_read_input_tokens ?? 0} out=${u.output_tokens} stop=${response.stop_reason}`,
   );
 
@@ -99,5 +114,12 @@ export async function callClaude(input: ClaudeChatInput): Promise<string | null>
     .filter((b): b is Anthropic.TextBlock => b.type === "text")
     .map((b) => b.text)
     .join("");
-  return text.trim() ? text : null;
+  if (!text.trim()) return null;
+  const costUsd = costFromUsage(model, {
+    input: u.input_tokens,
+    output: u.output_tokens,
+    cacheRead: u.cache_read_input_tokens ?? 0,
+    cacheWrite: u.cache_creation_input_tokens ?? 0,
+  });
+  return { text, costUsd };
 }

@@ -62,6 +62,7 @@ export interface FeatureAccess {
   aiRendersPerDay: number;          // per-user daily render cap, enforced server-side (-1 = unlimited)
   aiConsultantMessagesPerDay: number; // per-user daily AI consultant/knowledge calls, server-side (-1 = unlimited)
   maxCostUsdPerImage: number;       // max cost per single render (USD) — controls which engines are allowed
+  paidImagesPerMonth: number;       // paid Gemini "Nano Banana" images per month; after it the free engines run (17 Dec 2026)
   renderResolution: "sd" | "hd" | "4k";
   savedRenders: number;             // max saved renders (-1 = unlimited)
 
@@ -142,6 +143,7 @@ export const ACCOUNT_TIERS: AccountTierConfig[] = [
       aiRendersPerMonth: 3,
       aiRendersPerDay: 2,
       aiConsultantMessagesPerDay: 5,
+      paidImagesPerMonth: 0,
       maxCostUsdPerImage: 0.005,
       renderResolution: "sd",
       savedRenders: 3,
@@ -206,6 +208,7 @@ export const ACCOUNT_TIERS: AccountTierConfig[] = [
       aiRendersPerMonth: 5,
       aiRendersPerDay: 3,
       aiConsultantMessagesPerDay: 20,
+      paidImagesPerMonth: 0,
       maxCostUsdPerImage: 0.005,
       renderResolution: "sd",
       savedRenders: 10,
@@ -269,6 +272,7 @@ export const ACCOUNT_TIERS: AccountTierConfig[] = [
       aiRendersPerMonth: 50,
       aiRendersPerDay: 5, // beta users run as premium → 5/day (Chat 3 CF budget)
       aiConsultantMessagesPerDay: 60,
+      paidImagesPerMonth: 0,
       maxCostUsdPerImage: 0.05,
       renderResolution: "hd",
       savedRenders: 30,
@@ -332,6 +336,7 @@ export const ACCOUNT_TIERS: AccountTierConfig[] = [
       aiRendersPerMonth: 200,
       aiRendersPerDay: 20,
       aiConsultantMessagesPerDay: 200,
+      paidImagesPerMonth: 40,
       maxCostUsdPerImage: 0.10,
       renderResolution: "4k",
       savedRenders: 100,
@@ -395,6 +400,7 @@ export const ACCOUNT_TIERS: AccountTierConfig[] = [
       aiRendersPerMonth: -1, // unlimited
       aiRendersPerDay: 100, // anti-abuse ceiling
       aiConsultantMessagesPerDay: 1000,
+      paidImagesPerMonth: 150,
       maxCostUsdPerImage: 0.15,
       renderResolution: "4k",
       savedRenders: -1,

@@ -12,8 +12,11 @@
  *      (AI_ENGINES_DISABLED=gemini or ENGINE_GEMINI_DISABLED=1);
  *   2. explicit choice only: gemini is in NO automatic fallback chain
  *      (chains.ts); it runs only when the request names engine "gemini";
- *   3. allow-list: the verified user id must be in GEMINI_ALLOWED_USERS
- *      (comma list, env only, never in the repo). Empty = nobody;
+ *   3. access: the verified user id is in GEMINI_ALLOWED_USERS (comma list, env only,
+ *      never in the repo; testers), OR GEMINI_PLAN_ACCESS=1 and the user's plan has a
+ *      monthly paid-image quota (17 Dec 2026: Architect 40, Constructor 150). Plan users are
+ *      checked against that quota in Supabase (shared/server/paidImageQuota.ts) by gemini.ts;
+ *      after it the free engines run. GEMINI_PLAN_ACCESS unset = allow-list only (as before);
  *   4. monthly cap: at most GEMINI_MONTHLY_CAP images per UTC month per server
  *      instance (default 150 ≈ $7.5 at 2K). The hard limit across instances is
  *      the budget on the Google side;
@@ -23,6 +26,7 @@
  * models/{MODEL}:generateContent.
  */
 import { isEngineDisabled } from "./killSwitch";
+import { getTierConfig, type AccountTier } from "@/features/auth/types";
 
 type Env = Record<string, string | undefined>;
 
@@ -56,17 +60,46 @@ function monthState(now: number) {
   return monthly;
 }
 
-export type GeminiDenyReason = "disabled" | "no-key" | "not-allowed" | "monthly-cap" | "parked";
+export type GeminiDenyReason = "disabled" | "no-key" | "not-allowed" | "monthly-cap" | "parked" | "plan-quota";
+
+/** GEMINI_PLAN_ACCESS=1 opens Gemini to plans with a paid-image quota (Costin flips it). */
+export function geminiPlanAccess(env: Env = process.env): boolean {
+  const v = (env.GEMINI_PLAN_ACCESS || "").trim().toLowerCase();
+  return v === "1" || v === "true" || v === "yes" || v === "on";
+}
+
+function planQuota(tier: string | undefined): number {
+  if (!tier) return 0;
+  try {
+    const n = getTierConfig(tier as AccountTier).features.paidImagesPerMonth;
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** How the user may reach Gemini: allow-list (testers), plan quota, or not at all. */
+export function geminiAccessPath(
+  userId: string | undefined,
+  tier: string | undefined,
+  env: Env = process.env,
+): "allowlist" | "plan" | null {
+  if (!userId) return null;
+  if (geminiAllowedUsers(env).has(userId.toLowerCase())) return "allowlist";
+  if (geminiPlanAccess(env) && planQuota(tier) > 0) return "plan";
+  return null;
+}
 
 /** Pre-call gate. Never throws, never spends. null = allowed. */
 export function geminiDenyReason(
   userId: string | undefined,
   env: Env = process.env,
   now = Date.now(),
+  tier?: string,
 ): GeminiDenyReason | null {
   if (isEngineDisabled("gemini", env)) return "disabled";
   if (!geminiKey(env)) return "no-key";
-  if (!userId || !geminiAllowedUsers(env).has(userId.toLowerCase())) return "not-allowed";
+  if (!geminiAccessPath(userId, tier, env)) return "not-allowed";
   if (parkedUntil > now) return "parked";
   if (monthState(now).images >= geminiMonthlyCap(env)) return "monthly-cap";
   return null;

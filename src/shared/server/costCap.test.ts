@@ -11,8 +11,9 @@ import {
   isOverCostCap,
   recordUserCost,
   isMissingMigrationError,
-  isPaidConsultantProvider,
+  budgetLevel,
   __resetCostCapState,
+  type BudgetAlert,
   type CostCapDeps,
 } from "./costCap";
 import { getEffectiveTier } from "@/features/auth/types";
@@ -51,17 +52,17 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
-describe("getUserCostCapEur (30% of ACCOUNT_TIERS price)", () => {
-  it("premium 6, architect 15, constructor 45, free/guest 0", () => {
-    expect(getUserCostCapEur("premium")).toBe(6);
-    expect(getUserCostCapEur("architect")).toBe(15);
-    expect(getUserCostCapEur("constructor")).toBe(45);
+describe("getUserCostCapEur (10% of ACCOUNT_TIERS price, 17 Dec 2026)", () => {
+  it("premium 2, architect 5, constructor 15, free/guest 0", () => {
+    expect(getUserCostCapEur("premium")).toBe(2);
+    expect(getUserCostCapEur("architect")).toBe(5);
+    expect(getUserCostCapEur("constructor")).toBe(15);
     expect(getUserCostCapEur("free")).toBe(0);
     expect(getUserCostCapEur("guest_free")).toBe(0);
   });
-  it("beta promo user (free, invited < 3 months ago) counts as premium → 6", () => {
+  it("beta promo user (free, invited < 3 months ago) counts as premium → 2", () => {
     const anchor = new Date(Date.now() - 10 * 86400_000).toISOString();
-    expect(getUserCostCapEur(getEffectiveTier("free", anchor))).toBe(6);
+    expect(getUserCostCapEur(getEffectiveTier("free", anchor))).toBe(2);
   });
 });
 
@@ -79,17 +80,35 @@ describe("units", () => {
 });
 
 describe("isOverCostCap / recordUserCost (db)", () => {
-  it("premium: under cap, then over after €6 spent", async () => {
+  it("premium: under budget, over after €2, hard at €4", async () => {
     const db = fakeDb();
     const c = ctx("premium");
     expect(await isOverCostCap(c, db.deps)).toBe(false);
-    await recordUserCost(c, 5 / 0.92, db.deps); // €5
+    await recordUserCost(c, 1.5 / 0.92, db.deps); // €1.5
     expect(await isOverCostCap(c, db.deps)).toBe(false);
-    await recordUserCost(c, 1 / 0.92, db.deps); // €6 total
+    await recordUserCost(c, 0.5 / 0.92, db.deps); // €2 total
     const s = await getCostCapState(c, db.deps);
-    expect(s.usedEur).toBeCloseTo(6, 5);
+    expect(s.usedEur).toBeCloseTo(2, 5);
     expect(s.over).toBe(true);
+    expect(s.level).toBe("over");
     expect(s.source).toBe("db");
+    await recordUserCost(c, 2 / 0.92, db.deps); // €4 = 2× budget
+    expect((await getCostCapState(c, db.deps)).level).toBe("hard");
+  });
+
+  it("80% alert fires exactly once, when the line is crossed", async () => {
+    const db = fakeDb();
+    const alerts: BudgetAlert[] = [];
+    const deps: CostCapDeps = { ...db.deps, alert: (a) => alerts.push(a) };
+    const c = ctx("architect"); // €5 budget → alert at €4
+    await recordUserCost(c, 3.9 / 0.92, deps);
+    expect(alerts).toHaveLength(0);
+    await recordUserCost(c, 0.2 / 0.92, deps); // €4.1
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({ subject: "user:u1", tier: "architect", capEur: 5 });
+    expect(alerts[0].usedEur).toBeCloseTo(4.1, 5);
+    await recordUserCost(c, 1 / 0.92, deps);
+    expect(alerts).toHaveLength(1);
   });
 
   it("parallel add_cost calls never lose an increment", async () => {
@@ -157,11 +176,12 @@ describe("before migration 014 / errors", () => {
   });
 });
 
-describe("consultant providers", () => {
-  it("anthropic/openai paid, groq/pollinations free", () => {
-    expect(isPaidConsultantProvider("anthropic")).toBe(true);
-    expect(isPaidConsultantProvider("openai")).toBe(true);
-    expect(isPaidConsultantProvider("groq")).toBe(false);
-    expect(isPaidConsultantProvider("pollinations")).toBe(false);
+describe("budgetLevel", () => {
+  it("ok below budget, over from budget, hard from 2× budget, ok when no budget", () => {
+    expect(budgetLevel(4.99, 5)).toBe("ok");
+    expect(budgetLevel(5, 5)).toBe("over");
+    expect(budgetLevel(9.99, 5)).toBe("over");
+    expect(budgetLevel(10, 5)).toBe("hard");
+    expect(budgetLevel(100, 0)).toBe("ok");
   });
 });
