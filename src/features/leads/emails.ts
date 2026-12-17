@@ -41,6 +41,8 @@ export function teamLeadEmail(lead: Lead, opts: { stored: boolean }): { subject:
   const p = "project" in lead ? lead.project : undefined;
   // No name or address in the subject: it is written to the server log.
   const detail = p ? `${p.type}, ${p.areaM2} m²` : lead.kind === "contact" ? TOPIC_RO[lead.topic] : lead.kind === "feedback" ? lead.page : "";
+  // Telegram bot /oferta (features/telegram): sent as feedback from page "/telegram", name + phone in the message.
+  const title = lead.kind === "feedback" && lead.page === "/telegram" ? "Cerere de ofertă din Telegram" : KIND_RO[lead.kind];
   const rows = [
     row("Nume", "name" in lead ? lead.name : undefined),
     row("E-mail", lead.email),
@@ -54,8 +56,8 @@ export function teamLeadEmail(lead: Lead, opts: { stored: boolean }): { subject:
       + row("Ruta de autorizare", ROUTE_RO[p.route]) + (p.route === "unknown" && p.likelyRoute ? row("Ruta posibilă pentru acest tip", LIKELY_RO[p.likelyRoute]) : "") : "",
   ].join("");
   return {
-    subject: `${KIND_RO[lead.kind]}: ${detail}`.slice(0, 150),
-    html: layout("ro", `<h2 style="margin:0 0 12px;font-size:18px;">${KIND_RO[lead.kind]}</h2><table>${rows}</table>
+    subject: `${title}: ${detail}`.slice(0, 150),
+    html: layout("ro", `<h2 style="margin:0 0 12px;font-size:18px;">${title}</h2><table>${rows}</table>
 ${lead.message ? `<p style="margin:16px 0 0;padding:12px;background:#f3f4f6;border-radius:8px;white-space:pre-wrap;">${esc(lead.message)}</p>` : ""}
 <p style="margin:16px 0 0;font-size:12px;color:#6b7280;">${lead.email ? "Răspunde direct la acest e-mail: ajunge la vizitator. Termen promis pe site: 24 de ore lucrătoare." : "Fără adresă de răspuns."}${p ? " Datele proiectului vin din browser și nu sunt verificate." : ""}${opts.stored ? "" : " Nu s-a salvat în baza de date: acest e-mail este singura copie."}</p>`),
   };
