@@ -43,7 +43,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
     if (success) {
       // Small delay to ensure auth state is hydrated before navigation
       await new Promise((r) => setTimeout(r, 100));
-      router.push(returnTo ?? "/dashboard");
+      // A full load: the router still holds the redirect that brought the visitor here
+      // (/project/new → /register) and router.push would leave them on this page.
+      if (returnTo) window.location.assign(returnTo);
+      else router.push("/dashboard");
     }
   };
 

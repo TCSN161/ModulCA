@@ -28,10 +28,10 @@ import { test, expect } from "@playwright/test";
 
 /** Critical user journey — every route here must work on mobile */
 const ROUTES = [
-  { path: "/", heading: /Design Your.*Modular Home/i, name: "Landing" },
+  { path: "/", heading: /extra room/i, name: "Landing" },
   { path: "/portfolio", heading: /Built with ModulCA/i, name: "Portfolio list" },
   { path: "/portfolio/riverside-cabin", heading: /Riverside Cabin/i, name: "Portfolio detail" },
-  { path: "/pricing", heading: /Choose Your Plan/i, name: "Pricing" },
+  { path: "/pricing", heading: /Prices/i, name: "Pricing" },
   { path: "/quiz", heading: /Architectural Profile/i, name: "Quiz" },
   { path: "/library", heading: /Knowledge Library/i, name: "Library" },
   { path: "/blog", heading: /Blog|Modular|Insights/i, name: "Blog" },

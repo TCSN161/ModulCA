@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AuthNav } from "@/features/auth/components/AuthNav";
 import LanguageSwitcher from "@/features/shared/components/LanguageSwitcher";
+import { ANNEX_START_HREF } from "../links";
 
 /** One header for the public pages; below lg everything lives in the menu. */
 export default function SiteHeader() {
@@ -15,7 +16,7 @@ export default function SiteHeader() {
   const links = [
     { href: "/#uses", label: t("uses") },
     { href: "/#sizes", label: t("sizes") },
-    { href: "/#how", label: t("how") },
+    { href: "/#process", label: t("how") },
     { href: "/#faq", label: t("faq") },
     { href: "/portfolio", label: tNav("portfolio") },
     { href: "/pricing", label: t("plans") },
@@ -38,9 +39,9 @@ export default function SiteHeader() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <LanguageSwitcher />
-          <AuthNav demoAsLink />
+          <AuthNav hideDemo />
           <Link
-            href="/project/new"
+            href={ANNEX_START_HREF}
             className="whitespace-nowrap rounded-[12px] bg-brand-olive-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-olive-800"
           >
             {t("start")}
@@ -49,7 +50,7 @@ export default function SiteHeader() {
 
         <div className="flex items-center gap-2 lg:hidden">
           <Link
-            href="/project/new"
+            href={ANNEX_START_HREF}
             className="whitespace-nowrap rounded-[12px] bg-brand-olive-700 px-4 py-2.5 text-sm font-semibold text-white"
           >
             {t("start")}
@@ -84,7 +85,7 @@ export default function SiteHeader() {
           </nav>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-brand-bone-300 px-3 pt-3">
             <LanguageSwitcher variant="inline" />
-            <AuthNav />
+            <AuthNav hideDemo />
           </div>
         </div>
       )}

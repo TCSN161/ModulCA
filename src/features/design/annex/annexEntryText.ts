@@ -47,6 +47,12 @@ export const ANNEX_ENTRY_TEXT = {
     en: "Next: the plan, the permit route (Technical step), the render and the presentation. You can add your plot any time in the Land step.",
     nl: "Daarna: het plan, de vergunningsroute (stap Technisch), de render en de presentatie. Je perceel kun je altijd toevoegen in de stap Terrein.",
   },
+  newProjectText: {
+    ro: "Dă-i un nume. Apoi alegi tipul, înălțimea și amenajarea.",
+    en: "Give it a name. Then you pick the type, height and layout.",
+    nl: "Geef het een naam. Daarna kies je het type, de hoogte en de inrichting.",
+  },
+  newProjectPlaceholder: { ro: "Anexa mea", en: "My annex", nl: "Mijn bijgebouw" },
   newProjectOption: {
     ro: "Vreau o anexă (< 20 m², fără desen pe hartă)",
     en: "I want an annex (< 20 m², no map drawing)",

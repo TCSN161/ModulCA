@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { imagePath, sizeOf, type UseCase } from "../uses";
+import { imagePath, saleStatus, sizeOf, type UseCase } from "../uses";
 import PlanSvg from "./PlanSvg";
 import RouteChip from "./RouteChip";
+import StatusChip from "./StatusChip";
 
 export default function UseCard({ use, priority = false }: { use: UseCase; priority?: boolean }) {
   const t = useTranslations("showcase");
@@ -35,6 +36,9 @@ export default function UseCard({ use, priority = false }: { use: UseCase; prior
             <PlanSvg use={use} label={t("plan.alt", { name })} className="max-h-full w-full" />
           </div>
         )}
+        <span className="absolute left-2 top-2">
+          <StatusChip status={saleStatus(use)} />
+        </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="text-lg font-bold tracking-heading text-brand-charcoal">{name}</h3>
