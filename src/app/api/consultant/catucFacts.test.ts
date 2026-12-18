@@ -9,11 +9,22 @@ describe("CATUC facts block (BUG-ST13)", () => {
     expect(CATUC_FACTS).toContain("Informativ, nu consultanță juridică");
   });
 
+  it("states the art. 301 regularisation rules and marks the bills as not in force", () => {
+    for (const s of ["art. 301(2)", "NO deadline to apply", "until 25.08.2027", "art. 301(11)", "art. 301(12)", "862/14.10.2026", "art. 279(1)"]) {
+      expect(CATUC_FACTS).toContain(s);
+    }
+    expect(CATUC_FACTS).toContain("Never give 25.08.2027 as a deadline for Case A");
+    const bills = CATUC_FACTS.indexOf("NOT LAW, not in force");
+    expect(bills).toBeGreaterThan(-1);
+    for (const b of ["L597/2026", "L638/2026"]) expect(CATUC_FACTS.indexOf(b)).toBeGreaterThan(bills);
+  });
+
   it("detects CATUC / permit questions with or without diacritics", () => {
     expect(isCatucQuestion("Ce spune CATUC (Legea 169/2026) despre o casă modulară?")).toBe(true);
     expect(isCatucQuestion("Am nevoie de autorizație de construire?")).toBe(true);
     expect(isCatucQuestion("Pot face doar notificare la primărie?")).toBe(true);
     expect(isCatucQuestion("Do I need a building permit in Romania?")).toBe(true);
+    expect(isCatucQuestion("Cum regularizez o anexă de 40 mp?")).toBe(true);
     expect(isCatucQuestion("Minimum bedroom size?")).toBe(false);
   });
 
