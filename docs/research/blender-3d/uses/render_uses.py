@@ -13,6 +13,7 @@ SCENES, OUT, ONLY = argv[0], argv[1], argv[2:]
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 SAMPLES = int(os.environ.get("SAMPLES", "96"))
 SCALE = int(os.environ.get("SCALE", "100"))
+PNG = os.environ.get("PNG") == "1"  # lossless original (then make the .jpg of the site from it)
 HERO = os.environ.get("HERO") == "1"  # wide home-page frame, building on the right: hero.jpg
 
 H = 2.70   # clear height
@@ -266,7 +267,8 @@ def slats(x0, x1, y, z0, z1, m, step=0.11, w=0.05, d=0.025, axis="x"):
             box(y - d, a, z0, y, a + w, z1, m, 0.004)
 
 
-def building(mods, M):
+def building(mods, M, behind=False, covered=False):
+    """One row. behind = another row stands in front of it; covered = another row stands behind it."""
     n = len(mods)
     W = n * 3.0
     top = BASE + H
@@ -278,7 +280,7 @@ def building(mods, M):
         if walled or mod["type"] == "summer-kitchen":
             box(ox, 3 - T, BASE, ox + 3, 3, top, M["back"], 0)
             slats(ox + 0.1, ox + 2.9, 3 - T, BASE, top - 0.05, M["slat"])
-        else:
+        elif not covered:
             slats(ox + 0.1, ox + 2.9, 2.98, BASE, top, M["slat"], step=0.22)
         for it in mod["items"]:
             # things outside the footprint (grill) only where nothing is built next to them
@@ -290,7 +292,8 @@ def building(mods, M):
                 primitive_item(it, ox)
         # ceiling light + front LED line
         box(ox + 0.25, 2.62, top - 0.035, ox + 2.75, 2.68, top - 0.015, M["led"], 0)
-        box(ox + 0.1, -0.2, top - 0.012, ox + 2.9, -0.16, top - 0.002, M["led"], 0)
+        if not behind:
+            box(ox + 0.1, -0.2, top - 0.012, ox + 2.9, -0.16, top - 0.002, M["led"], 0)
         light = bpy.data.lights.new("in", "AREA")
         light.energy, light.size, light.color = 55, 1.4, (1.0, 0.68, 0.40)
         lo = bpy.data.objects.new("in", light)
@@ -322,6 +325,14 @@ def building(mods, M):
             for fy in (0.12, 1.0, 1.9, 2.74):
                 box(ox - 0.03, fy, BASE, ox + 0.03, fy + 0.06, top, M["frame"])
             box(ox - 0.004, 0.12, BASE, ox + 0.004, 2.8, top, glass(), 0)
+        # closed module next to an open one: a clad wall, on the closed side
+        if i and "open" in (mods[i - 1]["front"], mod["front"]) and {"solid", "doors"} & {mods[i - 1]["front"], mod["front"]}:
+            a = ox if walled else ox - T
+            box(a, 0, BASE, a + T, 3, top, M["dark"], 0)
+            face = a if walled else a + T + 0.025
+            slats(0.02, 2.98, face, BASE, top, M["dark"], step=0.12, w=0.07, axis="y")
+        if mod.get("wallWest"):
+            box(ox - 0.06, 0.12, BASE, ox + 0.06, 3 - T, top, M["back"], 0)
         # divider between two enclosed modules
         if i and mods[i - 1]["front"] != "open" and walled and (mod["front"] != mods[i - 1]["front"] or mod["type"] != mods[i - 1]["type"]):
             if mod["front"] == "solid" or mods[i - 1]["front"] == "solid":
@@ -340,9 +351,22 @@ def building(mods, M):
         else:
             slats(0.1, 2.8, W - T, BASE, top - 0.05, M["slat"], axis="y")
             slats(0.02, 2.98, W + 0.025, BASE, top, M["dark"], step=0.12, w=0.07, axis="y")
-    box(-0.12, -0.35, top, W + 0.12, 3.12, top + 0.22, M["roof"], 0.015)
-    box(-0.15, -0.38, top + 0.22, W + 0.15, 3.15, top + 0.25, M["frame"])
+    y0, y1 = (0.0 if behind else -0.35), (3.0 if covered else 3.12)
+    box(-0.12, y0, top, W + 0.12, y1, top + 0.22, M["roof"], 0 if behind or covered else 0.015)
+    box(-0.15, y0 - (0 if behind else 0.03), top + 0.22, W + 0.15, y1 + (0 if covered else 0.03), top + 0.25, M["frame"])
     return W
+
+
+def buildings(mods, cols, M):
+    """Rows from north to south; the last one is the entry side, where the camera stands."""
+    rows = [mods[i:i + cols] for i in range(0, len(mods), cols)]
+    for k, row in enumerate(rows):
+        before = set(bpy.data.objects)
+        building(row, M, behind=k < len(rows) - 1, covered=k > 0)
+        for o in set(bpy.data.objects) - before:
+            if o.parent is None:
+                o.location.y += 3.0 * (len(rows) - 1 - k)
+    return cols * 3.0, len(rows) * 3.0
 
 
 def leaf_clump(name, color, n=1100, leaf=0.045):
@@ -372,9 +396,10 @@ def put(me, loc, scale, rz=None):
     bpy.context.collection.objects.link(o)
 
 
-def garden(W, M):
+def garden(W, D, M):
+    back = D - 3.0  # plants behind the house move with its depth
     box(-40, -30, -0.2, W + 40, 60, 0.0, M["grass"], 0)
-    box(-0.7, -1.0, 0.0, W + 0.7, 3.7, 0.015, M["gravel"], 0)
+    box(-0.7, -1.0, 0.0, W + 0.7, D + 0.7, 0.015, M["gravel"], 0)
     for i in range(9):
         t = i / 8
         x = W * 0.38 - 2.4 * t * t + random.uniform(-0.05, 0.05)
@@ -386,14 +411,14 @@ def garden(W, M):
     blade = leaf_clump("blade", (0.42, 0.30, 0.12), 380, 0.03)
     for _ in range(70):
         x = random.uniform(-14, W + 14)
-        y = random.uniform(8.5, 22)
+        y = random.uniform(8.5, 22) + back
         h = random.uniform(1.6, 3.6)
         for j in range(5):
             put(random.choice(clumps), (x + random.uniform(-1, 1), y + random.uniform(-1, 1), 0.8 + j * h * 0.42),
                 (h * 0.62, h * 0.62, h * 0.55))
     for _ in range(150):
         x = random.uniform(-9, W + 9)
-        y = random.uniform(4.6, 7.8)
+        y = random.uniform(4.6, 7.8) + back
         s = random.uniform(0.35, 0.85)
         put(random.choice(clumps), (x, y, s * 0.6), (s, s, s * 0.85))
         if random.random() < 0.25:
@@ -402,7 +427,7 @@ def garden(W, M):
         cx = -2.1 if side < 0 else W + 2.1
         for _ in range(26):
             x = cx + random.uniform(-0.9, 0.9) + side * random.uniform(0, 1.2)
-            y = random.uniform(-0.4, 4.4)
+            y = random.uniform(-0.4, 4.4 + back)
             s = random.uniform(0.22, 0.55)
             put(random.choice(clumps + [blade]), (x, y, s * 0.55), (s, s, s * (1.3 if random.random() < 0.3 else 0.8)))
     # lawn tufts in the foreground
@@ -418,10 +443,11 @@ def garden(W, M):
 
 # camera angle per scene (degrees; negative = from the west side). A single module
 # seen from the left hides what stands on its west wall, so some look from the right.
-AZIMUTH = {"music-room": 8, "craft-workshop": 21, "library": -15, "playroom": 21, "garden-storage": 20}
+AZIMUTH = {"music-room": 8, "craft-workshop": 21, "library": -15, "playroom": 21, "garden-storage": 20,
+           "lounge-kitchen-terrace": -24, "office-gym-bath": -17}
 
 
-def sky_and_camera(W, slug):
+def sky_and_camera(W, D, slug):
     sc = bpy.context.scene
     world = bpy.data.worlds.new("w")
     sc.world = world
@@ -450,7 +476,8 @@ def sky_and_camera(W, slug):
     cam.lens = 57
     co = bpy.data.objects.new("c", cam)
     target = Vector((W / 2, 1.0, 1.35))
-    dist = 6.2 + W * 1.12
+    # long rows and the 2 x 2 block need a little more room on the sides
+    dist = 6.2 + W * 1.12 + max(0.0, W - 6.0) * 0.28 + (D - 3.0) * 0.5
     az = math.radians(AZIMUTH.get(slug, -27))
     co.location = (target.x + dist * math.sin(az), target.y - dist * math.cos(az), 2.55)
     co.rotation_euler = (target - co.location).to_track_quat("-Z", "Y").to_euler()
@@ -487,7 +514,7 @@ def render(path):
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
     sc.view_settings.exposure = 0.85
-    sc.render.image_settings.file_format = "JPEG"
+    sc.render.image_settings.file_format = "PNG" if PNG else "JPEG"
     sc.render.image_settings.quality = 82
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
@@ -500,7 +527,7 @@ for scene in json.load(open(SCENES, encoding="utf-8")):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     random.seed(sum(map(ord, scene["slug"])))
     M = mats()
-    W = building(scene["modules"], M)
-    garden(W, M)
-    sky_and_camera(W, scene["slug"])
-    render(os.path.join(OUT, ("hero" if HERO else scene["slug"]) + ".jpg"))
+    W, D = buildings(scene["modules"], scene["cols"], M)
+    garden(W, D, M)
+    sky_and_camera(W, D, scene["slug"])
+    render(os.path.join(OUT, ("hero" if HERO else scene["slug"]) + (".png" if PNG else ".jpg")))

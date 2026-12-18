@@ -1,14 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { imagePath, saleStatus, sizeOf, type UseCase } from "../uses";
+import { useFormatter, useTranslations } from "next-intl";
+import { likelyPackage } from "../packageLine";
+import { imagePath, sizeOf, type UseCase } from "../uses";
 import PlanSvg from "./PlanSvg";
-import RouteChip from "./RouteChip";
-import StatusChip from "./StatusChip";
+
+/** Two small cards per row on a phone, three on a large screen. */
+export const USE_GRID = "grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3";
 
 export default function UseCard({ use, priority = false }: { use: UseCase; priority?: boolean }) {
   const t = useTranslations("showcase");
+  const tp = useTranslations("pricing.packages");
+  const fmt = useFormatter();
   const size = sizeOf(use);
+  const pack = likelyPackage(use);
   const name = t(`uses.${use.slug}.name`);
 
   return (
@@ -23,11 +28,11 @@ export default function UseCard({ use, priority = false }: { use: UseCase; prior
               src={imagePath(use.slug)}
               alt={t("concept.alt", { name })}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              sizes="(max-width: 1024px) 50vw, 33vw"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               priority={priority}
             />
-            <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white">
+            <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[9px] sm:px-2.5 sm:py-1 sm:text-[11px] font-medium text-white">
               {t("concept.badge")}
             </span>
           </>
@@ -36,22 +41,19 @@ export default function UseCard({ use, priority = false }: { use: UseCase; prior
             <PlanSvg use={use} label={t("plan.alt", { name })} className="max-h-full w-full" />
           </div>
         )}
-        <span className="absolute left-2 top-2">
-          <StatusChip status={saleStatus(use)} />
-        </span>
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <h3 className="text-lg font-bold tracking-heading text-brand-charcoal">{name}</h3>
-        <p className="text-sm leading-relaxed text-brand-gray">{t(`uses.${use.slug}.tagline`)}</p>
-        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-          <div>
-            <p className="mb-1.5 text-xs font-semibold text-brand-charcoal">
-              {t("size.short", { width: size.widthM, depth: size.depthM, area: size.areaM2 })}
-            </p>
-            <RouteChip route={use.route} />
-          </div>
-          {use.render && <PlanSvg use={use} label={t("plan.alt", { name })} className="w-24 shrink-0" />}
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-5">
+        <h3 className="text-sm leading-snug sm:text-lg font-bold tracking-heading text-brand-charcoal">{name}</h3>
+        <p className="hidden text-sm leading-relaxed text-brand-gray sm:block">{t(`uses.${use.slug}.tagline`)}</p>
+        <div className="flex items-end justify-between gap-3">
+          <p className="text-xs text-brand-gray">
+            {t("size.short", { width: fmt.number(size.widthM), depth: fmt.number(size.depthM), area: fmt.number(size.areaM2) })}
+          </p>
+          {use.render && <PlanSvg use={use} label={t("plan.alt", { name })} className="hidden max-h-16 w-24 shrink-0 sm:block" />}
         </div>
+        <p className="mt-auto border-t border-brand-bone-300 pt-2 text-xs font-semibold leading-snug text-brand-charcoal sm:text-sm" data-testid={`package-${use.slug}`}>
+          {t(`package.${pack.route}`, { price: tp("eur", { n: pack.eur }) })}
+        </p>
       </div>
     </Link>
   );

@@ -3,11 +3,10 @@ import { useTranslations } from "next-intl";
 import Footer from "@/features/shared/components/Footer";
 import { estimatedBuiltAreaM2, GRID_PITCH_M, rowLength } from "@/features/design/sharedWalls";
 import { softwareAppSchema, jsonLdScript } from "@/shared/lib/schema";
-import { FEATURED_USES, OTHER_USES } from "../uses";
 import SiteHeader from "./SiteHeader";
 import Hero from "./Hero";
 import PlatformShots from "./PlatformShots";
-import UseCard from "./UseCard";
+import UseGroups from "./UseGroups";
 import ContactSection from "./Contact";
 import Faq from "./Faq";
 import ProcessSteps from "./ProcessSteps";
@@ -41,25 +40,8 @@ export default function HomePage() {
         <section id="uses" className="scroll-mt-20 px-4 py-16 sm:py-20">
           <div className="mx-auto max-w-6xl">
             <h2 className="mb-3 text-2xl font-bold tracking-heading text-brand-charcoal sm:text-3xl">{t("usesSection.title")}</h2>
-            <p className="mb-10 max-w-2xl text-sm leading-relaxed text-brand-gray sm:text-base">{t("usesSection.subtitle")}</p>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURED_USES.map((u) => (
-                <UseCard key={u.slug} use={u} />
-              ))}
-            </div>
-            <details className="group/all mt-8" data-testid="uses-all">
-              <summary className="btn-secondary w-fit cursor-pointer list-none px-6 py-3 text-sm [&::-webkit-details-marker]:hidden">
-                {t("usesSection.more", { count: OTHER_USES.length })}
-                <span aria-hidden="true" className="ml-2 transition-transform group-open/all:rotate-180">▾</span>
-              </summary>
-              <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {OTHER_USES.map((u) => (
-                  <UseCard key={u.slug} use={u} />
-                ))}
-              </div>
-            </details>
-            <p className="mt-6 max-w-4xl text-xs leading-relaxed text-brand-gray">{t("status.legend")}</p>
-            <p className="mt-3 max-w-4xl text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")} <Link href="/contact" className="underline">{t("route.disclaimerLink")}</Link></p>
+            <p className="mb-6 max-w-2xl text-sm leading-relaxed text-brand-gray sm:text-base">{t("usesSection.subtitle")}</p>
+            <UseGroups />
           </div>
         </section>
 

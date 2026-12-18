@@ -1,5 +1,7 @@
 import { useTranslations } from "next-intl";
-import type { UseStatus } from "../uses";
+
+/** first = we start selling with it; soon = follows; request = we talk first. */
+export type UseStatus = "first" | "soon" | "request";
 
 const TONE: Record<UseStatus, string> = {
   first: "bg-brand-olive-700 text-white",
@@ -7,7 +9,7 @@ const TONE: Record<UseStatus, string> = {
   request: "bg-brand-bone-200 text-brand-charcoal border border-brand-bone-400",
 };
 
-/** When we will sell the file for this use (not which papers it needs: that is RouteChip). */
+/** When a package goes on sale (pricing page). */
 export default function StatusChip({ status }: { status: UseStatus }) {
   const t = useTranslations("showcase.status");
   return (

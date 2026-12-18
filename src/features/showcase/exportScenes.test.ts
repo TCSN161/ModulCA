@@ -39,9 +39,11 @@ describe("public use catalogue", () => {
     if (!out) return;
     const scenes = USE_CASES.filter((u) => u.render).map((u) => ({
       slug: u.slug,
+      cols: u.cols ?? u.modules.length,
       modules: u.modules.map((m) => ({
         type: m.type,
         front: m.front,
+        wallWest: m.wallWest,
         items: moduleItems(m).map((it) => ({ ...it, ...modelFrame(it), glb: glbFor(it) })),
       })),
     }));

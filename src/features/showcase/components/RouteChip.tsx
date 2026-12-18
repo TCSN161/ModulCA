@@ -5,6 +5,7 @@ const TONE: Record<RouteClass, string> = {
   possible: "bg-brand-olive-100 text-brand-olive-800",
   unclear: "bg-amber-100 text-amber-900",
   veryUnclear: "bg-amber-100 text-amber-900",
+  over20: "bg-amber-100 text-amber-900",
   permit: "bg-orange-100 text-orange-900",
 };
 

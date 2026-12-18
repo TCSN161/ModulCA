@@ -2044,8 +2044,9 @@
     },
     "usesSection": {
       "title": "Ce fel de anexă vrei?",
-      "subtitle": "Începem cu trei: foișor, magazie și bucătărie de vară. Imaginile sunt randări concept; nu avem încă proiecte construite.",
-      "more": "Vezi toate (încă {count})"
+      "subtitle": "Alege mărimea și vezi exemple. Imaginile sunt randări concept; nu avem încă proiecte construite.",
+      "tab": "{count, plural, one {# modul} few {# module} other {# de module}}",
+      "examples": "{count, plural, one {# exemplu} few {# exemple} other {# de exemple}}"
     },
     "route": {
       "possible": {
@@ -2066,7 +2067,11 @@
       },
       "height": "Traseul fără formalități cere cel mult 2,50 m înălțime. Modulul jos are circa 1,90 m liber; modulul jos îngropat, așezat cu 15 cm sub teren într-o cuvă de pietriș drenată, are circa 2,20 m liber și tot 2,50 m peste teren. Modulul mediu (3,00 m) și cel înalt (3,30 m) cer de regulă notificare sau autorizație.",
       "disclaimer": "Informații orientative pentru România, care nu înlocuiesc consultanța de specialitate. Decizia finală aparține primăriei. Pentru detalii, modificări sau adaptări la terenul tău, poți vorbi cu un specialist din echipa noastră sau dintre colaboratorii noștri. În alte țări se aplică alte reguli.",
-      "disclaimerLink": "Scrie-ne"
+      "disclaimerLink": "Scrie-ne",
+      "over20": {
+        "chip": "Peste 20 m²: de regulă notificare",
+        "text": "Peste 20 m² nu se mai aplică traseul fără formalități. La sat, până la 50 m² împreună cu celelalte anexe, în afara zonelor protejate și a satelor din zone metropolitane, traseul probabil e notificarea. În oraș sau peste 50 m² e de regulă nevoie de autorizație. Legea nu numește clar toate utilizările, de exemplu biroul sau sala de sport: întreabă primăria, în scris."
+      }
     },
     "sizes": {
       "title": "Anexe din module de 3 × 3 m",
@@ -2328,19 +2333,19 @@
         "fit2": "Masă mică lângă bucătărie",
         "fit3": "Canapea de exterior, scaune și măsuță",
         "metaTitle": "Lounge de grădină și bucătărie de vară, același acoperiș",
-        "metaDescription": "Două module deschise de 3 × 3 m: bucătărie de vară și loc de stat, sub același acoperiș. Probabil fără formalități la țară, cu modul jos. Concept.",
+        "metaDescription": "Două module deschise de 3 × 3 m: bucătărie de vară și loc de stat, sub același acoperiș. La țară, probabil cu notificare. Concept.",
         "headline": "Gătit și stat afară, sub același acoperiș",
         "b1": "Cine gătește rămâne în conversație cu ceilalți.",
         "b2": "Deschis spre grădină sau piscină: vezi tot de pe canapea.",
         "b3": "Două module rămân sub 20 m² la sol; atenție, limita se adună cu celelalte anexe de pe teren.",
         "b4": "Fațada și iluminatul se aleg din opțiunile de mai jos.",
-        "height": "Recomandăm modulul jos îngropat (circa 2,20 m liber, 2,50 m peste teren): stai drept la blat și rămâi pe traseul fără formalități, dacă terenul trece verificarea. Modulul jos (circa 1,90 m liber) e varianta de rezervă. Modulul mediu e mai aerisit, dar cere de regulă notificare.",
-        "route": "Probabil fără formalități (P2), în condiții. Bucătăria de vară e numită în lege; un lounge deschis seamănă cu o terasă acoperită, dar e de confirmat. Închis cu sticlă devine cameră, iar traseul se schimbă. Condițiile: mediu rural, lângă o locuință unifamilială, cel mult 20 m² împreună cu celelalte anexe, cel mult 2,50 m înălțime, fără fundație, demontabil. Certificatul de urbanism decide.",
-        "pkg": "Cu modulul jos sau jos îngropat: P2 (fără formalități). Apa și scurgerea pentru chiuvetă se racordează separat, de un instalator.",
+        "height": "Recomandăm modulul jos îngropat (circa 2,20 m liber, 2,50 m peste teren): stai drept la blat și rămâi sub limita de înălțime, dacă primăria confirmă traseul fără formalități și terenul trece verificarea. Modulul jos (circa 1,90 m liber) e varianta de rezervă. Modulul mediu e mai aerisit și merge cu notificare.",
+        "route": "Probabil cu notificare (P3): e varianta prudentă. Bucătăria de vară e numită în lege, dar lounge-ul nu, chiar dacă seamănă cu o terasă acoperită. De aceea nu ne bazăm pe traseul fără formalități. Închis cu sticlă devine cameră. În oraș sau într-o zonă protejată e de regulă nevoie de autorizație. Certificatul de urbanism decide.",
+        "pkg": "Probabil P3 (notificare). Dacă primăria confirmă în scris că merge fără formalități, se potrivește P2, cu modulul jos sau jos îngropat. Apa și scurgerea pentru chiuvetă se racordează separat, de un instalator.",
         "q1": "Merge lângă piscină?",
         "a1": "Da, ca loc de stat și de gătit. Pentru duș, vestiar sau tehnica piscinei e nevoie de alte module și, probabil, de alt traseu de autorizare.",
         "q2": "Pot închide lounge-ul cu sticlă?",
-        "a2": "Se poate, cu vitrarea panoramică, dar un lounge închis devine cameră: traseul de autorizare se schimbă, probabil spre notificare. Hotărăște înainte de comandă.",
+        "a2": "Se poate, cu vitrarea panoramică, dar un lounge închis devine cameră și poate cere alt traseu de autorizare. Hotărăște înainte de comandă.",
         "q3": "Câți oaspeți încap?",
         "a3": "În modulul de stat încap o canapea de circa 1,80 m, două fotolii și o măsuță; în bucătărie, o masă cu două scaune. Pentru mese mai mari, adaugă un foișor alături."
       },
@@ -2368,9 +2373,9 @@
         "b2": "Sculele stau la vedere, pe peretele de lucru, iar materialele pe rafturi.",
         "b3": "Ușa e în față, iar ceilalți trei pereți rămân plini, pentru rafturi și scule.",
         "b4": "Același modul are și o amenajare de magazie, dacă nevoile se schimbă.",
-        "height": "Recomandăm modulul jos îngropat (circa 2,20 m liber, 2,50 m peste teren): stai drept la banc și rămâi pe traseul fără formalități, dacă terenul trece verificarea. Modulul jos (circa 1,90 m liber) e strâmt pentru lucru în picioare. Dacă stai ore întregi în atelier, modulul mediu (circa 2,40 m liber) e mai comod, cu notificare.",
-        "route": "Probabil fără formalități (P2), de confirmat. Legea numește magazia; atelierul intră la „și altele asemenea”, ceea ce nu e sigur. În mediul rural, cu modul jos sau jos îngropat și fără fundație, traseul probabil e cel fără formalități; altfel, notificarea sau autorizația. Certificatul de urbanism decide.",
-        "pkg": "Cu modulul jos sau jos îngropat: P2 (fără formalități). Cu modulul mediu: P3 (notificare).",
+        "height": "Recomandăm modulul jos îngropat (circa 2,20 m liber, 2,50 m peste teren): stai drept la banc și rămâi sub limita de înălțime, dacă primăria confirmă traseul fără formalități și terenul trece verificarea. Modulul jos (circa 1,90 m liber) e strâmt pentru lucru în picioare. Dacă stai ore întregi în atelier, modulul mediu (circa 2,40 m liber) e mai comod, cu notificare.",
+        "route": "Probabil cu notificare (P3): e varianta prudentă. Legea numește magazia; atelierul ar intra la „și altele asemenea”, ceea ce nu e sigur, deci nu ne bazăm pe traseul fără formalități. În oraș sau într-o zonă protejată e de regulă nevoie de autorizație. Certificatul de urbanism decide.",
+        "pkg": "Probabil P3 (notificare). Dacă primăria confirmă în scris că merge fără formalități, se potrivește P2, cu modulul jos sau jos îngropat.",
         "q1": "Pot folosi scule electrice mari?",
         "a1": "Da, dacă instalația electrică e dimensionată pentru ele. Prizele, siguranțele și cablul de la casă le stabilește un electrician autorizat.",
         "q2": "Ce fac cu praful și rumegușul?",
@@ -2469,6 +2474,46 @@
         "a2": "Un acoperiș pe stâlpi, deschis pe laturi, trebuie ancorat împotriva vântului. Prinderea de tălpi sau de piloți o stabilește un specialist, după zona în care locuiești.",
         "q3": "Unde se scurge apa de pe acoperiș?",
         "a3": "Acoperișul e plat, cu o pantă mică și membrană EPDM, iar apa se strânge spre o margine. Jgheabul și locul unde duci apa le alegi la montaj."
+      },
+      "kitchen-dining-storage": {
+        "name": "Bucătărie de vară, masă și magazie",
+        "tagline": "Gătești, mănânci și strângi, sub același acoperiș.",
+        "intro": "Trei module în rând: bucătăria de vară, un loc de masă acoperit și o magazie cu uși duble.",
+        "fit1": "Blat cu chiuvetă și frigider",
+        "fit2": "Masă de picnic cu două bănci, sub acoperiș",
+        "fit3": "Magazie cu rafturi și loc pentru mașina de tuns iarba",
+        "metaTitle": "Bucătărie de vară cu loc de masă și magazie",
+        "metaDescription": "Concept pe trei module de 3 × 3 m: bucătărie de vară, loc de masă acoperit și magazie. Plan, dimensiuni și traseul probabil de autorizare."
+      },
+      "office-bath-terrace": {
+        "name": "Birou cu baie și terasă",
+        "tagline": "Lucrezi în grădină, fără drumuri până în casă.",
+        "intro": "Trei module în rând: o terasă acoperită, un birou vitrat și o baie. Apa și canalizarea se racordează separat.",
+        "fit1": "Terasă acoperită cu două scaune",
+        "fit2": "Birou cu scaun, sertare și canapea",
+        "fit3": "Baie cu duș, lavoar și WC",
+        "metaTitle": "Birou de grădină cu baie și terasă acoperită",
+        "metaDescription": "Concept pe trei module de 3 × 3 m: birou vitrat, baie și terasă acoperită. Plan, dimensiuni și traseul probabil de autorizare."
+      },
+      "lounge-kitchen-terrace": {
+        "name": "Lounge, bucătărie, terasă și magazie",
+        "tagline": "Tot ce ai nevoie afară, într-un pătrat.",
+        "intro": "Patru module, două câte două: lounge-ul și terasa în față, bucătăria de vară și magazia în spate.",
+        "fit1": "Canapea de exterior, două scaune și măsuță",
+        "fit2": "Bucătărie cu blat, chiuvetă și frigider",
+        "fit3": "Terasă acoperită și magazie cu rafturi",
+        "metaTitle": "Lounge, bucătărie de vară, terasă și magazie",
+        "metaDescription": "Concept pe patru module de 3 × 3 m, două câte două: lounge, bucătărie de vară, terasă și magazie. Plan, dimensiuni și traseul probabil."
+      },
+      "office-gym-bath": {
+        "name": "Birou, sală de sport, baie și terasă",
+        "tagline": "Muncă, mișcare și duș, în aceeași clădire.",
+        "intro": "Patru module în rând: terasă, birou, sală de sport și baie. Pardoseala sălii și ventilația trebuie dimensionate de un specialist.",
+        "fit1": "Terasă acoperită și birou vitrat cu canapea",
+        "fit2": "Sală cu rack, bancă și gantere",
+        "fit3": "Baie cu duș, lavoar și WC",
+        "metaTitle": "Birou și sală de sport în grădină, cu baie",
+        "metaDescription": "Concept pe patru module de 3 × 3 m în rând: birou, sală de sport, baie și terasă acoperită. Plan, dimensiuni și traseul probabil de autorizare."
       }
     },
     "platform": {
@@ -2532,8 +2577,13 @@
     "status": {
       "first": "Primul pachet",
       "soon": "În curând",
-      "request": "La cerere",
-      "legend": "Etichetele arată când vom vinde dosarul, nu ce acte îți cere primăria. „Primul pachet”: cu el începem vânzarea, în curând. „În curând”: urmează după el, de regulă cu notificare sau autorizație. „La cerere”: ne scrii și discutăm, de regulă cu autorizație."
+      "request": "La cerere"
+    },
+    "package": {
+      "none": "Probabil fără formalități · dosar {price}",
+      "notification": "Probabil notificare · dosar {price}, cu semnături estimate",
+      "ac": "Autorizație · dosar de la {price}, plus semnături",
+      "note": "Traseul și prețul dosarului sunt cele probabile pentru un teren la sat, lângă o casă. La marginea unui oraș sau în oraș e de regulă nevoie de autorizație. „Fără formalități” înseamnă că sunt îndeplinite toate condițiile legii, printre care cel mult 20 m² împreună cu celelalte anexe și cel mult 2,5 m înălțime; în imagini modulul are circa 3 m. Dosarele nu sunt încă în vânzare."
     }
   },
   "viewer3d": {
