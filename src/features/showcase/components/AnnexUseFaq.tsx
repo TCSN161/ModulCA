@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ANNEX_START_HREF } from "../links";
 import type { UseCase } from "../uses";
-
-/** Entry of the "Vreau o anexă" flow (5.17): type → height → furnished preset. */
-export const ANNEX_START_HREF = "/project/new?start=annex";
 
 const QUESTIONS = ["1", "2", "3", "4"] as const;
 

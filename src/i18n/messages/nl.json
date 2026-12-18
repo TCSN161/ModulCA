@@ -223,8 +223,8 @@
     }
   },
   "pricing": {
-    "title": "Kies je abonnement",
-    "subtitle": "Start gratis. Upgrade wanneer je meer kracht nodig hebt.",
+    "title": "Prijzen",
+    "subtitle": "Het account is om te ontwerpen. Het pakket is om te bouwen en betaal je één keer.",
     "beta": {
       "banner": "3 maanden gratis Premium als je je aanmeldt vóór 1 februari 2027",
       "active": "Bètabonus actief",
@@ -244,24 +244,24 @@
     "tier": {
       "free": {
         "label": "Explorer",
-        "description": "Ontwerp je eerste modulaire huis gratis. Upgrade wanneer je wilt."
+        "description": "Probeer het en bewaar je eerste projecten. Gratis."
       },
       "premium": {
         "label": "Premium",
-        "description": "Volledige ontwerpervaring. Alles om je modulaire huis te plannen."
+        "description": "Voor wie meer aan het plan werkt: PDF-tekeningen, presentatiealbum, meer AI-beelden."
       },
       "architect": {
         "label": "Architect",
-        "description": "Professionele toolkit. Beheer klanten, projecten en werk samen."
+        "description": "Voor professionals: grotere projecten, zonder limiet op het aantal."
       },
       "constructor": {
         "label": "Constructor",
-        "description": "Enterprise-oplossing. Onbeperkte projecten, white-label, dedicated support."
+        "description": "Voor bedrijven die aan veel grote projecten werken."
       }
     },
     "badge": {
-      "mostPopular": "Populairst",
-      "enterprise": "Enterprise",
+      "mostPopular": "Aanbevolen",
+      "enterprise": "Voor bedrijven",
       "betaActive": "Bèta actief"
     },
     "cta": {
@@ -270,7 +270,7 @@
       "startFree": "Start gratis",
       "redirecting": "Doorverwijzen...",
       "getConstructor": "Kies Constructor",
-      "contactCustom": "Neem contact op voor maatwerk",
+      "contactCustom": "Schrijf ons",
       "upgradeTo": "Upgrade naar {tier}",
       "getTier": "Kies {tier}",
       "upgrade": "Upgrade",
@@ -297,45 +297,41 @@
     "features": {
       "free": {
         "0": "Tot {modules} modules per project",
-        "1": "{renders} AI-renders/maand ({res})",
-        "2": "Plattegrond + doorsneden",
-        "3": "3D-rondleiding",
-        "4": "Kennisbank (gratis artikelen)",
-        "5": "AI-consultant (basis, 1 land)",
+        "1": "{renders} AI-beelden per maand",
+        "2": "Plattegronden, doorsneden en 3D-rondleiding",
+        "3": "Lijst met papieren en stappen voor de gemeente",
+        "4": "Bibliotheek: gratis artikelen",
+        "5": "AI-consultant: {messages} vragen per dag",
         "6": "{projects} opgeslagen projecten",
         "7": "Gratis Premium om te beginnen: 3 maanden tot en met 31 januari 2027, daarna 1 maand"
       },
       "premium": {
         "0": "Tot {modules} modules per project",
-        "1": "{renders} AI-renders/maand ({res})",
-        "2": "Alle 6 tekeningtypes + PDF-export",
-        "3": "Auto-tour + vergunningstracker",
-        "4": "Volledige kennisbibliotheek (alle artikelen)",
-        "5": "Geavanceerde AI-consultant (3 landen)",
-        "6": "Productcatalogus met echte prijzen",
-        "7": "{projects} projecten + deelbare links",
-        "8": "E-mailsupport"
+        "1": "{renders} AI-beelden per maand, in hogere resolutie",
+        "2": "PDF-export van de tekeningen",
+        "3": "Presentatiealbum in PDF",
+        "4": "Automatische 3D-rondleiding",
+        "5": "Bibliotheek: volledige artikelen, regels uit {regions} landen",
+        "6": "Uitgebreidere AI-consultant: {messages} vragen per dag",
+        "7": "Catalogus met voorbeeldproducten en indicatieve prijzen",
+        "8": "{projects} opgeslagen projecten",
+        "9": "E-mailsupport"
       },
       "architect": {
-        "0": "Tot {modules} modules, aangepaste maten",
-        "1": "{renders} AI-renders/maand ({res})",
-        "2": "DWG/DXF-export voor CAD",
-        "3": "Volledige bibliotheek + alle landenregels",
-        "4": "AI-consultant (Claude, diepe context)",
-        "5": "Teamsamenwerking (5 leden)",
-        "6": "Klantendashboard + analytics",
-        "7": "Onbeperkte projecten",
-        "8": "VR-modus + prioriteitssupport"
+        "0": "Alles van Premium",
+        "1": "Tot {modules} modules per project",
+        "2": "{renders} AI-beelden per maand",
+        "3": "Regels uit alle landen in de bibliotheek",
+        "4": "AI-consultant, meest uitgebreide antwoorden: {messages} vragen per dag",
+        "5": "Werkruimte: fasen, klantblad, honoraria (bewaard in je browser)",
+        "6": "Onbeperkte projecten",
+        "7": "VR-modus, met een geschikte headset"
       },
       "constructor": {
-        "0": "Tot {modules} modules per project",
-        "1": "Onbeperkte AI-renders (4K)",
-        "2": "Volledige bibliotheek + onbeperkte AI-context",
-        "3": "White-label branding",
-        "4": "Onbeperkte teamleden",
-        "5": "Geavanceerde analytics + API",
-        "6": "Onbeperkte projecten",
-        "7": "Toegewijde accountmanager"
+        "0": "Alles van Architect",
+        "1": "Tot {modules} modules per project",
+        "2": "AI-beelden zonder maandlimiet, maximaal {perDay} per dag",
+        "3": "AI-consultant: {messages} vragen per dag"
       }
     },
     "compare": {
@@ -352,33 +348,18 @@
       },
       "row": {
         "maxModules": "Max. modules per project",
-        "allModuleTypes": "Alle moduletypes",
-        "customModuleDimensions": "Aangepaste moduleafmetingen",
-        "maxTerrainSize": "Max. terreingrootte (m²)",
-        "importCadastralData": "Kadastrale data-import",
         "aiRendersPerMonth": "AI-renders per maand",
-        "renderResolution": "Renderresolutie",
         "walkthrough": "3D-rondleiding",
         "autoTour": "Auto-tour",
         "vrMode": "VR-modus",
-        "allDrawingTypes": "Alle tekeningtypes",
         "drawingPresentation": "Tekeningpresentatie",
-        "permitTracker": "Vergunningstracker",
         "exportPdf": "PDF-export",
-        "exportDwg": "DWG/DXF-export",
         "knowledgeArticlesFull": "Volledige artikelinhoud",
         "knowledgeProArticles": "Pro-artikelen (regelgeving)",
         "knowledgeRegions": "Landenregelgeving",
-        "aiConsultantTier": "Kwaliteit AI-consultant",
         "aiConsultantHistory": "Diepte AI-chatgeschiedenis",
-        "presentationTemplates": "Presentatiesjablonen",
         "pdfPresentation": "PDF-boekexport",
-        "sharableLink": "Deelbare link",
-        "maxProjects": "Max. projecten",
-        "projectCollaboration": "Teamsamenwerking",
-        "clientDashboard": "Klantendashboard",
-        "analytics": "Analytics",
-        "whiteLabel": "White-label branding"
+        "maxProjects": "Max. projecten"
       }
     },
     "faq": {
@@ -397,8 +378,55 @@
       },
       "q4": {
         "question": "Wat is het Constructor-abonnement?",
-        "answer": "Enterprise-oplossing voor bouwbedrijven. Onbeperkte projecten, white-label branding, dedicated support. Maatwerkprijzen beschikbaar voor grotere teams."
+        "answer": "Voor bedrijven die aan veel grote projecten werken: tot {modules} modules per project, onbeperkte projecten en AI-beelden zonder maandlimiet (maximaal {perDay} per dag)."
+      },
+      "q5": {
+        "question": "Heb ik een abonnement nodig om het pakket te kopen?",
+        "answer": "Nee. Het gratis account is genoeg. Het pakket betaal je apart, één keer, voor één project. Het is nog niet te koop."
       }
+    },
+    "packages": {
+      "title": "Ik bouw een bijgebouw",
+      "subtitle": "Het pakket is het dossier van je bijgebouw, met jouw gegevens en jouw grond. Eén keer betalen, voor één project, zonder abonnement.",
+      "notOnSale": "De pakketten zijn nog niet te koop.",
+      "notOnSaleText": "Hieronder staan de prijzen die we voorbereiden. Schrijf ons, dan laten we weten wanneer we starten.",
+      "cta": "Schrijf ons over je bijgebouw",
+      "contactAbout": "Ik heb interesse in het pakket voor een bijgebouw.",
+      "eur": "€ {n}",
+      "from": "vanaf {price}",
+      "group": {
+        "simple": {
+          "title": "Eenvoudig",
+          "example": "bijv. prieel, schuur"
+        },
+        "closed": {
+          "title": "Dicht of ingericht",
+          "example": "bijv. zomerkeuken"
+        },
+        "installations": {
+          "title": "Met installaties",
+          "example": "bijv. technische ruimte"
+        }
+      },
+      "none": {
+        "title": "Zonder formaliteiten",
+        "text": "Alleen als aan alle voorwaarden is voldaan: in een dorp, naast een eengezinswoning, hoogstens 20 m² samen met de andere bijgebouwen, hoogstens 2,5 m hoog, zonder fundering, demonteerbaar, van hout of metaal en volgens de lokale regels."
+      },
+      "notification": {
+        "title": "Met een melding",
+        "text": "Meestal in een dorp, tot 50 m², buiten beschermde zones en dorpen in metropoolgebieden.",
+        "priceNote": "De prijzen zijn inclusief de handtekeningen van de architect en de constructeur, geschat."
+      },
+      "permit": {
+        "title": "Met een bouwvergunning",
+        "text": "Meestal in de stad, boven 50 m² of voor een slaapruimte. We maken een offerte.",
+        "priceNote": "plus handtekeningen"
+      },
+      "note": "Een kantoor, atelier, sauna of gastenkamer vraagt meestal een melding of vergunning. De prijzen zijn voor het dossier, niet voor de bouw. De route is indicatief voor Roemenië; de gemeente beslist."
+    },
+    "plans": {
+      "title": "Ik ontwerp vaak",
+      "subtitle": "Abonnementen voor wie aan meerdere projecten werkt. Voor één bijgebouw is het gratis account genoeg."
     }
   },
   "auth": {
@@ -424,7 +452,7 @@
     "signUp": {
       "title": "Maak je ModulCA-account aan",
       "heading": "Maak je account aan",
-      "subtitle": "Begin gratis met het ontwerpen van je modulaire huis.",
+      "subtitle": "Het account is gratis. Bewaar je bijgebouw en ga verder wanneer je wilt.",
       "email": "E-mail",
       "name": "Volledige naam (optioneel)",
       "fullName": "Volledige naam",
@@ -1049,7 +1077,7 @@
     "nextDrawLand": "Volgende: grond tekenen →",
     "stepOne": "Stap 1",
     "whereTitle": "Waar ligt jouw grond?",
-    "whereSubtitle": "Kies hoe je wilt beginnen met het ontwerpen van je modulaire woning.",
+    "whereSubtitle": "Kies hoe je wilt beginnen.",
     "haveTitle": "Ik heb grond",
     "haveText": "Ik heb al een stuk grond. Vul je adres en de gegevens in en teken daarna je bouwvlak op de kaart.",
     "haveCta": "Grondgegevens invullen",
@@ -1984,22 +2012,21 @@
   "showcase": {
     "meta": {
       "title": "ModulCA — Een extra kamer in je tuin",
-      "description": "Houten modules van 3×3 m: kies een gebruik, bekijk de plattegrond, zie welke Roemeense vergunningsroute kan gelden en begin met ontwerpen."
+      "description": "Houten bijgebouwen voor je tuin: ontdek welke papieren je nodig hebt, hoe het eruitziet en wat het ongeveer kost. Gratis."
     },
     "nav": {
-      "uses": "Gebruik",
+      "uses": "Bijgebouwen",
       "sizes": "Maten",
       "how": "Zo werkt het",
       "faq": "Vragen",
-      "plans": "Abonnementen",
-      "start": "Start"
+      "plans": "Prijzen",
+      "start": "Ik wil een bijgebouw"
     },
     "hero": {
       "title": "Een extra kamer, in je tuin",
-      "subtitle": "Zie wat je mogelijk mag bouwen, hoe het eruit kan zien en wat in de prijs zit, voordat je een producent belt.",
-      "ctaUses": "Kies een gebruik",
-      "ctaLand": "Begin bij je grond",
-      "demo": "Bekijk een demoproject, zonder account"
+      "subtitle": "Ontdek welke papieren je nodig hebt, hoe het eruitziet en wat het ongeveer kost. Gratis.",
+      "demo": "Bekijk een demo, zonder account",
+      "cta": "Ik wil een bijgebouw"
     },
     "concept": {
       "badge": "Conceptrender",
@@ -2014,9 +2041,9 @@
       "short": "{width} × {depth} m · {area} m²"
     },
     "usesSection": {
-      "title": "Waarvoor wil je de ruimte?",
-      "subtitle": "Elke optie heeft maten, een plattegrond en een aanwijzing over vergunningen. De beelden zijn concepten, geen opgeleverd werk.",
-      "more": "Nog meer gebruik"
+      "title": "Wat voor bijgebouw wil je?",
+      "subtitle": "We beginnen met drie: prieel, schuur en zomerkeuken. De beelden zijn conceptrenders; we hebben nog geen gebouwde projecten.",
+      "more": "Bekijk alles (nog {count})"
     },
     "route": {
       "possible": {
@@ -2040,10 +2067,10 @@
       "disclaimerLink": "Schrijf ons"
     },
     "sizes": {
-      "title": "Modellen van modules van 3 × 3 m",
+      "title": "Bijgebouwen van modules van 3 × 3 m",
       "subtitle": "Begin met één module en combineer. Maten zijn buitenmaten; binnen blijft per module circa 2,5 × 2,5 m over.",
-      "m1": "Kantoor voor één, sauna, berging.",
-      "m2": "Een kamer met terras of badkamer. Blijft onder 20 m².",
+      "m1": "Prieel, schuur of zomerkeuken.",
+      "m2": "Een bijgebouw met terras of badkamer. Blijft onder 20 m².",
       "m4": "Meerdere functies onder één dak. Boven 20 m², dus een andere vergunningsroute.",
       "note": "De hoge module is 3,30 m totaal, de middelhoge 3,00 m; de lage en de lage verzonken variant zijn hoogstens 2,50 m boven het maaiveld. Dit zijn ontwerpmaten, nog niet door een constructeur gecontroleerd."
     },
@@ -2053,7 +2080,7 @@
       "configure": {
         "title": "Configureer in 3D",
         "who": "Jij, in de app",
-        "text": "Kies het huis of bijgebouw, de maat en de indeling. Bekijk de ruimte in 3D, op je eigen grond."
+        "text": "Kies het bijgebouw, de maat en de indeling. Bekijk de ruimte in 3D, op je eigen grond."
       },
       "price": {
         "title": "Bekijk kosten en beelden",
@@ -2071,7 +2098,8 @@
         "text": "Zie wat er volgt, welke documenten nodig zijn en wie ze regelt. Vink elke fase af, tot montage en oplevering."
       },
       "trackerCta": "Bekijk in welke fase je dossier is",
-      "trackerNote": "Werkt zonder account: de lijst wordt in je browser bewaard."
+      "trackerNote": "Werkt zonder account: de lijst wordt in je browser bewaard.",
+      "producerNote": "ModulCA is het ontwerpplatform. Productie en montage doet een producent die je zelf kiest; die bepaalt ook de levertijd. We hebben nog geen aangekondigde partners."
     },
     "steps": {
       "title": "Kiezen, produceren, leveren, intrekken",
@@ -2110,7 +2138,7 @@
       },
       "transport": {
         "title": "Transport en montage",
-        "text": "Afstand, toegang tot het terrein en de kraan."
+        "text": "Afstand, toegang tot het terrein en de kraan. Controleer op tijd de breedte van de weg en de poort en de plek voor de kraan."
       },
       "utilities": {
         "title": "Aansluitingen",
@@ -2154,17 +2182,29 @@
       }
     },
     "contact": {
-      "title": "Vertel ons wat je in je tuin wilt",
-      "text": "Stuur ons het gebruik, de plaats en de gewenste maat. Een foto van de plek helpt: die kun je per e-mail sturen.",
+      "title": "Vertel ons welk bijgebouw je wilt",
+      "text": "Stuur ons welk bijgebouw je wilt, de plaats en de maat. Een foto van de plek helpt: die kun je per e-mail sturen.",
       "email": "Schrijf ons",
-      "subjectGeneral": "Vraag over een tuinmodule",
+      "subjectGeneral": "Vraag over een bijgebouw",
       "subjectUse": "Vraag: {name}"
     },
     "builders": {
-      "title": "Bouw of ontwerp je modules?",
-      "text": "Bekijk een demoproject en de platformabonnementen voor professionals.",
-      "demo": "Bekijk een demoproject",
-      "plans": "Platformabonnementen"
+      "title": "Zoek je iets anders?",
+      "house": {
+        "title": "Een klein huis",
+        "text": "Je kunt de plattegrond proberen en een indicatieve prijs zien. Het dossier voor een huis verkopen we nog niet.",
+        "link": "Probeer de plattegrond"
+      },
+      "plans": {
+        "title": "Je ontwerpt vaak",
+        "text": "Abonnementen zijn voor wie aan meerdere projecten werkt. Voor één bijgebouw heb je er geen nodig.",
+        "link": "Bekijk de abonnementen"
+      },
+      "offices": {
+        "title": "Je hebt een ontwerpbureau",
+        "text": "Jij ontwerpt en ondertekent. Wij verkorten de voorbereiding.",
+        "link": "Voor ontwerpbureaus"
+      }
     },
     "detail": {
       "back": "Alle gebruiksvormen",
@@ -2486,6 +2526,12 @@
       "ctaTitle": "Ik wil een bijgebouw",
       "ctaText": "Kies het type, de hoogte en een indeling. De app plaatst de module, toont je de plattegrond in 3D en de waarschijnlijke vergunningsroute, zonder tekenen op een kaart.",
       "ctaButton": "Ik wil een bijgebouw"
+    },
+    "status": {
+      "first": "Eerste pakket",
+      "soon": "Binnenkort",
+      "request": "Op aanvraag",
+      "legend": "De labels tonen wanneer we het dossier gaan verkopen, niet welke papieren de gemeente vraagt. „Eerste pakket”: daarmee start de verkoop, binnenkort. „Binnenkort”: volgt daarna, meestal met een melding of vergunning. „Op aanvraag”: schrijf ons, dan bespreken we het, meestal met een vergunning."
     }
   },
   "viewer3d": {

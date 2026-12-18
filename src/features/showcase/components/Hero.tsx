@@ -2,24 +2,25 @@ import Link from "next/link";
 import { getImageProps } from "next/image";
 import { useTranslations } from "next-intl";
 import { imagePath } from "../uses";
+import { ANNEX_START_HREF } from "../links";
 
 /**
- * Desktop: wide render behind the text (hero.jpg, building on the right).
+ * One button (18 Dec 2026): a visitor sees in 10 seconds what we do and where to click.
+ * Desktop: wide render behind the text (hero-gazebo.jpg, building on the right).
  * Below lg: the 4:3 render on top, whole building visible, text under it.
  */
 export default function Hero() {
   const t = useTranslations("showcase");
-  const common = { alt: t("concept.alt", { name: t("uses.garden-office.name") }), fill: true, sizes: "100vw", priority: true };
-  const { props: wide } = getImageProps({ ...common, src: imagePath("hero") });
-  const { props: small } = getImageProps({ ...common, src: imagePath("garden-office") });
+  const common = { alt: t("concept.alt", { name: t("uses.gazebo.name") }), fill: true, sizes: "100vw", priority: true };
+  const { props: wide } = getImageProps({ ...common, src: imagePath("hero-gazebo") });
+  const { props: small } = getImageProps({ ...common, src: imagePath("gazebo") });
 
   return (
     <section className="relative lg:flex lg:min-h-[78vh] lg:items-center">
       <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-0 lg:aspect-auto">
         <picture>
           <source media="(min-width: 1024px)" srcSet={wide.srcSet} sizes="100vw" />
-          {/* eslint-disable-next-line @next/next/no-img-element -- art direction via getImageProps */}
-          <img {...small} alt={common.alt} className="object-cover" />
+          <img {...small} alt={common.alt} className="object-cover lg:object-top" />
         </picture>
         <div className="absolute inset-0 hidden bg-gradient-to-r from-black/75 via-black/20 to-transparent lg:block" />
         <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white">
@@ -32,20 +33,16 @@ export default function Hero() {
             {t("hero.title")}
           </h1>
           <p className="mb-7 text-base leading-relaxed text-brand-gray sm:text-lg lg:text-white/90">{t("hero.subtitle")}</p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <a href="#uses" className="btn-primary min-h-[44px] justify-center px-7 py-3.5 text-center text-base">
-              {t("hero.ctaUses")}
-            </a>
-            <Link
-              href="/project/new"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-brand-bone-400 bg-white px-7 py-3.5 text-base font-semibold text-brand-charcoal hover:bg-brand-bone-200"
-            >
-              {t("hero.ctaLand")}
-            </Link>
-          </div>
+          <Link
+            href={ANNEX_START_HREF}
+            data-testid="hero-cta"
+            className="btn-primary flex min-h-[52px] justify-center px-9 py-4 text-center text-lg sm:inline-flex"
+          >
+            {t("hero.cta")}
+          </Link>
           <Link
             href="/project/demo/choose"
-            className="mt-4 inline-block py-1 text-sm font-medium text-brand-gray underline underline-offset-4 hover:text-brand-charcoal lg:text-white/85 lg:hover:text-white"
+            className="mt-3 block w-fit py-2 text-sm font-medium text-brand-gray underline underline-offset-4 hover:text-brand-charcoal lg:text-white/85 lg:hover:text-white"
           >
             {t("hero.demo")}
           </Link>

@@ -139,9 +139,9 @@ function NewProjectForm() {
         </Link>
 
         <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-100">
-          <h1 className="mb-1 text-xl font-bold text-brand-teal-800">{tx("New Project")}</h1>
+          <h1 className="mb-1 text-xl font-bold text-brand-teal-800">{annex ? ANNEX_ENTRY_TEXT.cardTitle[lang] : tx("New Project")}</h1>
           <p className="mb-6 text-sm text-gray-500">
-            {tx("Name your project and optionally pick a starting template.")}
+            {annex ? ANNEX_ENTRY_TEXT.newProjectText[lang] : tx("Name your project and optionally pick a starting template.")}
           </p>
 
           <div className="mb-5">
@@ -162,7 +162,7 @@ function NewProjectForm() {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && name.trim() && !creating) handleCreate();
               }}
-              placeholder={tx("My Modular Home")}
+              placeholder={annex ? ANNEX_ENTRY_TEXT.newProjectPlaceholder[lang] : tx("My Modular Home")}
               autoFocus={!initialName}
               className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-brand-teal-500 focus:ring-1 focus:ring-brand-teal-500"
             />

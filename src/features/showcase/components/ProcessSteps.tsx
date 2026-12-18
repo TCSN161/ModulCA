@@ -30,6 +30,7 @@ export default function ProcessSteps() {
           </Link>
           <p className="text-xs leading-relaxed text-brand-gray">{t("trackerNote")}</p>
         </div>
+        <p className="mt-6 max-w-3xl text-sm leading-relaxed text-brand-gray">{t("producerNote")}</p>
       </div>
     </section>
   );

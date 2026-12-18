@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import Footer from "@/features/shared/components/Footer";
-import { FEATURED_USES, imagePath, sizeOf, type UseCase } from "../uses";
+import { FEATURED_USES, OTHER_USES, imagePath, sizeOf, type UseCase } from "../uses";
 import SiteHeader from "./SiteHeader";
 import PlanSvg from "./PlanSvg";
 import RouteChip from "./RouteChip";
@@ -11,7 +11,8 @@ import ContactSection, { ContactButtons } from "./Contact";
 import Faq from "./Faq";
 import { PriceIncludes, Steps } from "./Sections";
 import AnnexUseSections from "./AnnexUseSections";
-import AnnexUseFaq, { ANNEX_START_HREF } from "./AnnexUseFaq";
+import AnnexUseFaq from "./AnnexUseFaq";
+import { ANNEX_START_HREF } from "../links";
 
 /** Template of /uses/[slug]. E1 annex uses (use.annex) get the 6.04 marketing sections. */
 export default function UsePage({ use }: { use: UseCase }) {
@@ -22,7 +23,7 @@ export default function UsePage({ use }: { use: UseCase }) {
   const fmt = useFormatter(); // 5.36: 5,75 m in RO / NL
   const subject = t("contact.subjectUse", { name });
   const startHref = `/project/new?use=${use.slug}`;
-  const related = FEATURED_USES.filter((u) => u.slug !== use.slug).slice(0, 3);
+  const related = [...FEATURED_USES, ...OTHER_USES].filter((u) => u.slug !== use.slug).slice(0, 3);
 
   const facts = [
     { label: t("detail.modules"), value: String(size.modules) },

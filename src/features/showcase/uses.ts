@@ -7,7 +7,7 @@
  * none yet. Texts live in src/i18n/messages/*.json → showcase.uses.<slug>.
  */
 import { getPreset, type FurnitureItem } from "@/features/design/layouts";
-import type { AnnexKind } from "@/features/design/annex/annexTypes";
+import { annexType, type AnnexKind } from "@/features/design/annex/annexTypes";
 import type { HeightVariant } from "@/features/design/annex/moduleHeight";
 import { builtAreaM2, rowLength } from "@/features/design/sharedWalls";
 
@@ -172,8 +172,8 @@ export const USE_CASES: UseCase[] = [
     modules: [{ type: "workshop", preset: "garden-shed", front: "doors" }],
   },
   {
-    // 6.04: E1 gazebo / covered terrace. No render yet: the page shows the plan.
-    slug: "gazebo", render: false, route: "possible",
+    // 6.04: E1 gazebo / covered terrace.
+    slug: "gazebo", render: true, route: "possible",
     annex: "gazebo", height: "sunk",
     modules: [{ type: "gazebo", preset: "picnic", front: "open" }],
   },
@@ -182,9 +182,24 @@ export const USE_CASES: UseCase[] = [
 /** 6.04: the use pages that carry the full marketing copy (E1 annex types). */
 export const ANNEX_USES = USE_CASES.filter((u) => u.annex);
 
-/** The first six lead the home page; the rest follow under "more uses". */
-export const FEATURED_USES = USE_CASES.slice(0, 6);
-export const OTHER_USES = USE_CASES.slice(6);
+/** 18 Dec 2026: the home page leads with the first package; the rest opens under "see all". */
+const FEATURED = ["gazebo", "garden-storage", "summer-kitchen"];
+export const FEATURED_USES = FEATURED.map((slug) => USE_CASES.find((u) => u.slug === slug)!);
+export const OTHER_USES = USE_CASES.filter((u) => !FEATURED.includes(u.slug));
+
+/** first = we start selling with it; soon = follows; request = we talk first. */
+export type UseStatus = "first" | "soon" | "request";
+
+/**
+ * When the file for this use goes on sale, from the likely route (annexTypes.ts):
+ * "first" is one of the three we start with, on a likely no-formalities route that the research calls
+ * possible. Uses that are not an annex type, and living use, are on request.
+ */
+export function saleStatus(u: UseCase): UseStatus {
+  if (!u.annex || u.route === "permit") return "request";
+  const likely = annexType(u.annex)?.likelyRoute?.route;
+  return FEATURED.includes(u.slug) && u.route === "possible" && likely === "F1" ? "first" : "soon";
+}
 
 export function findUse(slug: string | null | undefined): UseCase | undefined {
   return USE_CASES.find((u) => u.slug === slug);

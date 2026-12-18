@@ -8,31 +8,31 @@ import {
 } from "@/shared/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Pricing Plans — ModulCA",
+  title: "Prices — ModulCA",
   description:
-    "Choose your ModulCA plan: Explorer (free), Premium (€19.99/mo), Architect (€49.99/mo), or Constructor (€149.90/mo). Design modular homes with AI renders, technical drawings, and collaboration tools.",
+    "Building one annex: packages paid once (coming soon). Designing often: subscriptions from €19.99 a month. The account is free.",
   alternates: { canonical: `${SITE_URL}/pricing` },
   openGraph: {
-    title: "Pricing Plans — ModulCA",
+    title: "Prices — ModulCA",
     description:
-      "Flexible pricing for modular home design. Start free, upgrade when you need more.",
+      "The account is for designing, free to start. The package is for building an annex and is paid once (coming soon).",
     url: `${SITE_URL}/pricing`,
     images: [
       {
-        url: "/og?title=Pricing+Plans&subtitle=Choose+your+modular+design+tier",
+        url: "/og?title=Prices&subtitle=Building+an+annex+or+designing+often",
         width: 1200,
         height: 630,
-        alt: "ModulCA Pricing Plans",
+        alt: "ModulCA prices",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pricing Plans — ModulCA",
+    title: "Prices — ModulCA",
     description:
-      "Flexible pricing for modular home design. Start free, upgrade when you need more.",
+      "The account is for designing, free to start. The package is for building an annex and is paid once (coming soon).",
     images: [
-      "/og?title=Pricing+Plans&subtitle=Choose+your+modular+design+tier",
+      "/og?title=Prices&subtitle=Building+an+annex+or+designing+often",
     ],
   },
 };
@@ -40,6 +40,11 @@ export const metadata: Metadata = {
 /* ── Structured data — Product offers + page FAQ ────────────── */
 
 const PRICING_FAQ = [
+  {
+    question: "Do I need a subscription to buy the package?",
+    answer:
+      "No. The free account is enough. The package is paid separately, once, for one project. It is not on sale yet.",
+  },
   {
     question: "Can I switch plans anytime?",
     answer:
@@ -53,12 +58,12 @@ const PRICING_FAQ = [
   {
     question: "What payment methods do you accept?",
     answer:
-      "Credit and debit cards via Stripe. Invoicing and SEPA direct debit are available on the Architect and Constructor tiers on request.",
+      "Credit and debit cards via Stripe. Invoicing is available on the Architect and Constructor plans.",
   },
   {
     question: "What is the Constructor plan?",
     answer:
-      "Enterprise solution for construction companies. Unlimited projects, white-label branding, team accounts, lead marketplace access, and dedicated support. Custom pricing available for larger teams.",
+      "For companies that work on many large projects: up to 200 modules per project, unlimited projects and AI images with no monthly limit (at most 100 a day).",
   },
   {
     question: "Do yearly plans offer a discount?",
@@ -70,19 +75,19 @@ const PRICING_FAQ = [
 const PRODUCT_SCHEMAS = [
   productOfferSchema({
     name: "Premium",
-    description: "Unlimited projects, 50 AI renders/month, premium consultant, PDF export, and the full 212-article knowledge library.",
+    description: "10 saved projects, 50 AI images a month, a more detailed AI consultant, PDF export and full library articles.",
     priceMonthly: 19.99,
     priceYearly: 199,
   }),
   productOfferSchema({
     name: "Architect",
-    description: "Professional tools for architects: unlimited AI renders, DWG export, white-label presentations, vector knowledge search.",
+    description: "For professionals: unlimited projects, up to 50 modules per project, 200 AI images a month and regulations from every country in the library.",
     priceMonthly: 49.99,
     priceYearly: 499,
   }),
   productOfferSchema({
     name: "Constructor",
-    description: "Enterprise tier for construction companies: team accounts, lead marketplace, white-label portfolio, priority support.",
+    description: "For companies: up to 200 modules per project, unlimited projects and AI images with no monthly limit (at most 100 a day).",
     priceMonthly: 149.90,
     priceYearly: 1499,
   }),

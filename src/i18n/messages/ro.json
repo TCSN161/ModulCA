@@ -223,8 +223,8 @@
     }
   },
   "pricing": {
-    "title": "Alege planul tău",
-    "subtitle": "Începe gratuit. Treci la un plan superior când ai nevoie de mai multă putere.",
+    "title": "Prețuri",
+    "subtitle": "Contul e pentru a proiecta. Pachetul e pentru a construi și se plătește o dată.",
     "beta": {
       "banner": "3 luni Premium gratuit, dacă îți faci contul până la 31 ianuarie 2027",
       "active": "Bonus Beta activ",
@@ -244,24 +244,24 @@
     "tier": {
       "free": {
         "label": "Explorer",
-        "description": "Designează-ți prima casă modulară gratuit. Upgrade oricând."
+        "description": "Încerci și îți salvezi primele proiecte. Gratuit."
       },
       "premium": {
         "label": "Premium",
-        "description": "Experiență completă de design. Tot ce ai nevoie ca să îți planifici casa modulară."
+        "description": "Pentru cine lucrează mai mult la plan: planșe PDF, album de prezentare, mai multe imagini AI."
       },
       "architect": {
         "label": "Arhitect",
-        "description": "Kit profesional. Gestionează clienți, proiecte și colaborează."
+        "description": "Pentru profesioniști: proiecte mai mari și fără limită de număr."
       },
       "constructor": {
         "label": "Constructor",
-        "description": "Soluție enterprise. Proiecte nelimitate, white-label, suport dedicat."
+        "description": "Pentru firme care lucrează la multe proiecte mari."
       }
     },
     "badge": {
-      "mostPopular": "Cel mai popular",
-      "enterprise": "Enterprise",
+      "mostPopular": "Recomandat",
+      "enterprise": "Pentru firme",
       "betaActive": "Beta activ"
     },
     "cta": {
@@ -270,7 +270,7 @@
       "startFree": "Începe gratuit",
       "redirecting": "Se redirecționează...",
       "getConstructor": "Alege Constructor",
-      "contactCustom": "Contactează-ne pentru preț personalizat",
+      "contactCustom": "Scrie-ne",
       "upgradeTo": "Upgrade la {tier}",
       "getTier": "Alege {tier}",
       "upgrade": "Upgrade",
@@ -297,45 +297,41 @@
     "features": {
       "free": {
         "0": "Până la {modules} module per proiect",
-        "1": "{renders} randări AI/lună ({res})",
-        "2": "Planuri de etaj + secțiuni",
-        "3": "Tur 3D",
-        "4": "Bază de cunoștințe (articole gratuite)",
-        "5": "Consultant AI (de bază, 1 țară)",
+        "1": "{renders} imagini AI pe lună",
+        "2": "Planuri, secțiuni și tur 3D",
+        "3": "Lista de acte și etape pentru primărie",
+        "4": "Bibliotecă: articole gratuite",
+        "5": "Consultant AI: {messages} întrebări pe zi",
         "6": "{projects} proiecte salvate",
         "7": "Premium gratuit la început: 3 luni până la 31 ianuarie 2027, apoi 1 lună"
       },
       "premium": {
         "0": "Până la {modules} module per proiect",
-        "1": "{renders} randări AI/lună ({res})",
-        "2": "Toate cele 6 tipuri de desene + export PDF",
-        "3": "Tur automat + tracker autorizații",
-        "4": "Bibliotecă completă (toate articolele)",
-        "5": "Consultant AI avansat (3 țări)",
-        "6": "Catalog de produse cu prețuri reale",
-        "7": "{projects} proiecte + linkuri partajabile",
-        "8": "Suport pe email"
+        "1": "{renders} imagini AI pe lună, la rezoluție mai mare",
+        "2": "Export PDF pentru planșe",
+        "3": "Album PDF de prezentare",
+        "4": "Tur 3D automat",
+        "5": "Bibliotecă: articole complete, reglementări din {regions} țări",
+        "6": "Consultant AI mai detaliat: {messages} întrebări pe zi",
+        "7": "Catalog de produse exemplu, cu prețuri orientative",
+        "8": "{projects} proiecte salvate",
+        "9": "Suport pe email"
       },
       "architect": {
-        "0": "Până la {modules} module, dimensiuni custom",
-        "1": "{renders} randări AI/lună ({res})",
-        "2": "Export DWG/DXF pentru CAD",
-        "3": "Bibliotecă completă + reglementări din toate țările",
-        "4": "Consultant AI (Claude, context profund)",
-        "5": "Colaborare în echipă (5 membri)",
-        "6": "Dashboard pentru clienți + analytics",
-        "7": "Proiecte nelimitate",
-        "8": "Mod VR + suport prioritar"
+        "0": "Tot ce e în Premium",
+        "1": "Până la {modules} de module per proiect",
+        "2": "{renders} de imagini AI pe lună",
+        "3": "Reglementări din toate țările din bibliotecă",
+        "4": "Consultant AI, cele mai detaliate răspunsuri: {messages} de întrebări pe zi",
+        "5": "Spațiu de lucru: faze, fișa clientului, onorarii (se salvează în browserul tău)",
+        "6": "Proiecte nelimitate",
+        "7": "Mod VR, cu o cască compatibilă"
       },
       "constructor": {
-        "0": "Până la {modules} module per proiect",
-        "1": "Randări AI nelimitate (4K)",
-        "2": "Bibliotecă completă + context AI nelimitat",
-        "3": "Branding white-label",
-        "4": "Membri de echipă nelimitați",
-        "5": "Analytics avansate + API",
-        "6": "Proiecte nelimitate",
-        "7": "Manager de cont dedicat"
+        "0": "Tot ce e în Arhitect",
+        "1": "Până la {modules} de module per proiect",
+        "2": "Imagini AI fără limită lunară, cel mult {perDay} pe zi",
+        "3": "Consultant AI: {messages} de întrebări pe zi"
       }
     },
     "compare": {
@@ -352,33 +348,18 @@
       },
       "row": {
         "maxModules": "Module maxime per proiect",
-        "allModuleTypes": "Toate tipurile de module",
-        "customModuleDimensions": "Dimensiuni custom pentru module",
-        "maxTerrainSize": "Suprafață maximă teren (m²)",
-        "importCadastralData": "Import date cadastrale",
         "aiRendersPerMonth": "Randări AI pe lună",
-        "renderResolution": "Rezoluție randare",
         "walkthrough": "Tur 3D",
         "autoTour": "Tur automat",
         "vrMode": "Mod VR",
-        "allDrawingTypes": "Toate tipurile de desene",
         "drawingPresentation": "Prezentare desene",
-        "permitTracker": "Tracker autorizații",
         "exportPdf": "Export PDF",
-        "exportDwg": "Export DWG/DXF",
         "knowledgeArticlesFull": "Conținut complet articole",
         "knowledgeProArticles": "Articole pro (reglementări)",
         "knowledgeRegions": "Reglementări pe țări",
-        "aiConsultantTier": "Calitate consultant AI",
         "aiConsultantHistory": "Adâncime istoric chat AI",
-        "presentationTemplates": "Șabloane de prezentare",
         "pdfPresentation": "Export album PDF",
-        "sharableLink": "Link partajabil",
-        "maxProjects": "Proiecte maxime",
-        "projectCollaboration": "Colaborare în echipă",
-        "clientDashboard": "Dashboard clienți",
-        "analytics": "Analytics",
-        "whiteLabel": "Branding white-label"
+        "maxProjects": "Proiecte maxime"
       }
     },
     "faq": {
@@ -397,8 +378,55 @@
       },
       "q4": {
         "question": "Ce este planul Constructor?",
-        "answer": "Soluție enterprise pentru firme de construcții. Proiecte nelimitate, branding white-label, suport dedicat. Prețuri personalizate disponibile pentru echipe mari."
+        "answer": "Pentru firme care lucrează la multe proiecte mari: până la {modules} de module pe proiect, proiecte nelimitate și imagini AI fără limită lunară (cel mult {perDay} pe zi)."
+      },
+      "q5": {
+        "question": "Îmi trebuie abonament ca să cumpăr pachetul?",
+        "answer": "Nu. Îți ajunge contul gratuit. Pachetul se plătește separat, o singură dată, pentru un proiect. Nu e încă în vânzare."
       }
+    },
+    "packages": {
+      "title": "Construiesc o anexă",
+      "subtitle": "Pachetul e dosarul anexei tale, cu datele și terenul tău. Se plătește o dată, pentru un proiect, fără abonament.",
+      "notOnSale": "Pachetele nu sunt încă în vânzare.",
+      "notOnSaleText": "Mai jos sunt prețurile pe care le pregătim. Scrie-ne și te anunțăm când pornim.",
+      "cta": "Scrie-ne despre anexa ta",
+      "contactAbout": "Mă interesează pachetul pentru o anexă.",
+      "eur": "{n} €",
+      "from": "de la {price}",
+      "group": {
+        "simple": {
+          "title": "Simplă",
+          "example": "de ex. foișor, magazie"
+        },
+        "closed": {
+          "title": "Închisă sau echipată",
+          "example": "de ex. bucătărie de vară"
+        },
+        "installations": {
+          "title": "Cu instalații",
+          "example": "de ex. spațiu tehnic"
+        }
+      },
+      "none": {
+        "title": "Fără formalități",
+        "text": "Numai dacă sunt îndeplinite toate condițiile: la sat, lângă o casă unifamilială, cel mult 20 m² împreună cu celelalte anexe, cel mult 2,5 m înălțime, fără fundație, demontabilă, din lemn sau metal și cu respectarea regulilor locale."
+      },
+      "notification": {
+        "title": "Cu notificare",
+        "text": "De regulă la sat, până la 50 m², în afara zonelor protejate și a satelor din zone metropolitane.",
+        "priceNote": "Prețurile includ semnăturile arhitectului și inginerului de structuri, estimate."
+      },
+      "permit": {
+        "title": "Cu autorizație de construire",
+        "text": "De regulă la oraș, peste 50 m² sau pentru un spațiu de dormit. Îți facem o ofertă.",
+        "priceNote": "plus semnături"
+      },
+      "note": "Biroul, atelierul, sauna și camera de oaspeți cer de regulă notificare sau autorizație. Prețurile sunt pentru dosar, nu pentru construcție. Traseul e orientativ pentru România; decizia finală aparține primăriei."
+    },
+    "plans": {
+      "title": "Proiectez des",
+      "subtitle": "Abonamente pentru cine lucrează la mai multe proiecte. Pentru o singură anexă îți ajunge contul gratuit."
     }
   },
   "auth": {
@@ -424,7 +452,7 @@
     "signUp": {
       "title": "Creează contul tău ModulCA",
       "heading": "Creează-ți contul",
-      "subtitle": "Începe să îți designezi casa modulară gratuit.",
+      "subtitle": "Contul e gratuit. Îți salvezi anexa și o continui oricând.",
       "email": "Email",
       "name": "Nume complet (opțional)",
       "fullName": "Nume complet",
@@ -1049,7 +1077,7 @@
     "nextDrawLand": "Înainte: desenează terenul →",
     "stepOne": "Pasul 1",
     "whereTitle": "Unde este terenul tău?",
-    "whereSubtitle": "Alege cum vrei să începi proiectarea casei tale modulare.",
+    "whereSubtitle": "Alege cum vrei să începi.",
     "haveTitle": "Am teren",
     "haveText": "Am deja un teren. Introdu adresa și detaliile terenului, apoi desenează pe hartă zona de construit.",
     "haveCta": "Introdu datele terenului",
@@ -1984,22 +2012,21 @@
   "showcase": {
     "meta": {
       "title": "ModulCA — O cameră în plus în grădina ta",
-      "description": "Module din lemn de 3×3 m: alegi utilizarea, vezi planul, afli ce ruta legală se poate aplica în România și pornești designul în platformă."
+      "description": "Anexe din lemn pentru grădină: afli ce acte îți trebuie, cum arată și cam cât costă. Gratuit."
     },
     "nav": {
-      "uses": "Utilizări",
+      "uses": "Anexe",
       "sizes": "Dimensiuni",
       "how": "Cum merge",
       "faq": "Întrebări",
-      "plans": "Abonamente",
-      "start": "Începe"
+      "plans": "Prețuri",
+      "start": "Vreau o anexă"
     },
     "hero": {
       "title": "O cameră în plus, în grădina ta",
-      "subtitle": "Vezi ce ai voie să construiești, cum poate arăta și ce intră în preț, înainte să suni un producător.",
-      "ctaUses": "Alege utilizarea",
-      "ctaLand": "Pornește de la teren",
-      "demo": "Vezi un proiect demo, fără cont"
+      "subtitle": "Afli ce acte îți trebuie, cum arată și cam cât costă. Gratuit.",
+      "demo": "Vezi un demo, fără cont",
+      "cta": "Vreau o anexă"
     },
     "concept": {
       "badge": "Randare concept",
@@ -2014,9 +2041,9 @@
       "short": "{width} × {depth} m · {area} m²"
     },
     "usesSection": {
-      "title": "Pentru ce vrei spațiul?",
-      "subtitle": "Fiecare variantă are dimensiuni, plan și o indicație despre autorizare. Imaginile sunt concepte, nu lucrări realizate.",
-      "more": "Și alte utilizări"
+      "title": "Ce fel de anexă vrei?",
+      "subtitle": "Începem cu trei: foișor, magazie și bucătărie de vară. Imaginile sunt randări concept; nu avem încă proiecte construite.",
+      "more": "Vezi toate (încă {count})"
     },
     "route": {
       "possible": {
@@ -2040,10 +2067,10 @@
       "disclaimerLink": "Scrie-ne"
     },
     "sizes": {
-      "title": "Modele pe module de 3 × 3 m",
+      "title": "Anexe din module de 3 × 3 m",
       "subtitle": "Începi cu un modul și compui. Dimensiunile sunt la exterior; într-un modul rămân circa 2,5 × 2,5 m în interior.",
-      "m1": "Birou pentru o persoană, saună, magazie.",
-      "m2": "Camera cu terasă sau cu baie. Rămâne sub 20 m².",
+      "m1": "Foișor, magazie sau bucătărie de vară.",
+      "m2": "Anexă cu terasă sau cu baie. Rămâne sub 20 m².",
       "m4": "Mai multe funcțiuni sub același acoperiș. Peste 20 m², deci alt regim de avizare.",
       "note": "Modulul înalt are 3,30 m total, cel mediu 3,00 m; variantele joasă și joasă îngropată au cel mult 2,50 m peste teren. Dimensiunile sunt de proiectare și nu au fost verificate de un inginer."
     },
@@ -2053,7 +2080,7 @@
       "configure": {
         "title": "Configurezi în 3D",
         "who": "Tu, în aplicație",
-        "text": "Alegi casa sau anexa, mărimea și amenajarea. Vezi spațiul în 3D, pe terenul tău."
+        "text": "Alegi anexa, mărimea și amenajarea. Vezi spațiul în 3D, pe terenul tău."
       },
       "price": {
         "title": "Vezi costul și imaginile",
@@ -2071,7 +2098,8 @@
         "text": "Vezi ce urmează, ce acte trebuie și cine le face. Bifezi fiecare etapă, până la montaj și recepție."
       },
       "trackerCta": "Vezi în ce etapă e dosarul tău",
-      "trackerNote": "Merge și fără cont: lista se salvează în browserul tău."
+      "trackerNote": "Merge și fără cont: lista se salvează în browserul tău.",
+      "producerNote": "ModulCA e platforma de proiectare. Producția și montajul le face un producător pe care îl alegi tu; termenul îl dă el. Nu avem încă producători parteneri anunțați."
     },
     "steps": {
       "title": "Alegi, se produce, se livrează, te muți",
@@ -2110,7 +2138,7 @@
       },
       "transport": {
         "title": "Transport și montaj",
-        "text": "Distanța, accesul pe teren și macaraua."
+        "text": "Distanța, accesul pe teren și macaraua. Verifică din timp lățimea drumului, poarta și locul pentru macara."
       },
       "utilities": {
         "title": "Racorduri",
@@ -2154,17 +2182,29 @@
       }
     },
     "contact": {
-      "title": "Spune-ne ce vrei în grădină",
-      "text": "Scrie-ne utilizarea, localitatea și mărimea dorită. O poză cu locul ne ajută: o poți trimite pe e-mail.",
+      "title": "Spune-ne ce anexă vrei",
+      "text": "Scrie-ne ce anexă vrei, localitatea și mărimea. O poză cu locul ne ajută: o poți trimite pe e-mail.",
       "email": "Scrie-ne",
-      "subjectGeneral": "Întrebare despre un modul de grădină",
+      "subjectGeneral": "Întrebare despre o anexă",
       "subjectUse": "Întrebare: {name}"
     },
     "builders": {
-      "title": "Produci sau proiectezi module?",
-      "text": "Vezi cum arată un proiect demo și ce planuri are platforma pentru profesioniști.",
-      "demo": "Vezi un proiect demo",
-      "plans": "Planurile platformei"
+      "title": "Cauți altceva?",
+      "house": {
+        "title": "O casă mică",
+        "text": "Poți încerca planul și vezi un cost orientativ. Dosarul de casă nu îl vindem încă.",
+        "link": "Încearcă planul"
+      },
+      "plans": {
+        "title": "Proiectezi des",
+        "text": "Abonamentele sunt pentru cine lucrează la mai multe proiecte. Pentru o singură anexă nu ai nevoie de ele.",
+        "link": "Vezi abonamentele"
+      },
+      "offices": {
+        "title": "Ai un birou de proiectare",
+        "text": "Tu proiectezi și semnezi. Noi scurtăm pregătirea.",
+        "link": "Pentru birouri de proiectare"
+      }
     },
     "detail": {
       "back": "Toate utilizările",
@@ -2381,7 +2421,7 @@
         "a3": "Pentru siguranță la foc: grătarul are nevoie de distanță față de lemn și de aer liber deasupra. De aceea îl așezăm afară, la cel puțin 61 cm de materialele combustibile."
       },
       "garden-storage": {
-        "name": "Depozit de grădină",
+        "name": "Magazie de grădină",
         "tagline": "Unelte și mașina de tuns, la locul lor.",
         "intro": "Un modul închis cu ușă dublă și rafturi pe doi pereți. Garajul rămâne liber, iar grădina, ordonată.",
         "fit1": "Loc pentru mașina de tuns iarba",
@@ -2486,6 +2526,12 @@
       "ctaTitle": "Vreau o anexă",
       "ctaText": "Alegi tipul, înălțimea și o amenajare. Aplicația așază modulul, îți arată planul în 3D și traseul probabil de autorizare, fără desen pe hartă.",
       "ctaButton": "Vreau o anexă"
+    },
+    "status": {
+      "first": "Primul pachet",
+      "soon": "În curând",
+      "request": "La cerere",
+      "legend": "Etichetele arată când vom vinde dosarul, nu ce acte îți cere primăria. „Primul pachet”: cu el începem vânzarea, în curând. „În curând”: urmează după el, de regulă cu notificare sau autorizație. „La cerere”: ne scrii și discutăm, de regulă cu autorizație."
     }
   },
   "viewer3d": {

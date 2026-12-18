@@ -223,8 +223,8 @@
     }
   },
   "pricing": {
-    "title": "Choose Your Plan",
-    "subtitle": "Start free. Upgrade when you need more power.",
+    "title": "Prices",
+    "subtitle": "The account is for designing. The package is for building and is paid once.",
     "beta": {
       "banner": "3 months of Premium for free when you sign up by 31 January 2027",
       "active": "Beta Bonus Active",
@@ -244,24 +244,24 @@
     "tier": {
       "free": {
         "label": "Explorer",
-        "description": "Design your first modular home for free. Upgrade anytime."
+        "description": "Try it and save your first projects. Free."
       },
       "premium": {
         "label": "Premium",
-        "description": "Full design experience. Everything to plan your modular home."
+        "description": "For people who work more on their plan: PDF sheets, presentation album, more AI images."
       },
       "architect": {
         "label": "Architect",
-        "description": "Professional toolkit. Manage clients, projects, and collaborate."
+        "description": "For professionals: larger projects, with no limit on how many."
       },
       "constructor": {
         "label": "Constructor",
-        "description": "Enterprise solution. Unlimited projects, white-label, dedicated support."
+        "description": "For companies that work on many large projects."
       }
     },
     "badge": {
-      "mostPopular": "Most Popular",
-      "enterprise": "Enterprise",
+      "mostPopular": "Recommended",
+      "enterprise": "For companies",
       "betaActive": "Beta Active"
     },
     "cta": {
@@ -270,7 +270,7 @@
       "startFree": "Start Free",
       "redirecting": "Redirecting...",
       "getConstructor": "Get Constructor",
-      "contactCustom": "Contact for Custom Pricing",
+      "contactCustom": "Write to us",
       "upgradeTo": "Upgrade to {tier}",
       "getTier": "Get {tier}",
       "upgrade": "Upgrade",
@@ -297,45 +297,41 @@
     "features": {
       "free": {
         "0": "Up to {modules} modules per project",
-        "1": "{renders} AI renders/month ({res})",
-        "2": "Floor plan + section drawings",
-        "3": "3D walkthrough",
-        "4": "Knowledge base (free articles)",
-        "5": "AI consultant (basic, 1 country)",
+        "1": "{renders} AI images a month",
+        "2": "Plans, sections and 3D walkthrough",
+        "3": "List of papers and steps for the town hall",
+        "4": "Library: free articles",
+        "5": "AI consultant: {messages} questions a day",
         "6": "{projects} saved projects",
         "7": "Free Premium to start: 3 months until 31 January 2027, then 1 month"
       },
       "premium": {
         "0": "Up to {modules} modules per project",
-        "1": "{renders} AI renders/month ({res})",
-        "2": "All 6 drawing types + PDF export",
-        "3": "Auto-tour + permit tracker",
-        "4": "Full knowledge library (all articles)",
-        "5": "Advanced AI consultant (3 countries)",
-        "6": "Product catalog with real pricing",
-        "7": "{projects} projects + sharable links",
-        "8": "Email support"
+        "1": "{renders} AI images a month, at a higher resolution",
+        "2": "PDF export of the drawings",
+        "3": "PDF presentation album",
+        "4": "Automatic 3D tour",
+        "5": "Library: full articles, regulations from {regions} countries",
+        "6": "More detailed AI consultant: {messages} questions a day",
+        "7": "Catalog of example products, with indicative prices",
+        "8": "{projects} saved projects",
+        "9": "Email support"
       },
       "architect": {
-        "0": "Up to {modules} modules, custom sizes",
-        "1": "{renders} AI renders/month ({res})",
-        "2": "DWG/DXF export for CAD",
-        "3": "Full library + all country regulations",
-        "4": "AI consultant (Claude, deep context)",
-        "5": "Team collaboration (5 members)",
-        "6": "Client dashboard + analytics",
-        "7": "Unlimited projects",
-        "8": "VR mode + priority support"
+        "0": "Everything in Premium",
+        "1": "Up to {modules} modules per project",
+        "2": "{renders} AI images a month",
+        "3": "Regulations from every country in the library",
+        "4": "AI consultant, most detailed answers: {messages} questions a day",
+        "5": "Workspace: phases, client sheet, fees (saved in your browser)",
+        "6": "Unlimited projects",
+        "7": "VR mode, with a compatible headset"
       },
       "constructor": {
-        "0": "Up to {modules} modules per project",
-        "1": "Unlimited AI renders (4K)",
-        "2": "Full library + unlimited AI context",
-        "3": "White-label branding",
-        "4": "Unlimited team members",
-        "5": "Advanced analytics + API",
-        "6": "Unlimited projects",
-        "7": "Dedicated account manager"
+        "0": "Everything in Architect",
+        "1": "Up to {modules} modules per project",
+        "2": "AI images with no monthly limit, at most {perDay} a day",
+        "3": "AI consultant: {messages} questions a day"
       }
     },
     "compare": {
@@ -352,33 +348,18 @@
       },
       "row": {
         "maxModules": "Max modules per project",
-        "allModuleTypes": "All module types",
-        "customModuleDimensions": "Custom module dimensions",
-        "maxTerrainSize": "Max terrain size (m²)",
-        "importCadastralData": "Cadastral data import",
         "aiRendersPerMonth": "AI renders per month",
-        "renderResolution": "Render resolution",
         "walkthrough": "3D Walkthrough",
         "autoTour": "Auto-tour",
         "vrMode": "VR mode",
-        "allDrawingTypes": "All drawing types",
         "drawingPresentation": "Drawing presentation",
-        "permitTracker": "Permit tracker",
         "exportPdf": "PDF export",
-        "exportDwg": "DWG/DXF export",
         "knowledgeArticlesFull": "Full article content",
         "knowledgeProArticles": "Pro-only articles (regulations)",
         "knowledgeRegions": "Country regulations",
-        "aiConsultantTier": "AI consultant quality",
         "aiConsultantHistory": "AI chat history depth",
-        "presentationTemplates": "Presentation templates",
         "pdfPresentation": "PDF book export",
-        "sharableLink": "Sharable link",
-        "maxProjects": "Max projects",
-        "projectCollaboration": "Team collaboration",
-        "clientDashboard": "Client dashboard",
-        "analytics": "Analytics",
-        "whiteLabel": "White-label branding"
+        "maxProjects": "Max projects"
       }
     },
     "faq": {
@@ -397,8 +378,55 @@
       },
       "q4": {
         "question": "What's the Constructor plan?",
-        "answer": "Enterprise solution for construction companies. Unlimited projects, white-label branding, dedicated support. Custom pricing available for larger teams."
+        "answer": "For companies that work on many large projects: up to {modules} modules per project, unlimited projects and AI images with no monthly limit (at most {perDay} a day)."
+      },
+      "q5": {
+        "question": "Do I need a subscription to buy the package?",
+        "answer": "No. The free account is enough. The package is paid separately, once, for one project. It is not on sale yet."
       }
+    },
+    "packages": {
+      "title": "I am building an annex",
+      "subtitle": "The package is the file for your annex, with your details and your plot. Paid once, for one project, no subscription.",
+      "notOnSale": "The packages are not on sale yet.",
+      "notOnSaleText": "Below are the prices we are preparing. Write to us and we will tell you when we start.",
+      "cta": "Write to us about your annex",
+      "contactAbout": "I am interested in the package for an annex.",
+      "eur": "€{n}",
+      "from": "from {price}",
+      "group": {
+        "simple": {
+          "title": "Simple",
+          "example": "e.g. gazebo, shed"
+        },
+        "closed": {
+          "title": "Closed or equipped",
+          "example": "e.g. summer kitchen"
+        },
+        "installations": {
+          "title": "With installations",
+          "example": "e.g. technical room"
+        }
+      },
+      "none": {
+        "title": "No formalities",
+        "text": "Only if all conditions are met: in a village, next to a single-family house, at most 20 m² together with the other annexes, at most 2.5 m high, no foundation, demountable, in wood or metal and following the local rules."
+      },
+      "notification": {
+        "title": "With a notification",
+        "text": "Usually in a village, up to 50 m², outside protected zones and villages in metropolitan areas.",
+        "priceNote": "Prices include the architect’s and structural engineer’s signatures, estimated."
+      },
+      "permit": {
+        "title": "With a building permit",
+        "text": "Usually in a town, over 50 m² or for a space to sleep in. We make you an offer.",
+        "priceNote": "plus signatures"
+      },
+      "note": "An office, studio, sauna or guest room usually needs a notification or a permit. The prices are for the file, not for the construction. The route is a guide for Romania; the town hall makes the final decision."
+    },
+    "plans": {
+      "title": "I design often",
+      "subtitle": "Subscriptions for people who work on several projects. For a single annex the free account is enough."
     }
   },
   "auth": {
@@ -424,7 +452,7 @@
     "signUp": {
       "title": "Create your ModulCA account",
       "heading": "Create your account",
-      "subtitle": "Start designing your modular home for free.",
+      "subtitle": "The account is free. Save your annex and continue any time.",
       "email": "Email",
       "name": "Full name (optional)",
       "fullName": "Full name",
@@ -1049,7 +1077,7 @@
     "nextDrawLand": "Next: Draw Land →",
     "stepOne": "Step 1",
     "whereTitle": "Where is your land?",
-    "whereSubtitle": "Choose how you want to start designing your modular home.",
+    "whereSubtitle": "Choose how you want to start.",
     "haveTitle": "I have land",
     "haveText": "I already own a terrain. Enter your address and land details, then draw your building area on the map.",
     "haveCta": "Enter land info",
@@ -1493,22 +1521,21 @@
   "showcase": {
     "meta": {
       "title": "ModulCA — An extra room in your garden",
-      "description": "3×3 m timber modules: pick a use, see the plan, learn which Romanian legal route may apply and start designing on the platform."
+      "description": "Timber garden annexes: find out which papers you need, what it looks like and roughly what it costs. Free."
     },
     "nav": {
-      "uses": "Uses",
+      "uses": "Annexes",
       "sizes": "Sizes",
       "how": "How it works",
       "faq": "Questions",
-      "plans": "Plans",
-      "start": "Start"
+      "plans": "Prices",
+      "start": "I want an annex"
     },
     "hero": {
       "title": "An extra room, in your garden",
-      "subtitle": "See what you may be allowed to build, how it can look and what goes into the price, before you call a producer.",
-      "ctaUses": "Choose a use",
-      "ctaLand": "Start from your land",
-      "demo": "View a demo project, no account needed"
+      "subtitle": "Find out which papers you need, what it looks like and roughly what it costs. Free.",
+      "demo": "See a demo, no account needed",
+      "cta": "I want an annex"
     },
     "concept": {
       "badge": "Concept render",
@@ -1523,9 +1550,9 @@
       "short": "{width} × {depth} m · {area} m²"
     },
     "usesSection": {
-      "title": "What do you want the space for?",
-      "subtitle": "Each option has dimensions, a plan and a note on permits. The images are concepts, not completed work.",
-      "more": "More uses"
+      "title": "What kind of annex do you want?",
+      "subtitle": "We start with three: gazebo, shed and summer kitchen. The images are concept renders; we have no built projects yet.",
+      "more": "See all ({count} more)"
     },
     "route": {
       "possible": {
@@ -1549,10 +1576,10 @@
       "disclaimerLink": "Write to us"
     },
     "sizes": {
-      "title": "Models built from 3 × 3 m modules",
+      "title": "Annexes built from 3 × 3 m modules",
       "subtitle": "Start with one module and combine. Dimensions are exterior; one module leaves about 2.5 × 2.5 m inside.",
-      "m1": "One-person office, sauna, storage.",
-      "m2": "A room with a terrace or a bathroom. Stays under 20 m².",
+      "m1": "Gazebo, shed or summer kitchen.",
+      "m2": "An annex with a terrace or a bathroom. Stays under 20 m².",
       "m4": "Several functions under one roof. Over 20 m², so a different permit route.",
       "note": "The tall module is 3.30 m in total, the medium one 3.00 m; the low and low sunk variants are at most 2.50 m above ground. These are design dimensions, not yet checked by an engineer."
     },
@@ -1562,7 +1589,7 @@
       "configure": {
         "title": "Configure in 3D",
         "who": "You, in the app",
-        "text": "Choose the house or annex, its size and layout. See the space in 3D, on your own land."
+        "text": "Choose the annex, its size and layout. See the space in 3D, on your own land."
       },
       "price": {
         "title": "See the cost and images",
@@ -1580,7 +1607,8 @@
         "text": "See what comes next, which documents are needed and who handles them. Tick off each stage, up to assembly and handover."
       },
       "trackerCta": "See which stage your file is in",
-      "trackerNote": "Works without an account: the list is saved in your browser."
+      "trackerNote": "Works without an account: the list is saved in your browser.",
+      "producerNote": "ModulCA is the design platform. A producer you choose does the production and assembly and sets the lead time. We have no announced partner producers yet."
     },
     "steps": {
       "title": "Choose, build, deliver, move in",
@@ -1619,7 +1647,7 @@
       },
       "transport": {
         "title": "Transport and assembly",
-        "text": "Distance, site access and the crane."
+        "text": "Distance, site access and the crane. Check early how wide the road and gate are and where the crane can stand."
       },
       "utilities": {
         "title": "Utility connections",
@@ -1663,17 +1691,29 @@
       }
     },
     "contact": {
-      "title": "Tell us what you want in your garden",
-      "text": "Send us the use, the town and the size you have in mind. A photo of the spot helps: you can send it by email.",
+      "title": "Tell us which annex you want",
+      "text": "Send us the annex you want, the town and the size. A photo of the spot helps: you can send it by email.",
       "email": "Write to us",
-      "subjectGeneral": "Question about a garden module",
+      "subjectGeneral": "Question about an annex",
       "subjectUse": "Question: {name}"
     },
     "builders": {
-      "title": "Do you build or design modules?",
-      "text": "See a demo project and the platform plans for professionals.",
-      "demo": "View a demo project",
-      "plans": "Platform plans"
+      "title": "Looking for something else?",
+      "house": {
+        "title": "A small house",
+        "text": "You can try the plan and see an indicative cost. We do not sell the house file yet.",
+        "link": "Try the plan"
+      },
+      "plans": {
+        "title": "You design often",
+        "text": "Subscriptions are for people who work on several projects. You do not need one for a single annex.",
+        "link": "See the subscriptions"
+      },
+      "offices": {
+        "title": "You run a design office",
+        "text": "You design and sign. We shorten the preparation.",
+        "link": "For design offices"
+      }
     },
     "detail": {
       "back": "All uses",
@@ -1995,6 +2035,12 @@
       "ctaTitle": "I want an annex",
       "ctaText": "Pick the type, the height and a layout. The app places the module, shows you the plan in 3D and the likely permit route, with no drawing on a map.",
       "ctaButton": "I want an annex"
+    },
+    "status": {
+      "first": "First package",
+      "soon": "Coming soon",
+      "request": "On request",
+      "legend": "The labels show when we will sell the file, not which papers the town hall asks for. “First package”: sales start with it, soon. “Coming soon”: follows after it, usually with a notification or a permit. “On request”: write to us and we talk it through, usually with a permit."
     }
   },
   "viewer3d": {

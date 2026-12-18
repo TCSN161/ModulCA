@@ -5,12 +5,12 @@ import { SITE_URL } from "@/shared/lib/schema";
 export const metadata: Metadata = {
   title: "Create Account",
   description:
-    "Start designing your modular home for free. Accounts created until 31 January 2027 get 3 months of Premium for free.",
+    "Start your garden annex for free. Accounts created until 31 January 2027 get 3 months of Premium for free.",
   alternates: { canonical: `${SITE_URL}/register` },
   openGraph: {
     title: "Start designing free — ModulCA",
     description:
-      "Create a free account. 3 months of Premium included until 31 January 2027. Design modular homes with AI renders, 3D walkthroughs, and cost estimates.",
+      "Create a free account. 3 months of Premium included until 31 January 2027. Design timber garden annexes with AI images, a 3D walkthrough and a cost estimate.",
     url: `${SITE_URL}/register`,
     images: [
       {
