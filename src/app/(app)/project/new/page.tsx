@@ -8,6 +8,7 @@ import { saveProject } from "@/features/auth/projectService";
 import { BUILDING_PRESETS } from "@/shared/types";
 import { applyCells, applyTemplate } from "@/features/design/projectTemplate";
 import { findUse } from "@/features/showcase/uses";
+import { GUEST_START_PATH } from "@/features/guest-project/guestProject";
 import { startDraftProject, hasDraftProject, switchProjectScope, copyStoresToProject } from "@/features/design/switchProject";
 import { DRAFT_SCOPE } from "@/shared/lib/projectScope";
 import { isPlanUiActive } from "@/features/plan-limits/client";
@@ -31,7 +32,7 @@ function NewProjectForm() {
   const tPreset = useTranslations("buildingPresets");
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { userId, canCreateProject } = useAuthStore();
+  const { userId, canCreateProject, isAuthenticated, sessionChecked } = useAuthStore();
 
   // Pre-fill from URL params (arriving from dashboard template)
   const initialName = searchParams.get("name") || "";
@@ -57,6 +58,12 @@ function NewProjectForm() {
     if (n) setName(n);
     if (p && BUILDING_PRESETS.some((bp) => bp.id === p)) setPreset(p);
   }, [searchParams]);
+
+  // An old sign-in cookie let a signed-out visitor through: annexes start without an account
+  const annexLink = searchParams.get("start") === "annex";
+  useEffect(() => {
+    if (annexLink && sessionChecked && !isAuthenticated) router.replace(GUEST_START_PATH);
+  }, [annexLink, sessionChecked, isAuthenticated, router]);
 
   const handleCreate = async () => {
     setError(null);

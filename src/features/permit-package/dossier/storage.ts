@@ -10,6 +10,7 @@ import { isCloudProjectId } from "@/features/design/renderSync";
 import { normalizeDossier, type P2Dossier } from "./types";
 
 const LS_PREFIX = "modulca-dossier:";
+export const dossierStorageKey = (projectId: string) => LS_PREFIX + projectId;
 /** Postgres "undefined column": migration 018 not applied yet. */
 const MISSING_COLUMN = "42703";
 

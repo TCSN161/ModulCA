@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BetaPromoNotice } from "@/features/beta/components/BetaPromoNotice";
-import { useAuthStore } from "../store";
+import { CONFIRM_EMAIL_NOTICE, useAuthStore } from "../store";
 import { currentReturnTo, rememberReturnTo, withReturnTo } from "@/shared/lib/returnTo";
 import { isDemoMode } from "@/shared/lib/supabase";
+import { afterSignIn, hasGuestProject, noteGuestReturn } from "@/features/guest-project/guestProject";
+import { GUEST_TEXT } from "@/features/guest-project/guestProjectText";
+import { uiLocale } from "@/features/design/rules/uiText";
 
 interface AuthFormProps {
   mode: "login" | "register";
@@ -25,6 +28,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [name, setName] = useState("");
 
   const isLogin = mode === "login";
+  const lang = uiLocale(useLocale());
   // Read after mount, so the page itself stays static
   const [returnTo, setReturnTo] = useState<string | null>(null);
   useEffect(() => setReturnTo(currentReturnTo()), []);
@@ -32,6 +36,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
+    noteGuestReturn(returnTo); // the confirmation email opens a new tab
 
     let success: boolean;
     if (isLogin) {
@@ -45,7 +50,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
       await new Promise((r) => setTimeout(r, 100));
       // A full load: the router still holds the redirect that brought the visitor here
       // (/project/new → /register) and router.push would leave them on this page.
-      if (returnTo) window.location.assign(returnTo);
+      const next = afterSignIn(returnTo);
+      if (next !== "/dashboard" || returnTo) window.location.assign(next);
       else router.push("/dashboard");
     }
   };
@@ -73,6 +79,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       <button
         type="button"
         onClick={() => {
+          noteGuestReturn(returnTo);
           rememberReturnTo(returnTo);
           void signInWithGoogle();
         }}
@@ -151,7 +158,12 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </div>
         )}
 
-        {error && (
+        {error === CONFIRM_EMAIL_NOTICE ? (
+          <div role="status" className="space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900" data-testid="confirm-email">
+            <p className="font-semibold">{GUEST_TEXT.checkEmail[lang]}</p>
+            {hasGuestProject() && <p>{GUEST_TEXT.checkEmailSameBrowser[lang]}</p>}
+          </div>
+        ) : error && (
           <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-600">
             {error}
           </div>

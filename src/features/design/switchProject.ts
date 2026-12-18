@@ -8,6 +8,7 @@ import { useLandStore } from "@/features/land/store";
 import { readLandFromStorage, writeLandToStorage } from "@/features/land/persistence";
 import {
   DRAFT_SCOPE,
+  GUEST_SCOPE,
   getProjectScope,
   setProjectScope,
   scopedKey,
@@ -17,10 +18,13 @@ import { copySelectedProducts, removeSelectedProducts } from "./productSelection
 
 const KEYS = ["modulca-design", "modulca-land"] as const;
 
-const clearDraft = () => {
-  KEYS.forEach((k) => removeScoped(k, DRAFT_SCOPE));
-  removeSelectedProducts(DRAFT_SCOPE);
+const clearScope = (scope: string) => {
+  KEYS.forEach((k) => removeScoped(k, scope));
+  removeSelectedProducts(scope);
 };
+const clearDraft = () => clearScope(DRAFT_SCOPE);
+/** Only after the visitor project is safely in an account (claimGuestProject) */
+export const clearGuestStores = () => clearScope(GUEST_SCOPE);
 
 /** Load `id`'s local data into the stores. No-op when already there. */
 export function switchProjectScope(id: string): void {

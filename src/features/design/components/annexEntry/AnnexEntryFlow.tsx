@@ -17,6 +17,8 @@ import {
 import { ANNEX_ENTRY_TEXT as T, fill } from "../../annex/annexEntryText";
 import { CATALOG_TEXT, routeLine } from "../../annex/annexCatalogText";
 import PresetPlanThumb from "./PresetPlanThumb";
+import GuestEntryNote from "@/features/guest-project/components/GuestEntryNote";
+import { GUEST_SCOPE } from "@/shared/lib/projectScope";
 
 type Step = 1 | 2 | 3;
 
@@ -77,6 +79,7 @@ export default function AnnexEntryFlow({ projectId, onBack }: { projectId: strin
             <h1 className="mb-1 text-2xl font-bold tracking-heading text-brand-charcoal">{T.typeTitle[lang]}</h1>
             <p className="mb-1 text-sm text-brand-gray">{T.typeSubtitle[lang]}</p>
             <p className="mb-6 text-xs text-brand-gray">{CATALOG_TEXT.assumption[lang]}</p>
+            {projectId === GUEST_SCOPE && <GuestEntryNote started={existing > 0} />}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3" role="list">
               {ANNEX_ENTRY_TYPES.map((a) => {
                 const ok = isAnnexStartable(a);

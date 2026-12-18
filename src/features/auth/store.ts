@@ -76,6 +76,8 @@ interface AuthStore {
 }
 
 const STORAGE_KEY = "modulca-auth";
+/** Not a failure: the account exists and waits for the link in the email. AuthForm shows it translated. */
+export const CONFIRM_EMAIL_NOTICE = "Check your email for a confirmation link, then sign in.";
 
 /** Set auth cookie so middleware allows access to protected routes */
 function setAuthCookie() {
@@ -146,7 +148,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     const { data, error } = await sb.auth.signUp({
       email,
       password,
-      options: { data: { display_name: name } },
+      // The confirmation link opens the same page as Google sign-in, which knows about a project started without an account
+      options: { data: { display_name: name }, emailRedirectTo: `${window.location.origin}/auth/callback` },
     });
 
     if (error) {
@@ -158,7 +161,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     // Supabase may return user but with no session if email confirmation is required
     if (data.user && !data.session) {
       console.warn("[ModulCA] SignUp: email confirmation may be required");
-      set({ loading: false, error: "Check your email for a confirmation link, then sign in." });
+      set({ loading: false, error: CONFIRM_EMAIL_NOTICE });
       return false;
     }
 

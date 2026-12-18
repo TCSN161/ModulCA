@@ -7,6 +7,9 @@ import { saveActiveProject } from "../../projectSnapshot";
 import { useDesignStore } from "../../store";
 import { Cloud, CloudOff, Check, Loader2 } from "lucide-react";
 import { useAuthReady } from "../../hooks/useAuthReady";
+import { useProjectId } from "@/shared/hooks/useProjectId";
+import { GUEST_SCOPE } from "@/shared/lib/projectScope";
+import GuestSaveButton from "@/features/guest-project/components/GuestSaveButton";
 
 /** Stored as the project name, so it stays English; translated on screen only. */
 const DEFAULT_NAME = "Untitled Project";
@@ -20,6 +23,10 @@ const DEFAULT_NAME = "Untitled Project";
 type SaveStatus = "idle" | "saving" | "saved" | "error" | "offline";
 
 export default function CloudSaveButton() {
+  return useProjectId() === GUEST_SCOPE ? <GuestSaveButton /> : <AccountSaveButton />;
+}
+
+function AccountSaveButton() {
   const { isAuthenticated, userId } = useAuthStore();
   const designStore = useDesignStore();
   const t = useTranslations("cloudSave");

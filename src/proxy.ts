@@ -10,7 +10,7 @@ import { NextRequest, NextResponse } from "next/server";
  * - This prevents the "flash of dashboard" for unauthenticated users
  *
  * Protected routes: /dashboard, /project/:id/* (except demo)
- * Public routes: /, /login, /register, /project/demo/*, /blog, /portfolio, /api/*
+ * Public routes: /, /login, /register, /project/demo/*, /project/guest/*, /blog, /portfolio, /api/*
  */
 
 const PUBLIC_PATHS = [
@@ -41,6 +41,7 @@ const PUBLIC_PATHS = [
 const PUBLIC_PREFIXES = [
   "/newsletter/",    // Confirm / unsubscribe links from our emails
   "/project/demo/",  // Demo flow is always public
+  "/project/guest/", // A visitor's own annex, kept in their browser until they make an account
   "/api/",           // API routes handle their own auth
   "/admin/",         // Admin tools (engine comparison, etc.)
   "/blog/",          // Blog articles are public
@@ -77,6 +78,10 @@ export function proxy(request: NextRequest) {
   const hasDemoAuth = request.cookies.has("modulca-auth-active");
 
   if (!hasAuthCookie && !hasDemoAuth) {
+    // "Vreau o anexă" needs no account: the project stays in the browser until it is saved
+    if (pathname === "/project/new" && request.nextUrl.searchParams.get("start") === "annex") {
+      return NextResponse.redirect(new URL("/project/guest/choose?start=annex", request.url));
+    }
     // "Start" leads here: someone without a session starting a project is usually new → sign-up
     // (it links to sign-in). Everything else is an existing project or account → sign-in.
     const authUrl = new URL(pathname === "/project/new" ? "/register" : "/login", request.url);

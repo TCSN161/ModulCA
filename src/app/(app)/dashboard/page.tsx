@@ -17,6 +17,7 @@ import { usePlanProjects } from "@/features/plan-limits/usePlanProjects";
 import { LockedProjectCard } from "@/features/plan-limits/components/LockedProjectCard";
 import { useReferral } from "@/features/referral/useReferral";
 import { PlanBanners } from "@/features/plan-limits/components/PlanBanners";
+import GuestProjectReminder from "@/features/guest-project/components/GuestProjectReminder";
 import { useMoney } from "@/i18n/useMoney";
 
 /**
@@ -205,6 +206,8 @@ export default function DashboardPage() {
               <p className="text-sm text-green-800 font-medium">{tx(upgradeMsg)}</p>
             </div>
           )}
+
+          {isAuthenticated && <GuestProjectReminder />}
 
           {/* 5.14: payment grace / locked projects (only with enforcement on) */}
           <PlanBanners
