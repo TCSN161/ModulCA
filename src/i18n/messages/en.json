@@ -1521,7 +1521,7 @@
   },
   "showcase": {
     "meta": {
-      "title": "ModulCA — An extra room in your garden",
+      "title": "ModulCA — More space in your garden",
       "description": "Timber garden annexes: find out which papers you need, what it looks like and roughly what it costs. Free."
     },
     "nav": {
@@ -1533,7 +1533,8 @@
       "start": "I want an annex"
     },
     "hero": {
-      "title": "An extra room, in your garden",
+      "title": "More space, in your garden",
+      "calculator": "How much does my annex cost?",
       "subtitle": "Find out which papers you need, what it looks like and roughly what it costs. Free.",
       "demo": "See a demo, no account needed",
       "cta": "I want an annex"

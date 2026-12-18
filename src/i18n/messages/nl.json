@@ -2012,7 +2012,7 @@
   },
   "showcase": {
     "meta": {
-      "title": "ModulCA — Een extra kamer in je tuin",
+      "title": "ModulCA — Meer ruimte in je tuin",
       "description": "Houten bijgebouwen voor je tuin: ontdek welke papieren je nodig hebt, hoe het eruitziet en wat het ongeveer kost. Gratis."
     },
     "nav": {
@@ -2024,7 +2024,8 @@
       "start": "Ik wil een bijgebouw"
     },
     "hero": {
-      "title": "Een extra kamer, in je tuin",
+      "title": "Meer ruimte, in je tuin",
+      "calculator": "Wat kost mijn bijgebouw?",
       "subtitle": "Ontdek welke papieren je nodig hebt, hoe het eruitziet en wat het ongeveer kost. Gratis.",
       "demo": "Bekijk een demo, zonder account",
       "cta": "Ik wil een bijgebouw"

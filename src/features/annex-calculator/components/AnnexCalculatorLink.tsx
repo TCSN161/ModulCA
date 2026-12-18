@@ -2,8 +2,7 @@ import Link from "next/link";
 import { CALC_TEXT as T, type Lang } from "../text";
 
 /**
- * Link to the calculator. Placed on /anexa-construita; the footer has its own short link.
- * Not on the landing page yet: that waits for a decision from Costin.
+ * Link to the calculator. Placed on /anexa-construita; the footer and the homepage hero have their own short links.
  */
 export default function AnnexCalculatorLink({ lang, className }: { lang: Lang; className?: string }) {
   return (

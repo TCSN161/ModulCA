@@ -4,6 +4,9 @@ import { useTranslations } from "next-intl";
 import { imagePath } from "../uses";
 import { ANNEX_START_HREF } from "../links";
 
+const SMALL_LINK =
+  "block w-fit py-2 text-sm font-medium text-brand-gray underline underline-offset-4 hover:text-brand-charcoal lg:text-white/85 lg:hover:text-white";
+
 /**
  * One button (18 Dec 2026): a visitor sees in 10 seconds what we do and where to click.
  * Desktop: wide render behind the text (hero-gazebo.jpg, building on the right).
@@ -40,12 +43,10 @@ export default function Hero() {
           >
             {t("hero.cta")}
           </Link>
-          <Link
-            href="/project/demo/choose"
-            className="mt-3 block w-fit py-2 text-sm font-medium text-brand-gray underline underline-offset-4 hover:text-brand-charcoal lg:text-white/85 lg:hover:text-white"
-          >
-            {t("hero.demo")}
-          </Link>
+          <div className="mt-3 flex flex-wrap gap-x-6">
+            <Link href="/calculator-anexa" data-testid="hero-calculator" className={SMALL_LINK}>{t("hero.calculator")}</Link>
+            <Link href="/project/demo/choose" className={SMALL_LINK}>{t("hero.demo")}</Link>
+          </div>
         </div>
       </div>
     </section>
