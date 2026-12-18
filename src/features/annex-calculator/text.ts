@@ -5,6 +5,7 @@
  * Status: draft, Romanian to be read by Costin before merge.
  */
 import type { StepRouteKey } from "@/features/design/permits/routeSteps";
+import type { PricedRoute } from "./projectPrices";
 
 export type Lang = "ro" | "en" | "nl";
 type T = Record<Lang, string>;
@@ -64,10 +65,21 @@ export const CALC_TEXT = {
     "Met standaard afwerking (de gebruikelijke keuze): {x}",
   ),
   projectTitle: t("1. Preț proiect", "1. Project price", "1. Projectprijs"),
-  projectText: t(
-    "Proiectarea și dosarul: {pct} % din valoarea lucrărilor.",
-    "Design and the file: {pct} % of the value of the works.",
-    "Ontwerp en dossier: {pct} % van de waarde van de werken.",
+  projectFrom: t("de la {x}", "from {x}", "vanaf {x}"),
+  projectGets: t(
+    "Primești: anexa în 3D, imagini, planșe, pașii de urmat și lista de documente.",
+    "You get: the annex in 3D, images, drawings, the steps to follow and the list of documents.",
+    "Je krijgt: het bijgebouw in 3D, afbeeldingen, tekeningen, de te volgen stappen en de documentenlijst.",
+  ),
+  projectFees: t(
+    "Taxele la primărie, avizele și extrasul de carte funciară le plătești separat.",
+    "You pay the town-hall fees, the approvals and the land registry extract separately.",
+    "Gemeentelijke leges, adviezen en het uittreksel uit het kadaster betaal je apart.",
+  ),
+  projectInstallations: t(
+    "Dacă anexa are instalații (apă, curent, încălzire), poate fi nevoie și de un inginer de instalații.",
+    "If the annex has installations (water, power, heating), an installations engineer may also be needed.",
+    "Heeft het bijgebouw installaties (water, stroom, verwarming), dan kan ook een installatie-ingenieur nodig zijn.",
   ),
   executionTitle: t("2. Preț execuție (orientativ / aproximativ)", "2. Execution price (indicative / approximate)", "2. Uitvoeringsprijs (indicatief / benaderend)"),
   executionText: t(
@@ -127,12 +139,27 @@ export const CALC_TEXT = {
     "Bijgebouw: {type}, {modules}, {place}{county}. Project: {project}. Uitvoering: {execution}. Kadastraal nr. (optioneel): ",
   ),
   disclaimer: t(
-    "Prețurile sunt orientative, din lista de prețuri ModulCA. Nu sunt o ofertă. Prețul final vine din oferta scrisă a constructorului, după vizita la teren.",
-    "Prices are indicative, from the ModulCA price list. They are not an offer. The final price comes from the builder's written offer, after a site visit.",
-    "Prijzen zijn indicatief, uit de ModulCA-prijslijst. Ze zijn geen offerte. De eindprijs volgt uit de schriftelijke offerte van de bouwer, na een bezoek ter plaatse.",
+    "Prețul de execuție este orientativ, din lista de prețuri ModulCA. Nu este o ofertă. Prețul final vine din oferta scrisă a constructorului, după vizita la teren.",
+    "The execution price is indicative, from the ModulCA price list. It is not an offer. The final price comes from the builder's written offer, after a site visit.",
+    "De uitvoeringsprijs is indicatief, uit de ModulCA-prijslijst. Het is geen offerte. De eindprijs volgt uit de schriftelijke offerte van de bouwer, na een bezoek ter plaatse.",
   ),
   linkLabel: t("Cât costă anexa mea? Calculează în 1 minut", "How much does my annex cost? Find out in 1 minute", "Wat kost mijn bijgebouw? Bereken het in 1 minuut"),
 } satisfies Record<string, T>;
+
+/** What the project price covers, per route. */
+export const PROJECT_LABEL: Record<PricedRoute, T> = {
+  none: t("Proiect și dosar.", "Project and file.", "Project en dossier."),
+  notification: t(
+    "Proiect și dosar, cu semnăturile arhitectului și inginerului de structuri incluse.",
+    "Project and file, with the architect's and structural engineer's signatures included.",
+    "Project en dossier, inclusief de handtekeningen van de architect en de constructeur.",
+  ),
+  ac: t(
+    "Plus semnăturile. Prețul final se stabilește după certificatul de urbanism.",
+    "Plus the signatures. The final price is set after the urbanism certificate.",
+    "Plus de handtekeningen. De eindprijs volgt na het stedenbouwkundig attest.",
+  ),
+};
 
 /** Paperwork time per route, orientativ: from the legal terms in routeSteps (15 working days, 30 days). */
 export const DURATION: Record<StepRouteKey, T> = {

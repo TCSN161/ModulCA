@@ -1,26 +1,47 @@
 import { describe, expect, it } from "vitest";
-import { FINISH_LEVELS, DESIGN_FEE_PERCENTAGE } from "@/shared/types";
+import { ANNEX_TYPES, type AnnexKind } from "@/features/design/annex/annexTypes";
+import { moduleGroup } from "@/features/permit-package/sales/pricing";
+import { FINISH_LEVELS } from "@/shared/types";
 import { calculate, routeDocuments, eur, CALC_TYPES } from "./calc";
-import { CALC_TEXT, DURATION } from "./text";
+import { PROJECT_PRICES_EUR, projectGroup, projectPrice } from "./projectPrices";
+import { CALC_TEXT, DURATION, PROJECT_LABEL, fill } from "./text";
 
 describe("annex calculator", () => {
-  it("splits the price: project = design fee, execution = modules from the price list", () => {
+  it("execution = modules from the price list, without the 8 % design fee", () => {
     const r = calculate({ kind: "summer-kitchen", place: "rural", modules: 1 });
-    const basic = FINISH_LEVELS.find((f) => f.id === "basic")!.pricePerModule;
-    const premium = FINISH_LEVELS.find((f) => f.id === "premium")!.pricePerModule;
-    expect(r.execution.low).toBe(Math.round(basic / 100) * 100);
-    expect(r.execution.high).toBe(Math.round(premium / 100) * 100);
-    expect(r.project.low).toBe(Math.round((basic * DESIGN_FEE_PERCENTAGE) / 10) * 10);
-    expect(r.project.high).toBe(Math.round((premium * DESIGN_FEE_PERCENTAGE) / 10) * 10);
-    expect(r.execution.low).toBeLessThan(r.execution.typical);
-    expect(r.execution.typical).toBeLessThan(r.execution.high);
+    const price = (id: string) => FINISH_LEVELS.find((f) => f.id === id)!.pricePerModule;
+    expect(r.execution.low).toBe(Math.round(price("basic") / 100) * 100);
+    expect(r.execution.typical).toBe(Math.round(price("standard") / 100) * 100);
+    expect(r.execution.high).toBe(Math.round(price("premium") / 100) * 100);
   });
 
-  it("the project price is the same share for every route", () => {
-    for (const place of ["rural", "urban"] as const) for (const modules of [1, 3]) {
-      const r = calculate({ kind: "summer-kitchen", place, modules });
-      const std = r.bands.find((b) => b.finish === "standard")!;
-      expect(std.designEur / std.modulesEur).toBeCloseTo(DESIGN_FEE_PERCENTAGE);
+  it("project price is fixed by route and group (Costin, 18 Dec 2026)", () => {
+    expect(PROJECT_PRICES_EUR).toEqual({
+      none: { A: 149, B: 199, C: 249 },
+      notification: { A: 690, B: 790, C: 890 },
+      ac: { A: 990, B: 990, C: 990 },
+    });
+    const p = (kind: AnnexKind, place: "rural" | "urban", modules: number) => calculate({ kind, place, modules }).project;
+    expect(p("summer-kitchen", "rural", 2)).toMatchObject({ eur: 199, route: "none", from: false });
+    expect(p("summer-kitchen", "rural", 3)).toMatchObject({ eur: 790, route: "notification", from: false });
+    expect(p("gazebo", "rural", 1)).toMatchObject({ eur: 149, group: "A" });
+    expect(p("garden-office", "urban", 1)).toMatchObject({ eur: 990, route: "ac", from: true });
+    expect(projectPrice("unknown", "gazebo")).toMatchObject({ eur: 990, from: true });
+  });
+
+  it("groups match the package sales grouping", () => {
+    for (const a of ANNEX_TYPES) {
+      expect(projectGroup(a.kind), a.kind).toBe(moduleGroup({ moduleType: a.roomType ?? a.kind }));
+    }
+  });
+
+  it("the prefilled offer message fits the 200 characters /contact keeps", () => {
+    for (const lang of ["ro", "en", "nl"] as const) for (const a of CALC_TYPES) {
+      const msg = fill(CALC_TEXT.offerAbout[lang], {
+        type: a.label[lang], modules: "6 modules", place: CALC_TEXT.rural[lang], county: ", Bistrița-Năsăud",
+        project: fill(CALC_TEXT.projectFrom[lang], { x: "€9,999" }), execution: "€99,999 – €99,999",
+      });
+      expect(msg.length, msg).toBeLessThanOrEqual(200);
     }
   });
 
@@ -81,7 +102,7 @@ describe("annex calculator", () => {
   });
 
   it("every text has RO, EN and NL", () => {
-    for (const v of [...Object.values(CALC_TEXT), ...Object.values(DURATION)]) {
+    for (const v of [...Object.values(CALC_TEXT), ...Object.values(DURATION), ...Object.values(PROJECT_LABEL)]) {
       expect(v.ro && v.en && v.nl).toBeTruthy();
     }
   });
