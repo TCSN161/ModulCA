@@ -33,6 +33,7 @@ const PUBLIC_PATHS = [
   "/gallery",
   "/cookies",
   "/contact",
+  "/calculator-anexa",
   "/design-offices",
   "/anexa-construita",
 ];

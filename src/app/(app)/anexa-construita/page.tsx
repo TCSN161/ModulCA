@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
+import { CALC_TEXT } from "@/features/annex-calculator/text";
 import Footer from "@/features/shared/components/Footer";
 import SiteHeader from "@/features/showcase/components/SiteHeader";
 import RegularizationForm from "@/features/regularization/components/RegularizationForm";
 import { REGULARIZATION_UI as T } from "@/features/regularization/i18n";
+import AnnexCalculatorLink from "@/features/annex-calculator/components/AnnexCalculatorLink";
 import { SITE_URL } from "@/shared/lib/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -66,6 +68,11 @@ export default async function AnnexBuiltPage() {
           <p className="mb-5 mt-1 text-sm text-brand-gray">{T.formText[lang]}</p>
           <RegularizationForm />
         </section>
+
+        <div className="mt-8">
+          <p className="mb-3 text-sm text-brand-gray">{CALC_TEXT.linkIntro[lang]}</p>
+          <AnnexCalculatorLink lang={lang} />
+        </div>
       </main>
       <div className="md:hidden"><Footer /></div>
     </div>
