@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ANNEX_TYPES, type AnnexKind } from "@/features/design/annex/annexTypes";
 import { moduleGroup } from "@/features/permit-package/sales/pricing";
 import { FINISH_LEVELS } from "@/shared/types";
 import { calculate, routeDocuments, eur, CALC_TYPES } from "./calc";
-import { PROJECT_PRICES_EUR, projectGroup, projectPrice } from "./projectPrices";
+import { PROJECT_PRICES_EUR, projectGroup, projectPrice, type CalcKind } from "./projectPrices";
 import { CALC_TEXT, DURATION, PROJECT_LABEL, fill } from "./text";
 
 describe("annex calculator", () => {
@@ -21,7 +20,7 @@ describe("annex calculator", () => {
       notification: { A: 690, B: 790, C: 890 },
       ac: { A: 990, B: 990, C: 990 },
     });
-    const p = (kind: AnnexKind, place: "rural" | "urban", modules: number) => calculate({ kind, place, modules }).project;
+    const p = (kind: CalcKind, place: "rural" | "urban", modules: number) => calculate({ kind, place, modules }).project;
     expect(p("summer-kitchen", "rural", 2)).toMatchObject({ eur: 199, route: "none", from: false });
     expect(p("summer-kitchen", "rural", 3)).toMatchObject({ eur: 790, route: "notification", from: false });
     expect(p("gazebo", "rural", 1)).toMatchObject({ eur: 149, group: "A" });
@@ -30,9 +29,34 @@ describe("annex calculator", () => {
   });
 
   it("groups match the package sales grouping", () => {
-    for (const a of ANNEX_TYPES) {
-      expect(projectGroup(a.kind), a.kind).toBe(moduleGroup({ moduleType: a.roomType ?? a.kind }));
+    for (const a of CALC_TYPES) {
+      const layoutPreset = a.id === "shed" ? "garden-shed" : undefined;
+      expect(projectGroup(a.id), a.id).toBe(moduleGroup({ moduleType: a.roomType ?? a.kind, layoutPreset }));
     }
+    for (const k of ["bathroom", "technical", "garage", "gym"] as const) {
+      expect(projectGroup(k), k).toBe(moduleGroup({ moduleType: k }));
+    }
+  });
+
+  it("shed and workshop are two choices: the law names only the shed as 'no formalities'", () => {
+    const ids = CALC_TYPES.map((a) => a.id as string);
+    expect(ids).toEqual(expect.arrayContaining(["shed", "workshop"]));
+    expect(ids).not.toContain("shed-workshop");
+    for (const modules of [1, 2]) {
+      const shed = calculate({ kind: "shed", place: "rural", modules });
+      expect(shed.route.route).toBe("none");
+      expect(shed.route.notes).not.toContain("annexUseUnclear");
+      expect(shed.project).toMatchObject({ eur: 149, group: "A" });
+      for (const kind of ["workshop", "garden-office"] as const) {
+        const r = calculate({ kind, place: "rural", modules });
+        expect(r.route.route, kind).toBe("notification");
+        expect(r.stepKey).toBe("N1");
+        expect(r.project).toMatchObject({ eur: 790, group: "B" });
+        expect(r.unnamedUse).toBe(kind === "workshop");
+      }
+    }
+    expect(calculate({ kind: "workshop", place: "rural", modules: 3 }).unnamedUse).toBe(false);
+    expect(calculate({ kind: "workshop", place: "urban", modules: 1 }).route.route).toBe("ac");
   });
 
   it("the prefilled offer message fits the 200 characters /contact keeps", () => {

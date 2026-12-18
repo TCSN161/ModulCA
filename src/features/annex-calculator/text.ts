@@ -83,14 +83,14 @@ export const CALC_TEXT = {
   ),
   executionTitle: t("2. Preț execuție (orientativ / aproximativ)", "2. Execution price (indicative / approximate)", "2. Uitvoeringsprijs (indicatief / benaderend)"),
   executionText: t(
-    "Modulele, montajul și fundația. Prețul este orientativ: depinde de finisaje, de execuție, de teren și de alte detalii.",
-    "The modules, assembly and foundation. The price is indicative: it depends on the finishes, the execution, the land and other details.",
-    "De modules, montage en fundering. De prijs is indicatief: hij hangt af van de afwerking, de uitvoering, het terrein en andere details.",
+    "Prețul modulelor. Montajul, transportul și fundația se adaugă în oferta constructorului.",
+    "The price of the modules. Assembly, transport and foundation are added in the builder's offer.",
+    "De prijs van de modules. Montage, transport en fundering komen erbij in de offerte van de bouwer.",
   ),
   executionNote: t(
-    "Intervalul de mai sus este pentru module (finisaj de bază → premium). Fundația pe piloți, transportul și montajul se confirmă în oferta constructorului, după vizita la teren.",
-    "The range above is for the modules (basic → premium finish). The pile foundation, transport and assembly are confirmed in the builder's offer, after a site visit.",
-    "De bandbreedte hierboven geldt voor de modules (basis → premium afwerking). Paalfundering, transport en montage worden bevestigd in de offerte van de bouwer, na een bezoek ter plaatse.",
+    "Intervalul merge de la finisajul de bază la cel premium. Prețul este orientativ: depinde de finisaje, de execuție, de teren și de alte detalii.",
+    "The range goes from the basic to the premium finish. The price is indicative: it depends on the finishes, the execution, the land and other details.",
+    "De bandbreedte loopt van de basis- tot de premiumafwerking. De prijs is indicatief: hij hangt af van de afwerking, de uitvoering, het terrein en andere details.",
   ),
   priceExcludes: t(
     "Nu include: pregătirea terenului, racordurile, mobilierul, TVA după caz.",
@@ -113,6 +113,11 @@ export const CALC_TEXT = {
     "Această folosință cere modulul înalt ({h} m), deci nu intră la „fără formalități” (maximum 2,5 m).",
     "This use needs the tall module ({h} m), so it cannot go without formalities (2.5 m at most).",
     "Dit gebruik vraagt de hoge module ({h} m), dus zonder formaliteiten kan niet (hoogstens 2,5 m).",
+  ),
+  unnamedUse: t(
+    "Legea numește magaziile printre anexele fără formalități, dar nu și atelierele. De aceea îți arătăm notificarea.",
+    "The law names sheds among the annexes without formalities, but not workshops. That is why we show the notification.",
+    "De wet noemt schuren bij de bijgebouwen zonder formaliteiten, maar werkplaatsen niet. Daarom tonen we de melding.",
   ),
   articles: t("Temei: {a}", "Legal basis: {a}", "Rechtsgrond: {a}"),
 
@@ -143,6 +148,7 @@ export const CALC_TEXT = {
     "The execution price is indicative, from the ModulCA price list. It is not an offer. The final price comes from the builder's written offer, after a site visit.",
     "De uitvoeringsprijs is indicatief, uit de ModulCA-prijslijst. Het is geen offerte. De eindprijs volgt uit de schriftelijke offerte van de bouwer, na een bezoek ter plaatse.",
   ),
+  linkIntro: t("Vrei să construiești o anexă nouă?", "Planning a new annex?", "Wil je een nieuw bijgebouw bouwen?"),
   linkLabel: t("Cât costă anexa mea? Calculează în 1 minut", "How much does my annex cost? Find out in 1 minute", "Wat kost mijn bijgebouw? Bereken het in 1 minuut"),
 } satisfies Record<string, T>;
 

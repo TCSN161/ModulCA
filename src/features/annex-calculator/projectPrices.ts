@@ -9,6 +9,9 @@
 import type { AnnexGroup, AnnexKind } from "@/features/design/annex/annexTypes";
 import type { PermitRoute } from "@/features/design/permits/route";
 
+/** The calculator's uses: the annex kinds, with "Magazie / atelier" split in two (MAIN, 18 Dec 2026). */
+export type CalcKind = Exclude<AnnexKind, "shed-workshop"> | "shed" | "workshop";
+
 export type PricedRoute = Exclude<PermitRoute, "unknown">;
 
 export const PROJECT_PRICES_EUR: Record<PricedRoute, Record<AnnexGroup, number>> = {
@@ -22,14 +25,15 @@ export const PROJECT_PRICES_EUR: Record<PricedRoute, Record<AnnexGroup, number>>
  * `AnnexType.group`, which puts the summer kitchen and the sauna in C.
  * Anything not listed is B, as there.
  */
-const GROUP: Partial<Record<AnnexKind, AnnexGroup>> = {
+const GROUP: Partial<Record<CalcKind, AnnexGroup>> = {
   gazebo: "A",
+  shed: "A",
   "terrace-pergola": "A",
   bathroom: "C",
   technical: "C",
 };
 
-export const projectGroup = (kind: AnnexKind): AnnexGroup => GROUP[kind] ?? "B";
+export const projectGroup = (kind: CalcKind): AnnexGroup => GROUP[kind] ?? "B";
 
 export interface ProjectPrice {
   eur: number;
@@ -40,7 +44,7 @@ export interface ProjectPrice {
 }
 
 /** A route that is still unknown is priced as a permit: never the cheaper promise by accident. */
-export function projectPrice(route: PermitRoute, kind: AnnexKind): ProjectPrice {
+export function projectPrice(route: PermitRoute, kind: CalcKind): ProjectPrice {
   const r: PricedRoute = route === "unknown" ? "ac" : route;
   const group = projectGroup(kind);
   return { eur: PROJECT_PRICES_EUR[r][group], route: r, group, from: r === "ac" };

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { COUNTY_CENTROIDS } from "@/features/express/countyCentroids";
 import { ROUTE_STEPS_DISCLAIMER } from "@/features/design/permits/routeSteps";
-import type { AnnexKind } from "@/features/design/annex/annexTypes";
 import AnnexBuiltLink from "@/features/regularization/components/AnnexBuiltLink";
 import { CALC_TYPES, MAX_MODULES, MIN_MODULES, calculate, eur, routeDocuments, type Place, type PriceRange } from "../calc";
+import type { CalcKind } from "../projectPrices";
 import { CALC_TEXT as T, DURATION, PROJECT_LABEL, fill, type Lang } from "../text";
 
 const COUNTIES = Object.values(COUNTY_CENTROIDS)
@@ -31,7 +31,7 @@ const chip = (on: boolean) =>
 /** "Cât costă anexa mea": 3 questions → price range, probable route, steps, documents. */
 export default function AnnexCalculator({ lang }: { lang: Lang }) {
   const tr = useTranslations("permitRoute");
-  const [kind, setKind] = useState<AnnexKind>("summer-kitchen");
+  const [kind, setKind] = useState<CalcKind>("summer-kitchen");
   const [place, setPlace] = useState<Place>("rural");
   const [county, setCounty] = useState("");
   const [modules, setModules] = useState(2);
@@ -61,7 +61,7 @@ export default function AnnexCalculator({ lang }: { lang: Lang }) {
           <legend className={h2}>{T.q1[lang]}</legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {CALC_TYPES.map((a) => (
-              <button key={a.kind} type="button" aria-pressed={kind === a.kind} className={chip(kind === a.kind)} onClick={() => setKind(a.kind)}>
+              <button key={a.id} type="button" aria-pressed={kind === a.id} className={chip(kind === a.id)} onClick={() => setKind(a.id)}>
                 {a.label[lang]}
               </button>
             ))}
@@ -150,6 +150,7 @@ export default function AnnexCalculator({ lang }: { lang: Lang }) {
           <p className="mt-3 text-sm text-brand-charcoal">
             {fill((r.lowModule ? T.heightLow : T.heightTall)[lang], { h: r.heightM.toLocaleString(lang) })}
           </p>
+          {r.unnamedUse && <p className="mt-2 text-sm text-brand-charcoal">{T.unnamedUse[lang]}</p>}
           {r.routeAssumed && <p className="mt-2 text-sm text-brand-gray">{T.assumed[lang]}</p>}
           <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-brand-gray">
             {notes.map((n) => (

@@ -7,10 +7,11 @@
  * reduction) WITHOUT its 8 % design fee, because the project has its own fixed
  * price (projectPrices.ts). The route comes from permits/route.ts.
  */
-import { ANNEX_TYPES, type AnnexKind, type AnnexType } from "@/features/design/annex/annexTypes";
+import { ANNEX_TYPES, type AnnexType } from "@/features/design/annex/annexTypes";
 import { MODULE_HEIGHTS } from "@/features/design/annex/moduleHeight";
 import { computeDesignStats, type ModuleConfig } from "@/features/design/store";
 import {
+  ANNEX_NO_FORMALITIES_MAX_M2,
   checkPermitRoute,
   likelyAnnexRoute,
   type RouteInputs,
@@ -18,13 +19,13 @@ import {
 } from "@/features/design/permits/route";
 import { ROUTE_STEPS, stepRouteKey, type RouteStep, type StepRouteKey } from "@/features/design/permits/routeSteps";
 import { FINISH_LEVELS } from "@/shared/types";
-import { projectPrice, type ProjectPrice } from "./projectPrices";
+import { projectPrice, type CalcKind, type ProjectPrice } from "./projectPrices";
 
 /** Q2: where the plot is. Rural = inside a village / commune (intravilan). */
 export type Place = "rural" | "urban";
 
 export interface CalcInputs {
-  kind: AnnexKind;
+  kind: CalcKind;
   place: Place;
   modules: number;
 }
@@ -36,7 +37,24 @@ export const MAX_MODULES = 6;
 export const CLEAR_M2_PER_MODULE = { min: 6.3, max: 7.3 } as const;
 
 /** Annex uses the calculator offers: the ones that ship now ("soon" stays in the permit question only). */
-export const CALC_TYPES: AnnexType[] = ANNEX_TYPES.filter((a) => a.status === "active");
+export interface CalcType extends AnnexType {
+  id: CalcKind;
+}
+
+/**
+ * "Magazie / atelier" is two choices: art. 299 (2) c) names sheds ("magazii") among the
+ * annexes without formalities, but not workshops, so a workshop is shown on notification
+ * (likelyRoute N1, as for the garden office). Checkout groups: shed A, workshop B.
+ */
+function splitShed(a: AnnexType): CalcType[] {
+  if (a.kind !== "shed-workshop") return [{ ...a, id: a.kind }];
+  return [
+    { ...a, id: "shed", group: "A", likelyRoute: { route: "F1", sure: true }, label: { ro: "Magazie", en: "Shed", nl: "Schuur" } },
+    { ...a, id: "workshop", group: "B", likelyRoute: { route: "N1", sure: false, open: [1] }, label: { ro: "Atelier", en: "Workshop", nl: "Werkplaats" } },
+  ];
+}
+
+export const CALC_TYPES: CalcType[] = ANNEX_TYPES.filter((a) => a.status === "active").flatMap(splitShed);
 
 /** Room type the price list knows for a use: a pergola / terrace is an open deck. */
 function priceRoomType(a: AnnexType): string {
@@ -74,12 +92,12 @@ export interface PriceRange {
 }
 
 export interface CalcResult {
-  type: AnnexType;
+  type: CalcType;
   /** one band per finish level, cheapest first */
   bands: PriceBand[];
   /** Project price: fixed, by route and annex group. */
   project: ProjectPrice;
-  /** Execution price, orientativ: the modules from the price list. Foundation and assembly are in the builder's offer. */
+  /** Execution price, orientativ: the modules from the price list. Foundation, transport and assembly are added in the builder's offer. */
   execution: PriceRange;
   clearM2: { min: number; max: number };
   /** built (gross) area on the 2.75 m pitch, m² — what the law's 20 / 50 m² limits look at */
@@ -91,13 +109,15 @@ export interface CalcResult {
   routeAssumed: boolean;
   stepKey: StepRouteKey | null;
   steps: RouteStep[];
+  /** small enough for "no formalities", but the law does not name this use */
+  unnamedUse: boolean;
 }
 
 const round = (n: number, step: number) => Math.round(n / step) * step;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 export function calculate({ kind, place, modules }: CalcInputs): CalcResult {
-  const type = CALC_TYPES.find((a) => a.kind === kind) ?? CALC_TYPES[0];
+  const type = CALC_TYPES.find((a) => a.id === kind) ?? CALC_TYPES[0];
   const n = Math.min(MAX_MODULES, Math.max(MIN_MODULES, Math.round(modules)));
   const mods = layout(priceRoomType(type), n);
 
@@ -126,13 +146,17 @@ export function calculate({ kind, place, modules }: CalcInputs): CalcResult {
   };
   const exact = checkPermitRoute(inputs);
   const likely = exact.route === "unknown" ? likelyAnnexRoute(inputs, type.likelyRoute?.route) : null;
-  const route = likely ?? exact;
+  const found = likely ?? exact;
+  // the law names sheds where no formalities are needed: nothing left to confirm there
+  const route: RouteResult = type.id === "shed" && found.route === "none"
+    ? { ...found, notes: found.notes.filter((x) => x !== "annexUseUnclear") }
+    : found;
   const stepKey = stepRouteKey(route);
 
   return {
     type,
     bands,
-    project: projectPrice(route.route, type.kind),
+    project: projectPrice(route.route, type.id),
     execution: range((b) => b.modulesEur, 100),
     clearM2: { min: r1(n * CLEAR_M2_PER_MODULE.min), max: r1(n * CLEAR_M2_PER_MODULE.max) },
     grossM2,
@@ -142,6 +166,7 @@ export function calculate({ kind, place, modules }: CalcInputs): CalcResult {
     routeAssumed: likely !== null,
     stepKey,
     steps: stepKey ? ROUTE_STEPS[stepKey] : [],
+    unnamedUse: type.id === "workshop" && route.route === "notification" && grossM2 <= ANNEX_NO_FORMALITIES_MAX_M2,
   };
 }
 

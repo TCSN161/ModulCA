@@ -91,6 +91,11 @@ export default function Footer() {
                   {t("company.offices")}
                 </Link>
               </li>
+              <li>
+                <Link href="/calculator-anexa" className="text-xs text-brand-gray hover:text-brand-charcoal transition-colors">
+                  {t("company.calculator")}
+                </Link>
+              </li>
             </ul>
           </div>
 
