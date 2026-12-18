@@ -104,8 +104,13 @@ function reasonFor(kind: QuotaKind, exceeded: "day" | "month", limits: QuotaLimi
  * Call BEFORE doing the expensive work. If the work then fails completely
  * (no image / no answer produced), call `refundQuota` so the user is not charged.
  */
-export async function checkAndConsumeQuota(ctx: ServerTierContext, kind: QuotaKind): Promise<QuotaResult> {
-  const limits = getQuotaLimits(ctx.effectiveTier, kind);
+export async function checkAndConsumeQuota(
+  ctx: ServerTierContext,
+  kind: QuotaKind,
+  /** Own limits instead of the tier's (the Telegram bot's per-chat and per-day caps). */
+  limitsOverride?: QuotaLimits,
+): Promise<QuotaResult> {
+  const limits = limitsOverride ?? getQuotaLimits(ctx.effectiveTier, kind);
   const base = { kind, limits, tierLabel: getTierConfig(ctx.effectiveTier).label };
 
   if (limits.day === -1 && limits.month === -1) {
