@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { LOCALES } from "@/i18n/config";
-import { LEAD_TOPICS } from "./topics";
+import { LEAD_TOPICS, REGULARIZATION_TOPIC } from "./topics";
 
 /** Bump when the newsletter consent text changes (stored with every subscription). */
 export const CONSENT_VERSION = "2026-12-12";
@@ -12,6 +12,8 @@ export const CONSENT_VERSION = "2026-12-12";
 const text = (max: number) => z.string().trim().max(max);
 const oneLine = (max: number) => text(max).transform((s) => s.replace(/[\r\n\t]+/g, " "));
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
+/** At least 6 digits: enough to call back, whatever the spacing or the +40 / 0040 prefix. */
+const hasPhone = (p?: string) => (p ?? "").replace(/\D/g, "").length >= 6;
 
 const base = {
   locale: z.enum(LOCALES).catch("en"),
@@ -41,10 +43,12 @@ export const leadSchema = z.discriminatedUnion("kind", [
     ...base,
     kind: z.literal("contact"),
     name: oneLine(120).pipe(z.string().min(1)),
-    email,
-    topic: z.enum(LEAD_TOPICS),
+    /** Email, or a phone number instead (the /anexa-construita list accepts either). */
+    email: z.union([z.literal("").transform(() => undefined), email]).optional(),
+    phone: oneLine(40).optional(),
+    topic: z.enum([...LEAD_TOPICS, REGULARIZATION_TOPIC]),
     message: text(4000).pipe(z.string().min(1)),
-  }),
+  }).refine((l) => !!l.email || hasPhone(l.phone), { path: ["email"] }),
   z.object({
     ...base,
     kind: z.enum(["quote", "consultation"]),

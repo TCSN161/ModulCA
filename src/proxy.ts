@@ -34,6 +34,7 @@ const PUBLIC_PATHS = [
   "/cookies",
   "/contact",
   "/design-offices",
+  "/anexa-construita",
 ];
 
 const PUBLIC_PREFIXES = [
