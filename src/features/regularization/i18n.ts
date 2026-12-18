@@ -1,10 +1,10 @@
 /**
  * Texts of /anexa-construita, the waiting list for annexes built without papers (RO + EN + NL).
  *
- * What the law says is only what the knowledge library supports (src/knowledge/06-regulations/RO/catuc-169-2026.new.md):
- * the regularization permit for works done without a permit (art. 301) and the doubled building tax until
- * regularization (art. 301 alin. (11)). The 25 Aug 2027 deadline is NOT in the library: written cautiously,
- * "details when you sign up". No prices, no dates of the service: it is a list, not a service yet.
+ * The law lines follow the text of art. 301 in docs/references/catuc/catuc-169-2026-text.md:
+ * annexes up to 150 m² have no deadline (alin. 2); the 1-year window (until 25 Aug 2027) and the 10x fees
+ * are for the other buildings (alin. 7-8); the tax doubles from the town hall's finding (alin. 11).
+ * No prices, no dates of the service: it is a list, not a service yet.
  */
 import type { Locale } from "@/i18n/config";
 
@@ -40,19 +40,19 @@ export const REGULARIZATION_UI = {
   lawTitle: { ro: "Ce spune noul Cod", en: "What the new Code says", nl: "Wat het nieuwe wetboek zegt" },
   law: [
     {
-      ro: "Lucrările făcute fără autorizație pot primi o autorizație de regularizare (Legea 169/2026, art. 301).",
-      en: "Works carried out without a permit can receive a regularization permit (Law 169/2026, art. 301).",
-      nl: "Werken die zonder vergunning zijn uitgevoerd, kunnen een regularisatievergunning krijgen (Wet 169/2026, art. 301).",
+      ro: "Anexele de cel mult 150 m² construite fără autorizație pot primi o autorizație de regularizare, dacă îndeplinesc condițiile legii (Legea 169/2026, art. 301).",
+      en: "Annexes of up to 150 m² built without a permit can receive a regularization permit if they meet the conditions of the law (Law 169/2026, art. 301).",
+      nl: "Bijgebouwen tot 150 m² die zonder vergunning zijn gebouwd, kunnen een regularisatievergunning krijgen als ze aan de wettelijke voorwaarden voldoen (Wet 169/2026, art. 301).",
     },
     {
-      ro: "Regularizarea are un termen: conform noului Cod, 25 august 2027. Detalii la înscriere.",
-      en: "Regularization has a deadline: under the new Code, 25 August 2027. Details when you sign up.",
-      nl: "Regularisatie heeft een termijn: volgens het nieuwe wetboek 25 augustus 2027. Details bij inschrijving.",
+      ro: "Pentru aceste anexe, art. 301 nu pune un termen-limită. Pentru alte construcții, cum sunt anexele mai mari, cererea se poate depune doar până la 25 august 2027, cu taxe mai mari.",
+      en: "For these annexes, art. 301 sets no deadline. For other buildings, such as larger annexes, you can only apply until 25 August 2027, with higher fees.",
+      nl: "Voor deze bijgebouwen stelt art. 301 geen termijn. Voor andere gebouwen, zoals grotere bijgebouwen, kan de aanvraag alleen tot 25 augustus 2027, met hogere leges.",
     },
     {
-      ro: "Până la regularizare, impozitul pe o clădire neautorizată se dublează (art. 301 alin. 11).",
-      en: "Until it is regularized, the building tax on an unauthorized building is doubled (art. 301(11)).",
-      nl: "Tot de regularisatie wordt de gebouwenbelasting op een gebouw zonder vergunning verdubbeld (art. 301 lid 11).",
+      ro: "Impozitul pe o clădire neautorizată se dublează din momentul în care primăria constată situația și până la regularizare (art. 301 alin. 11).",
+      en: "The building tax on an unauthorized building is doubled from the moment the town hall records the situation until it is regularized (art. 301(11)).",
+      nl: "De gebouwenbelasting op een gebouw zonder vergunning wordt verdubbeld vanaf het moment dat de gemeente de situatie vaststelt tot aan de regularisatie (art. 301 lid 11).",
     },
   ],
   lawNote: {
