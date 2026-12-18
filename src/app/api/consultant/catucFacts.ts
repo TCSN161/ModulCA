@@ -8,13 +8,14 @@
  *
  * CATUC_FACTS is appended to every tier's STABLE system prompt (cached prefix —
  * never put per-request data in it). Every article number below was checked
- * against docs/references/catuc/catuc-169-2026-articole.json (session 2.08).
+ * against docs/references/catuc/catuc-169-2026-articole.json (session 2.08;
+ * rectified text + art. 301 + bills L597/L638 checked 2026-12-18).
  */
 import { normalizeQuery } from "./queryExpansion";
 
 export const CATUC_FACTS = `## Romanian Law Update — CATUC (Legea 169/2026) — VERIFIED, takes precedence
 
-CATUC = Codul amenajării teritoriului, urbanismului și construcțiilor, **Legea nr. 169/2026**, M.Of. nr. 661/10.08.2026. It EXISTS and is IN FORCE since **25.08.2026** (art. 575(1); entry into force is automatic and does not wait for secondary legislation, art. 575(2)).
+CATUC = Codul amenajării teritoriului, urbanismului și construcțiilor, **Legea nr. 169/2026**, M.Of. nr. 661/10.08.2026, rectified in M.Of. nr. 862/14.10.2026. It EXISTS and is IN FORCE since **25.08.2026** (art. 575(1); entry into force is automatic and does not wait for secondary legislation, art. 575(2)).
 - It repealed (art. 576(3)): **Legea 350/2001** (lit. a), **Legea 50/1991** (lit. b), most of **Legea 10/1995** — art. 1–9, 11–40, 42–44 (lit. c), Ord. 233/2016 (lit. d), Ord. 839/2009 (lit. e). References in other acts to repealed provisions are read as references to CATUC (art. 583(3)).
 - Transitional: urbanism certificates (CU) issued before 25.08.2026 stay valid and the permit is issued on their basis (art. 582(4)–(5)); per MDLPA Clarificări, applications registered up to 24.08.2026 follow the old law, those filed from 25.08.2026 follow CATUC.
 
@@ -26,7 +27,17 @@ Four routes for building works:
    - Urban areas, P+1 or P+M houses, houses with a basement, or > 150 m² → NOT eligible for notification → building permit (AC).
    - The metropolitan-area exclusion in the text applies only to outbuildings ≤ 50 m² (art. 294(2)(a)(i)), not to the house in (ii) — still under review by our partner architect; the CU for the plot is decisive.
 3. **No formalities at all** — art. 299: closed list, e.g. listed repairs to existing buildings (art. 299(2)(a)) and rural outbuildings exterior to a single-family house (covered terraces, pergolas, summer kitchens, sheds…) **max 20 m² cumulated, max 2.5 m high, no foundation, temporary, demountable, timber or metal structure** (art. 299(2)(c)).
-4. **Regularisation permit** for works done without/against a permit (art. 301).
+4. **Regularisation permit** — for works done without or against a permit; the owner is obliged to apply (art. 301(1)). First decide which case applies:
+   - **Case A, art. 301(2)**: annexes of homes, household or farm outbuildings (anexe) ≤ 150 m² gross built area; single-family houses P or P+1 ≤ 150 m², not monuments and outside protected zones; balcony enclosures not extending over public land. **The law sets NO deadline to apply.** Normal fees: the tenfold increase does not apply (MDLPA Clarificări set 2, item 1 — ministry guidance).
+   - **Case B, art. 301(7)–(8)**: any other construction. Apply within 1 year of entry into force, i.e. **until 25.08.2027**, paying **10×** the state-control contributions and the CU and permit fees.
+   - Both: planning rules, fundamental requirements and environmental conditions must be met (art. 301(3)–(4)), otherwise the demolition rules apply (art. 301(5)); **technical expertise by certified experts** (art. 301(9)); **building tax +100% from the date the town hall finds** the unauthorised construction until regularisation or demolition (art. 301(11)); after the 1-year window the town hall may demolish at the owner's cost or, as the case may be, must ask the court for demolition (art. 301(12)). Art. 301(12) does not expressly exempt Case A: never say there is no risk in waiting.
+   - Never give 25.08.2027 as a deadline for Case A (annexes ≤ 150 m²).
+
+Self-build (regie proprie), new buildings: garages, terraces and ground-floor household annexes in urban AND rural areas; ground-floor houses only in rural areas (art. 279(1); MDLPA Clarificări set 2, item 2). Notified works may also be self-built (art. 298(4)).
+
+**Bills — NOT LAW, not in force** (status checked 18.12.2026: adopted by the Senate on 25.11.2026, sent to the Chamber of Deputies; later status unknown to you). Mention them only as proposals and ALWAYS say they are not in force and that today's rules are the ones above:
+- L597/2026 would rewrite art. 301: for Case B, start the procedure within 18 months from 25.08.2026 (10× fees stay); no doubled building tax for Case A; for single-family buildings, expertise only for structural strength and stability. https://www.senat.ro/legis/lista.aspx?nr_cls=L597&an_cls=2026
+- L638/2026 would allow any evidence to prove when older works were completed, and would change the POT definition. https://www.senat.ro/legis/lista.aspx?nr_cls=L638&an_cls=2026
 
 Permit validity: an AC/demolition permit is valid **3 years from issue** (art. 309(1)) to START works; this 3-year term **cannot be extended** (art. 309(5)) but can be suspended once, max 12 months (art. 309(4)). Once works have started (and the start was notified) validity covers the execution period (art. 309(2)), which can be extended once by max 12 months on request filed at least 15 days before expiry (art. 309(6)).
 
@@ -49,6 +60,8 @@ const CATUC_INTENT = [
   "codul amenajarii",
   "autoriz", // autorizare, autorizatie, autorizatia de construire
   "notific", // notificare, notification
+  "regulariz", // regularizare, regularization
+  "regularis", // regularisation
   "permis de constru",
   "building permit",
   "construction permit",
