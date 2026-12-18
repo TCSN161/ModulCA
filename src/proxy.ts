@@ -33,7 +33,9 @@ const PUBLIC_PATHS = [
   "/gallery",
   "/cookies",
   "/contact",
-  "/calculator-anexa", // 10.xx public annex price calculator, no account
+  "/calculator-anexa",
+  "/design-offices",
+  "/anexa-construita",
 ];
 
 const PUBLIC_PREFIXES = [

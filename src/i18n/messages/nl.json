@@ -68,6 +68,7 @@
       "about": "Over ons",
       "press": "Pers",
       "contact": "Contact",
+      "offices": "Voor ontwerpbureaus",
       "partners": "Partners"
     },
     "network": "Onderdeel van het Archicore-netwerk",
@@ -2045,6 +2046,32 @@
       "m2": "Een kamer met terras of badkamer. Blijft onder 20 m².",
       "m4": "Meerdere functies onder één dak. Boven 20 m², dus een andere vergunningsroute.",
       "note": "De hoge module is 3,30 m totaal, de middelhoge 3,00 m; de lage en de lage verzonken variant zijn hoogstens 2,50 m boven het maaiveld. Dit zijn ontwerpmaten, nog niet door een constructeur gecontroleerd."
+    },
+    "process": {
+      "title": "Zo werkt het, in 4 stappen",
+      "subtitle": "Van idee tot vergunningsdossier, op één plek. Je weet altijd wat er volgt.",
+      "configure": {
+        "title": "Configureer in 3D",
+        "who": "Jij, in de app",
+        "text": "Kies het huis of bijgebouw, de maat en de indeling. Bekijk de ruimte in 3D, op je eigen grond."
+      },
+      "price": {
+        "title": "Bekijk kosten en beelden",
+        "who": "De app",
+        "text": "Je krijgt een kostenraming en AI-beelden van hoe het eruit kan zien. Ze zijn indicatief, geen offerte."
+      },
+      "dossier": {
+        "title": "Wij maken het dossier",
+        "who": "Wij, met een architect",
+        "text": "We stellen de documenten op die jouw route nodig heeft. Waar de wet een handtekening vraagt, controleert en tekent een bevoegde architect."
+      },
+      "track": {
+        "title": "Volg je dossier",
+        "who": "Jij, met de stappenlijst",
+        "text": "Zie wat er volgt, welke documenten nodig zijn en wie ze regelt. Vink elke fase af, tot montage en oplevering."
+      },
+      "trackerCta": "Bekijk in welke fase je dossier is",
+      "trackerNote": "Werkt zonder account: de lijst wordt in je browser bewaard."
     },
     "steps": {
       "title": "Kiezen, produceren, leveren, intrekken",
