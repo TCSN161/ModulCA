@@ -3,7 +3,8 @@
  *
  * The law lines follow the text of art. 301 in docs/references/catuc/catuc-169-2026-text.md:
  * annexes up to 150 m² have no deadline (alin. 2); the 1-year window (until 25 Aug 2027) and the 10x fees
- * are for the other buildings (alin. 7-8); the tax doubles from the town hall's finding (alin. 11).
+ * are for the other buildings (alin. 7-8); the tax doubles from the town hall's finding (alin. 11);
+ * after the window the town hall can seek demolition, small annexes not excepted (alin. 12).
  * No prices, no dates of the service: it is a list, not a service yet.
  */
 import type { Locale } from "@/i18n/config";
@@ -20,9 +21,9 @@ export const REGULARIZATION_UI = {
     nl: "Bijgebouw zonder vergunning gebouwd? Schrijf je in voor de regularisatielijst",
   },
   metaDescription: {
-    ro: "Ai o bucătărie de vară, o magazie sau un garaj făcute fără autorizație? Noul Cod al construcțiilor permite regularizarea. Lasă-ne datele și te contactăm când serviciul e disponibil în zona ta.",
-    en: "Do you have a summer kitchen, shed or garage built without a permit? Romania's new Construction Code allows regularization. Leave your details and we will contact you when the service is available in your area.",
-    nl: "Heb je een zomerkeuken, schuur of garage zonder vergunning gebouwd? Het nieuwe Roemeense bouwwetboek maakt regularisatie mogelijk. Laat je gegevens achter en we nemen contact op zodra de dienst in jouw regio beschikbaar is.",
+    ro: "Ai o bucătărie de vară, o magazie sau un garaj făcute fără autorizație? Noul Cod al construcțiilor permite regularizarea, dacă anexa îndeplinește condițiile legii. Lasă-ne datele și te contactăm când serviciul e disponibil în zona ta.",
+    en: "Do you have a summer kitchen, shed or garage built without a permit? Romania's new Construction Code allows regularization if the annex meets the conditions of the law. Leave your details and we will contact you when the service is available in your area.",
+    nl: "Heb je een zomerkeuken, schuur of garage zonder vergunning gebouwd? Het nieuwe Roemeense bouwwetboek maakt regularisatie mogelijk als het bijgebouw aan de wettelijke voorwaarden voldoet. Laat je gegevens achter en we nemen contact op zodra de dienst in jouw regio beschikbaar is.",
   },
   kicker: { ro: "Regularizare anexe", en: "Annex regularization", nl: "Regularisatie van bijgebouwen" },
   title: {
@@ -31,9 +32,9 @@ export const REGULARIZATION_UI = {
     nl: "Is je bijgebouw zonder papieren gebouwd?",
   },
   intro: {
-    ro: "Bucătărie de vară, magazie, garaj sau foișor, ridicate fără autorizație. Noul Cod al construcțiilor permite regularizarea lor. Lasă-ne datele și te contactăm când serviciul e disponibil în zona ta.",
-    en: "A summer kitchen, shed, garage or gazebo built without a permit. Romania's new Construction Code allows them to be regularized. Leave your details and we will contact you when the service is available in your area.",
-    nl: "Een zomerkeuken, schuur, garage of prieel zonder vergunning gebouwd. Het nieuwe Roemeense bouwwetboek maakt regularisatie mogelijk. Laat je gegevens achter en we nemen contact op zodra de dienst in jouw regio beschikbaar is.",
+    ro: "Bucătărie de vară, magazie, garaj sau foișor, ridicate fără autorizație. Noul Cod al construcțiilor permite regularizarea lor, dacă îndeplinesc condițiile legii. Lasă-ne datele și te contactăm când serviciul e disponibil în zona ta.",
+    en: "A summer kitchen, shed, garage or gazebo built without a permit. Romania's new Construction Code allows them to be regularized if they meet the conditions of the law. Leave your details and we will contact you when the service is available in your area.",
+    nl: "Een zomerkeuken, schuur, garage of prieel zonder vergunning gebouwd. Het nieuwe Roemeense bouwwetboek maakt regularisatie mogelijk als het bijgebouw aan de wettelijke voorwaarden voldoet. Laat je gegevens achter en we nemen contact op zodra de dienst in jouw regio beschikbaar is.",
   },
   ctaForm: { ro: "Intră pe listă", en: "Join the list", nl: "Schrijf je in" },
 
@@ -45,14 +46,19 @@ export const REGULARIZATION_UI = {
       nl: "Bijgebouwen tot 150 m² die zonder vergunning zijn gebouwd, kunnen een regularisatievergunning krijgen als ze aan de wettelijke voorwaarden voldoen (Wet 169/2026, art. 301).",
     },
     {
-      ro: "Pentru aceste anexe, art. 301 nu pune un termen-limită. Pentru alte construcții, cum sunt anexele mai mari, cererea se poate depune doar până la 25 august 2027, cu taxe mai mari.",
-      en: "For these annexes, art. 301 sets no deadline. For other buildings, such as larger annexes, you can only apply until 25 August 2027, with higher fees.",
-      nl: "Voor deze bijgebouwen stelt art. 301 geen termijn. Voor andere gebouwen, zoals grotere bijgebouwen, kan de aanvraag alleen tot 25 augustus 2027, met hogere leges.",
+      ro: "Pentru aceste anexe, art. 301 nu pune un termen pentru cerere. Pentru alte construcții, cum sunt anexele mai mari, cererea se poate depune doar până la 25 august 2027, cu taxe mai mari.",
+      en: "For these annexes, art. 301 sets no deadline for applying. For other buildings, such as larger annexes, you can only apply until 25 August 2027, with higher fees.",
+      nl: "Voor deze bijgebouwen stelt art. 301 geen termijn voor de aanvraag. Voor andere gebouwen, zoals grotere bijgebouwen, kan de aanvraag alleen tot 25 augustus 2027, met hogere leges.",
     },
     {
-      ro: "Impozitul pe o clădire neautorizată se dublează din momentul în care primăria constată situația și până la regularizare (art. 301 alin. 11).",
-      en: "The building tax on an unauthorized building is doubled from the moment the town hall records the situation until it is regularized (art. 301(11)).",
-      nl: "De gebouwenbelasting op een gebouw zonder vergunning wordt verdubbeld vanaf het moment dat de gemeente de situatie vaststelt tot aan de regularisatie (art. 301 lid 11).",
+      ro: "Nu amâna: după 25 august 2027, primăria poate cere desființarea lucrărilor neregularizate (art. 301 alin. 12).",
+      en: "Don't put it off: after 25 August 2027 the town hall can seek the demolition of works that have not been regularized (art. 301(12)).",
+      nl: "Stel het niet uit: na 25 augustus 2027 kan de gemeente de sloop eisen van bouwwerken die niet zijn geregulariseerd (art. 301 lid 12).",
+    },
+    {
+      ro: "Pentru clădirile fără autorizație, neregularizate la 25 august 2026, impozitul se dublează din momentul în care primăria constată situația, până la regularizare sau desființare (art. 301 alin. 11).",
+      en: "For buildings without a permit that were not regularized by 25 August 2026, the building tax is doubled from the moment the town hall records the situation until they are regularized or demolished (art. 301(11)).",
+      nl: "Voor gebouwen zonder vergunning die op 25 augustus 2026 niet waren geregulariseerd, wordt de gebouwenbelasting verdubbeld vanaf het moment dat de gemeente de situatie vaststelt, tot aan de regularisatie of sloop (art. 301 lid 11).",
     },
   ],
   lawNote: {
