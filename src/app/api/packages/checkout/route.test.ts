@@ -21,7 +21,7 @@ import { POST } from "./route";
 const call = () => POST(new NextRequest("http://localhost/api/packages/checkout", { method: "POST", body: JSON.stringify({ projectId: "p1" }) }));
 const state = (amountCents: number) => ({
   level: "P3", ordersReady: true, paidOrder: null, creditFrom: "a", eligibility: { ok: true, reasons: [] },
-  quote: { level: "P3", group: "A", currency: "eur", fullCents: 49000, launch: true, launchLeft: 20, premiumDiscount: true, creditCents: 24150, amountCents },
+  quote: { level: "P3", group: "A", currency: "eur", fullCents: 29000, partCents: 20300, launch: true, launchBuyers: 20, launchLeft: 20, premiumDiscount: false, signaturesCents: 40000, creditCents: 20300 - amountCents, amountCents },
 });
 
 describe("POST /api/packages/checkout — P3 upgrade", () => {
@@ -49,6 +49,9 @@ describe("POST /api/packages/checkout — P3 upgrade", () => {
     expect(await (await call()).json()).toEqual({ url: "https://stripe.test/cs_1" });
     expect(h.free).not.toHaveBeenCalled();
     expect(h.create.mock.calls[0][0]).toMatchObject({ metadata: { level: "P3", upgradeFrom: "a" }, line_items: [{ price_data: { unit_amount: 5000 } }] });
+    // The signatures are billed by the partner: one line, ours only, and the buyer is told so.
+    expect(h.create.mock.calls[0][0].line_items).toHaveLength(1);
+    expect(h.create.mock.calls[0][0].line_items[0].price_data.product_data.description).toMatch(/semnăturile arhitectului și inginerului nu sunt incluse/);
   });
 
   it("invoicing on: billing data is still required for a charged order", async () => {

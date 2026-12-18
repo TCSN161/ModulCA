@@ -36,10 +36,21 @@ describe("P2 quote", () => {
     expect(quoteP2({ group: "C", paidOrders: 3, premium: false }).amountCents).toBe(16900);
   });
 
-  it("Premium subscribers get −30 % on the price that applies", () => {
-    expect(quoteP2({ group: "A", paidOrders: 25, premium: true }).amountCents).toBe(10430);
-    expect(quoteP2({ group: "A", paidOrders: 0, premium: true }).amountCents).toBe(6930);
-    expect(quoteP2({ group: "C", paidOrders: 25, premium: true })).toMatchObject({ amountCents: 17430, premiumDiscount: true, fullCents: 24900 });
+  // [group, launch price, Premium after launch, Complet], cents
+  it.each([["A", 9900, 10430, 14900], ["B", 13900, 13930, 19900], ["C", 16900, 17430, 24900]] as const)(
+    "group %s: one discount per order, launch and Premium never add up", (group, launch, premium, full) => {
+      for (const isPremium of [false, true]) {
+        expect(quoteP2({ group, paidOrders: 0, premium: isPremium }, {})).toMatchObject({ amountCents: launch, partCents: launch, fullCents: full, launch: true, premiumDiscount: false });
+      }
+      expect(quoteP2({ group, paidOrders: LAUNCH_BUYERS, premium: true }, {})).toMatchObject({ amountCents: premium, launch: false, premiumDiscount: true });
+      expect(quoteP2({ group, paidOrders: LAUNCH_BUYERS, premium: false }, {})).toMatchObject({ amountCents: full, launch: false, premiumDiscount: false });
+    });
+
+  it("the largest discount wins, also with an override whose launch price is above the Premium price", () => {
+    const env = { P2_PRICES_EUR_OVERRIDE: JSON.stringify({ A: { full: 100, launch: 90 }, B: { full: 200, launch: 140 }, C: { full: 300, launch: 200 } }) };
+    expect(quoteP2({ group: "A", paidOrders: 0, premium: true }, env)).toMatchObject({ amountCents: 7000, launch: false, premiumDiscount: true });
+    expect(quoteP2({ group: "A", paidOrders: 0, premium: false }, env)).toMatchObject({ amountCents: 9000, launch: true, premiumDiscount: false });
+    expect(quoteP2({ group: "B", paidOrders: 0, premium: true }, env)).toMatchObject({ amountCents: 14000, launch: true, premiumDiscount: false }); // tie
   });
 
   it("keeps the approved numbers", () => {

@@ -4,8 +4,10 @@
  * client component (the browser gets a quote from /api/packages/quote).
  *
  * Prices approved by Costin on 7–8 Dec 2026: P2 = the "Complet" price of the
- * annex's group; launch price for the first LAUNCH_BUYERS paid P2 orders;
- * Premium subscribers −30 %. EUR, VAT handling = Stripe / accounting (not here).
+ * annex's group; launch price for the first LAUNCH_BUYERS paid P2 orders.
+ * Discount rule approved by Costin on 18 Dec 2026: every price here is
+ * ModulCA's part only; one discount per order, the largest (launch OR Premium,
+ * never both). EUR, VAT handling = Stripe / accounting (not here).
  */
 import { isStripeTestKey } from "@/features/referral/rules";
 
@@ -58,15 +60,22 @@ export function p2Prices(env: Env = process.env): Record<AnnexGroup, { full: num
 }
 
 /**
- * 5.35 — P3 (annex by notification) prices, approved by Costin on 12 Dec 2026.
+ * 5.35 — P3 (annex by notification), ModulCA's part, approved by Costin on 18 Dec 2026.
  * Same groups and launch rule as P2 (first LAUNCH_BUYERS paid P3 orders).
- * The architect's signature is NOT in this price (billed by the partner, 4.08 §9 Q4).
+ * The signatures are NOT in this price: see SIGNATURES_ESTIMATE_EUR.
  */
 export const P3_PRICES_EUR: Record<AnnexGroup, { full: number; launch: number }> = {
-  A: { full: 490, launch: 345 },
-  B: { full: 590, launch: 415 },
-  C: { full: 690, launch: 485 },
+  A: { full: 290, launch: 203 },
+  B: { full: 390, launch: 273 },
+  C: { full: 490, launch: 343 },
 };
+
+/**
+ * P3 signatures (architect + structural engineer), estimate in EUR. Billed to
+ * the client directly by the partner: shown on the page, NEVER charged at our
+ * checkout, never discounted. The only place with this number.
+ */
+export const SIGNATURES_ESTIMATE_EUR = 400;
 
 /** P3 prices in force: a valid P3_PRICES_EUR_OVERRIDE (same format and rules as P2), else the approved code prices. */
 export function p3Prices(env: Env = process.env): Record<AnnexGroup, { full: number; launch: number }> {
@@ -79,7 +88,7 @@ export function p3Prices(env: Env = process.env): Record<AnnexGroup, { full: num
 /** Launch price while fewer than this many orders are paid, counted per level (P2, P3) and per Stripe mode. */
 export const LAUNCH_BUYERS = 20;
 
-/** Premium subscribers' discount (0.30 = −30 %). */
+/** Premium subscribers' discount (0.30 = −30 %) on ModulCA's part; never added to the launch price. */
 export const PREMIUM_DISCOUNT = 0.3;
 
 export const CURRENCY = "eur";

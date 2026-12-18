@@ -11,7 +11,9 @@
 import {
   effectiveTierOf, hasLiveSubscription, isCompAccount, normalizeAccountTier, TIER_RANK, type BillingProfile,
 } from "@/app/api/stripe/billing";
-import { CURRENCY, LAUNCH_BUYERS, p2Prices, p3Prices, PREMIUM_DISCOUNT, STRIPE_MIN_CENTS, type AnnexGroup } from "./config";
+import {
+  CURRENCY, LAUNCH_BUYERS, p2Prices, p3Prices, PREMIUM_DISCOUNT, SIGNATURES_ESTIMATE_EUR, STRIPE_MIN_CENTS, type AnnexGroup,
+} from "./config";
 
 export type { AnnexGroup };
 
@@ -72,19 +74,26 @@ export interface PackageQuote {
   level: SoldLevel;
   group: AnnexGroup;
   currency: string;
-  /** Complet price of the group, cents. */
+  /** Complet price of the group (ModulCA's part, no discount), cents. */
   fullCents: number;
+  /** ModulCA's part after the one discount that applies, before the P2 credit, cents. */
+  partCents: number;
   /** Launch price applied (fewer than LAUNCH_BUYERS paid orders of this level, same Stripe mode). */
   launch: boolean;
+  /** How many buyers get the launch price (for the price text). */
+  launchBuyers: number;
   /** Launch places left (0 when over). */
   launchLeft: number;
+  /** Premium price applied. Never true together with `launch` (one discount per order). */
   premiumDiscount: boolean;
+  /** P3 only: estimated signatures, billed directly by the partner. Information, never charged here. */
+  signaturesCents?: number;
   /**
    * 5.35 — upgrade credit (P3 only): the amount paid for this project's P2,
    * counted once toward P3 (4.08 §9 Q3: full amount, once per order). Absent for P2.
    */
   creditCents?: number;
-  /** What the buyer pays, cents. */
+  /** What the buyer pays at our checkout, cents (signatures not included). */
   amountCents: number;
 }
 
@@ -101,28 +110,34 @@ export interface QuoteInput {
 }
 
 /**
- * The price of a package: launch price while fewer than LAUNCH_BUYERS orders
- * of the level are paid, then Complet; Premium −30 % on the price that
- * applies; then (P3) the P2 amount already paid is deducted. A remainder below
- * Stripe's minimum (€0.50) is waived: the upgrade is free (amountCents = 0).
+ * ModulCA's part of a package (Costin, 18 Dec 2026): ONE discount per order,
+ * the largest of the launch price (fewer than LAUNCH_BUYERS paid orders of the
+ * level) and Premium −30 % of the Complet price; on a tie, the launch price.
+ * Then (P3) the P2 amount already paid is deducted. A remainder below Stripe's
+ * minimum (€0.50) is waived: the upgrade is free (amountCents = 0).
  */
 export function quotePackage(level: SoldLevel, o: QuoteInput, env: Record<string, string | undefined> = process.env): PackageQuote {
   const price = (level === "P3" ? p3Prices(env) : p2Prices(env))[o.group];
   const paid = Math.max(0, Math.floor(o.paidOrders));
-  const launch = paid < LAUNCH_BUYERS;
-  const base = (launch ? price.launch : price.full) * 100;
-  const discounted = o.premium ? Math.round(base * (1 - PREMIUM_DISCOUNT)) : base;
-  const credit = level === "P3" ? Math.min(discounted, Math.max(0, Math.floor(o.creditCents ?? 0))) : 0;
-  const rest = discounted - credit;
+  const fullCents = price.full * 100;
+  const launchCents = paid < LAUNCH_BUYERS ? price.launch * 100 : fullCents;
+  const premiumCents = o.premium ? Math.round(fullCents * (1 - PREMIUM_DISCOUNT)) : fullCents;
+  const partCents = Math.min(launchCents, premiumCents);
+  const premiumDiscount = premiumCents < launchCents;
+  const launch = paid < LAUNCH_BUYERS && !premiumDiscount;
+  const credit = level === "P3" ? Math.min(partCents, Math.max(0, Math.floor(o.creditCents ?? 0))) : 0;
+  const rest = partCents - credit;
   return {
     level,
     group: o.group,
     currency: CURRENCY,
-    fullCents: price.full * 100,
+    fullCents,
+    partCents,
     launch,
+    launchBuyers: LAUNCH_BUYERS,
     launchLeft: Math.max(0, LAUNCH_BUYERS - paid),
-    premiumDiscount: o.premium,
-    ...(level === "P3" ? { creditCents: credit } : {}),
+    premiumDiscount,
+    ...(level === "P3" ? { signaturesCents: SIGNATURES_ESTIMATE_EUR * 100, creditCents: credit } : {}),
     amountCents: credit > 0 && rest < STRIPE_MIN_CENTS ? 0 : rest,
   };
 }

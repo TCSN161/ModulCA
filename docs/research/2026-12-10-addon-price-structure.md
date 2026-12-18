@@ -145,6 +145,8 @@ Stripe limits respected by the helper in `addons.ts`: ≤ 50 keys, key ≤ 40 ch
 
 Today P2 gives the same −30 % to every tier ≥ Premium. Recommendation: keep one discount for all paid tiers until Architect / Constructor have real buyers (§9 Q1).
 
+**Rule since 18 Dec 2026 (Costin):** discounts apply only to ModulCA's part, never to signatures; one discount per order, the largest (launch **or** subscriber, never added up). In code: `quotePackage` in `src/features/permit-package/sales/pricing.ts`.
+
 ## 6. VAT / OSS / invoices (notes, to confirm with the accountant)
 
 1. **Who sells:** MCA SRL, Romania. Prices in EUR. VAT registration status of MCA SRL decides everything below → §9 Q9.

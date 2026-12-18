@@ -31,6 +31,7 @@ import {
   buildP3SaleInputs, P3_BLOCK_UI, P3_SOFT_REASONS, packageLevel, p3SaleEligibility, withoutPersonalP3,
 } from "../sales/eligibilityP3";
 import PackageLevelSoon from "./PackageLevelSoon";
+import PackagePrice, { money } from "./PackagePrice";
 import {
   confirmPayment, downloadPackagePdf, fetchQuote, rememberedSession, rememberSession, startCheckout, type QuoteResponse,
 } from "../sales/client";
@@ -48,11 +49,6 @@ function activeProjectName(): string {
     return "";
   }
 }
-
-const money = (cents: number, lang: string) =>
-  new Intl.NumberFormat(lang === "en" ? "en-IE" : lang === "nl" ? "nl-NL" : "ro-RO", {
-    style: "currency", currency: "EUR", minimumFractionDigits: cents % 100 ? 2 : 0,
-  }).format(cents / 100);
 
 export default function P2PackagePage() {
   useLandDesignSync();
@@ -242,27 +238,7 @@ export default function P2PackagePage() {
             )}
 
             {(forSale || paid) && <section className="rounded-xl border border-gray-200 bg-white p-5 space-y-3" data-testid="p2-buy">
-              {quote && !paid && (
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-xs uppercase tracking-wide text-gray-500">{SALES_UI.price[lang]}</span>
-                  <span className="text-2xl font-bold text-gray-900" data-testid="p2-price">{money(quote.amountCents, lang)}</span>
-                  {quote.amountCents !== quote.fullCents && (
-                    <span className="text-sm text-gray-400 line-through">{SALES_UI.insteadOf[lang]} {money(quote.fullCents, lang)}</span>
-                  )}
-                  <span className="text-xs text-gray-600">{SALES_UI.group[lang]}: {quote.group}</span>
-                  {quote.launch && (
-                    <span className="rounded bg-brand-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-800">
-                      {SALES_UI.launch[lang]} · {quote.launchLeft} {SALES_UI.launchLeft[lang]}
-                    </span>
-                  )}
-                  {quote.premiumDiscount && <span className="rounded bg-teal-50 px-2 py-0.5 text-xs font-semibold text-brand-teal-800">{SALES_UI.premium[lang]}</span>}
-                  {!!quote.creditCents && (
-                    <span className="rounded bg-teal-50 px-2 py-0.5 text-xs font-semibold text-brand-teal-800" data-testid="p3-credit">
-                      {SALES_UI_P3.credit[lang]}: −{money(quote.creditCents, lang)}
-                    </span>
-                  )}
-                </div>
-              )}
+              {quote && !paid && <PackagePrice quote={quote} lang={lang} />}
 
               {paid ? (
                 <>

@@ -34,6 +34,9 @@ vi.mock("../sales/client", () => ({
 
 import P2PackagePage from "./P2PackagePage";
 
+/** Text of an element with normal spaces (Intl uses no-break spaces). */
+const text = (id: string) => (screen.getByTestId(id).textContent ?? "").replace(/\u00a0/g, " ");
+
 describe("P2PackagePage — P3", () => {
   beforeEach(() => quote.mockReset());
 
@@ -41,7 +44,7 @@ describe("P2PackagePage — P3", () => {
     quote.mockResolvedValue({
       enabled: true,
       mode: "demo",
-      quote: { level: "P3", group: "B", currency: "eur", fullCents: 39800, launch: true, launchLeft: 20, premiumDiscount: false, creditCents: 13900, amountCents: 13900 },
+      quote: { level: "P3", group: "B", currency: "eur", fullCents: 39000, partCents: 27300, launch: true, launchBuyers: 20, launchLeft: 20, premiumDiscount: false, signaturesCents: 40000, creditCents: 13900, amountCents: 13400 },
       eligibility: { ok: true, reasons: [] },
       paid: false,
       ordersReady: true,
@@ -51,6 +54,13 @@ describe("P2PackagePage — P3", () => {
     expect(screen.getByTestId("package-title").getAttribute("data-level")).toBe("P3");
     expect(screen.getByTestId("p3-sign-note").textContent).toMatch(/se semnează de arhitect înainte de depunere/);
     expect(screen.getByTestId("p3-credit").textContent).toMatch(/Credit pachet P2 plătit/);
+    expect(text("p2-price")).toBe("134 €");
+    expect(text("p3-breakdown")).toContain("Partea ModulCA (se plătește aici)273 €");
+    expect(text("price-note")).toBe("Preț de lansare pentru primii 20 de clienți: 273 €. După ei: 390 €. Locuri rămase la prețul de lansare: 20.");
+    expect(text("p3-credit")).toContain("−139 €");
+    expect(text("p3-signatures")).toBe("Semnături arhitect și inginer, facturate direct de eiaproximativ 400 €");
+    expect(text("p3-total")).toBe("Total estimataproximativ 534 €");
+    expect(text("p2-pay")).toContain("134 €");
     expect(screen.queryByTestId("package-soon")).toBeNull();
     await waitFor(() => expect((screen.getByTestId("p2-pay") as HTMLButtonElement).disabled).toBe(false));
   });
@@ -60,7 +70,7 @@ describe("P2PackagePage — P3", () => {
       enabled: true,
       mode: "demo",
       invoicing: true,
-      quote: { level: "P3", group: "A", currency: "eur", fullCents: 49000, launch: true, launchLeft: 20, premiumDiscount: true, creditCents: 24150, amountCents: 0 },
+      quote: { level: "P3", group: "A", currency: "eur", fullCents: 29000, partCents: 20300, launch: true, launchBuyers: 20, launchLeft: 20, premiumDiscount: false, signaturesCents: 40000, creditCents: 20300, amountCents: 0 },
       eligibility: { ok: true, reasons: [] },
       paid: false,
       ordersReady: true,
@@ -80,7 +90,7 @@ describe("P2PackagePage — P3", () => {
     quote.mockResolvedValue({
       enabled: true,
       mode: "demo",
-      quote: { level: "P2", group: "B", currency: "eur", fullCents: 19900, launch: true, launchLeft: 20, premiumDiscount: false, amountCents: 13900 },
+      quote: { level: "P2", group: "B", currency: "eur", fullCents: 19900, partCents: 13900, launch: true, launchBuyers: 20, launchLeft: 20, premiumDiscount: false, amountCents: 13900 },
       eligibility: { ok: false, reasons: ["not-low"] },
       paid: false,
       ordersReady: true,

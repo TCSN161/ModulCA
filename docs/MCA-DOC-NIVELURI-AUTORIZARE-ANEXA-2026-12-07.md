@@ -82,7 +82,7 @@ Căutare în textul CATUC din repo + web (8 dec). Sursele web sunt bloguri și p
 2. Proiect de execuție P2 nesemnat acceptat în cartea tehnică? (5.2)
 3. P1: chiar nu există limită de suprafață pentru terase demontabile și pergole?
 4. Distanțele față de vecini din Codul civil (art. 612 și următoarele) pentru anexele fără acte.
-5. Cât ar costa semnătura pe proiectul simplificat P3 (partea lui din €490–690).
+5. Cât ar costa semnătura pe proiectul simplificat P3? Estimare din 18 dec: aprox. €400 (arhitect + inginer), facturate direct clientului de ei, în afara prețului nostru.
 6. **„Înălțime 2,5 m” la art. 299 (2) c)**: înălțimea maximă totală sau la cornișă / streașină? Textul spune doar „înălțime 2,5 m” ✅ fără precizare. Contează pentru opțiunea de mai jos (5.7).
 
 ### 5.7 Opțiune pe listă (cerută de Costin, 8 dec): modul jos cu acoperiș în pantă

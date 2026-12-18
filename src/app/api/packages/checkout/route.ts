@@ -129,11 +129,11 @@ export async function POST(req: NextRequest) {
               product_data: st.level === "P3"
                 ? {
                     name: "ModulCA — pachet P3 „anexă prin notificare”",
-                    description: `Documentație anexă ≤ 50 m² (art. 294 CATUC), de semnat de arhitect înainte de depunere · grupa ${q.group}${q.launch ? " · preț de lansare" : ""}${q.premiumDiscount ? " · −30% Premium" : ""}${q.creditCents ? " · credit P2 plătit" : ""}`,
+                    description: `Documentație anexă ≤ 50 m² (art. 294 CATUC), de semnat de arhitect înainte de depunere · semnăturile arhitectului și inginerului nu sunt incluse, le facturează ei direct · grupa ${q.group}${q.launch ? " · preț de lansare" : ""}${q.premiumDiscount ? " · preț pentru abonați Premium" : ""}${q.creditCents ? " · credit P2 plătit" : ""}`,
                   }
                 : {
                     name: "ModulCA — pachet P2 „anexă fără formalități”",
-                    description: `Documentație anexă < 20 m² (art. 299 CATUC) · grupa ${q.group}${q.launch ? " · preț de lansare" : ""}${q.premiumDiscount ? " · −30% Premium" : ""}`,
+                    description: `Documentație anexă < 20 m² (art. 299 CATUC) · grupa ${q.group}${q.launch ? " · preț de lansare" : ""}${q.premiumDiscount ? " · preț pentru abonați Premium" : ""}`,
                   },
             },
           },
