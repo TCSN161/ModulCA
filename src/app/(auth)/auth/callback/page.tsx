@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/shared/lib/supabase";
 import { takeReturnTo } from "@/shared/lib/returnTo";
+import { afterSignIn } from "@/features/guest-project/guestProject";
 import { Loader2 } from "lucide-react";
 
 /**
@@ -70,7 +71,7 @@ export default function AuthCallbackPage() {
               if (session) {
                 subscription.unsubscribe();
                 setAuthCookie();
-                redirectTo(takeReturnTo() ?? "/dashboard");
+                redirectTo(afterSignIn(takeReturnTo()));
                 return;
               }
             }

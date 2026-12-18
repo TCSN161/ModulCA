@@ -10,6 +10,8 @@ import { hasPendingSelectedProducts, subscribeSelectedProducts } from "../../pro
 import { loadProject, saveProject, listProjects } from "@/features/auth/projectService";
 import { PlanBlockedNotice } from "@/features/plan-limits/components/PlanBlockedNotice";
 import { useProjectId } from "@/shared/hooks/useProjectId";
+import { GUEST_SCOPE, isBrowserOnlyProject } from "@/shared/lib/projectScope";
+import GuestProjectLayer from "@/features/guest-project/components/GuestProjectLayer";
 import { ProjectLoadingContext } from "../../hooks/useProjectReady";
 
 /**
@@ -34,7 +36,7 @@ export default function CloudSyncProvider({ children }: { children: React.ReactN
   const [cloudDoneKey, setCloudDoneKey] = useState<string | null>(null);
   const cloudKey = `${userId ?? ""}:${projectId}`;
   const cloudLoading =
-    isAuthenticated && !!userId && projectId !== "demo" && cloudDoneKey !== cloudKey;
+    isAuthenticated && !!userId && !isBrowserOnlyProject(projectId) && cloudDoneKey !== cloudKey;
 
   // ── 0. Stores hold this project's local data, before any page effect runs ──
   useLayoutEffect(() => {
@@ -53,7 +55,7 @@ export default function CloudSyncProvider({ children }: { children: React.ReactN
       setHydrated(true);
       return;
     }
-    if (projectId === "demo") {
+    if (isBrowserOnlyProject(projectId)) {
       setHydrated(true);
       return;
     }
@@ -155,8 +157,8 @@ export default function CloudSyncProvider({ children }: { children: React.ReactN
   );
 
   useEffect(() => {
-    // Skip if not authenticated or demo project
-    if (!isAuthenticated || !userId || projectId === "demo") return;
+    // Skip if not authenticated, or a demo / visitor project
+    if (!isAuthenticated || !userId || isBrowserOnlyProject(projectId)) return;
     if (!hydrated) return; // don't save before initial load
     if (modules.length === 0) return; // nothing to save
 
@@ -190,6 +192,7 @@ export default function CloudSyncProvider({ children }: { children: React.ReactN
     <ProjectLoadingContext.Provider value={cloudLoading}>
       {children}
       <PlanBlockedNotice />
+      {projectId === GUEST_SCOPE && <GuestProjectLayer />}
     </ProjectLoadingContext.Provider>
   );
 }

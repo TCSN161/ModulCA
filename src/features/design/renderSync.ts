@@ -17,6 +17,7 @@
 import { useDesignStore, type SavedRender } from "./store";
 import { useAuthStore } from "@/features/auth/store";
 import { getSupabase } from "@/shared/lib/supabase";
+import { isBrowserOnlyProject } from "@/shared/lib/projectScope";
 import { toFullJpegDataUrl } from "./components/render/renderImage";
 import {
   buildRenderPath,
@@ -41,9 +42,9 @@ function storageClient() {
   return sb && isRenderStorageAvailable() ? sb : null;
 }
 
-/** Cloud-backed project id (not demo, not a localStorage project). */
+/** Cloud-backed project id (not demo or a visitor project, not a localStorage project). */
 export function isCloudProjectId(projectId: string | undefined | null): projectId is string {
-  return !!projectId && projectId !== "demo" && projectId !== "new" && !projectId.startsWith("local-");
+  return !!projectId && !isBrowserOnlyProject(projectId) && projectId !== "new" && !projectId.startsWith("local-");
 }
 
 function patchRender(id: string, patch: Partial<SavedRender>) {

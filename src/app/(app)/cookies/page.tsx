@@ -147,6 +147,7 @@ export default function CookiesPage() {
             <ul className="list-disc pl-5 space-y-1 mt-2">
               <li><code>modulca-analytics-consent</code> — your cookie banner choice</li>
               <li><code>modulca-projects</code> — your design projects (when not signed in / demo mode)</li>
+              <li><code>modulca-guest-project</code> — state of a project started without an account (kept in this browser until you save it to an account)</li>
               <li><code>modulca-active-project</code> — currently active project reference</li>
               <li><code>modulca-cloud-migrated</code> — flag that local projects have been migrated to the cloud</li>
             </ul>

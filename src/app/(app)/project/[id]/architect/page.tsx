@@ -12,6 +12,7 @@ import AuthLoading from "@/features/design/components/AuthLoading";
 import { useAuthStore } from "@/features/auth/store";
 import { loadProject } from "@/features/auth/projectService";
 import { getActiveProject } from "@/features/design/projectSnapshot";
+import { isBrowserOnlyProject } from "@/shared/lib/projectScope";
 
 export default function ArchitectPage() {
   const params = useParams();
@@ -37,7 +38,7 @@ export default function ArchitectPage() {
       setProjectName(active.name);
       return;
     }
-    if (!userId || projectId === "demo") return;
+    if (!userId || isBrowserOnlyProject(projectId)) return;
     let cancelled = false;
     loadProject(userId, projectId).then((r) => {
       if (!cancelled && r.ok && r.value.name) setProjectName(r.value.name);

@@ -25,6 +25,7 @@ import { useDesignStore, type SavedRender } from "./store";
 import { saveActiveProject, getActiveProject } from "./projectSnapshot";
 import { useAuthStore } from "@/features/auth/store";
 import { getTierConfig } from "@/features/auth/types";
+import { isBrowserOnlyProject } from "@/shared/lib/projectScope";
 import { toJpegDataUrl } from "./components/render/renderImage";
 import { uploadFullRenderImage, uploadRenderImage } from "./renderSync";
 
@@ -63,7 +64,7 @@ export async function persistSavedRender(
   }
 
   const { isAuthenticated, userId } = useAuthStore.getState();
-  const cloud = isAuthenticated && !!userId && !!projectId && projectId !== "demo";
+  const cloud = isAuthenticated && !!userId && !!projectId && !isBrowserOnlyProject(projectId);
 
   // 5.11: signed-in projects keep the bytes in Storage, the row keeps the path.
   // Falls back to the inline data URI when Storage can't be used.

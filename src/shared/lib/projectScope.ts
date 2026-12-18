@@ -15,6 +15,11 @@ const ACTIVE_KEY = "modulca-active-project";
 /** Scratch scope for a project that has no id yet (wizard, express, templates) */
 export const DRAFT_SCOPE = "draft";
 export const DEMO_SCOPE = "demo";
+/** A visitor's own project, before they have an account (see features/guest-project) */
+export const GUEST_SCOPE = "guest";
+
+/** Projects that live only in this browser and are never read from or written to the cloud. */
+export const isBrowserOnlyProject = (id: string): boolean => id === DEMO_SCOPE || id === GUEST_SCOPE;
 
 let current: string | null = null;
 

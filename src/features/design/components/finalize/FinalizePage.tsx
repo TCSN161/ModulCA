@@ -16,6 +16,9 @@ import { MODULE_TYPES, FINISH_LEVELS } from "@/shared/types";
 import DesignHeader from "../shared/DesignHeader";
 import MobileStepFooter from "../shared/MobileStepFooter";
 import { useProjectId } from "@/shared/hooks/useProjectId";
+import { GUEST_SCOPE } from "@/shared/lib/projectScope";
+import { patchGuestMeta, readGuestMeta } from "@/features/guest-project/guestProject";
+import { useGuestPrompt } from "@/features/guest-project/promptStore";
 import FeatureGate from "@/shared/components/FeatureGate";
 import QuoteRequest from "@/features/leads/components/QuoteRequest";
 import P2PackageEntry from "@/features/permit-package/components/P2PackageEntry";
@@ -69,16 +72,18 @@ export default function FinalizePage() {
 
   // Check if resuming an existing project
   useEffect(() => {
-    try {
-      const active = localStorage.getItem("modulca-active-project");
-      if (active) {
-        const parsed = JSON.parse(active);
-        if (parsed?.name) setProjectName(parsed.name);
-      }
-    } catch { /* ignore */ }
-  }, []);
+    const name = projectId === GUEST_SCOPE ? readGuestMeta().name : getActiveProject().name;
+    if (name) setProjectName(name);
+  }, [projectId]);
 
   const handleSaveProject = useCallback(async () => {
+    // A visitor project: saved in this browser, and an account is offered
+    if (projectId === GUEST_SCOPE) {
+      useDesignStore.getState().saveToLocalStorage();
+      patchGuestMeta({ name: projectName });
+      useGuestPrompt.getState().askSave(true);
+      return;
+    }
     // Check tier limits
     const access = canCreateProject();
     if (!access.allowed) {
@@ -106,7 +111,7 @@ export default function FinalizePage() {
     }
 
     setSaving(false);
-  }, [userId, projectName, canCreateProject]);
+  }, [userId, projectId, projectName, canCreateProject]);
 
   // Module type summary
   const typeCounts: Record<string, number> = {};

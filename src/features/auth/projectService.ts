@@ -308,6 +308,39 @@ export async function saveProject(
   return { ok: false, error: { code: "SUPABASE_ERROR", message: insertResult.error.message, hint: insertResult.error.hint } };
 }
 
+/**
+ * Insert a project under an id chosen by the browser, so that repeating the call
+ * cannot create a second one (the primary key refuses it).
+ */
+export async function createProjectWithId(
+  userId: string,
+  id: string,
+  project: { name: string; data: ProjectDesignData },
+): Promise<ProjectResult<ProjectRecord>> {
+  const sb = getSupabase();
+  if (!sb || isDemoMode) {
+    const now = new Date().toISOString();
+    const projects = loadLocalProjects();
+    if (projects.some((p) => p.id === id)) {
+      return { ok: false, error: { code: "STORAGE_ERROR", message: "duplicate key" } };
+    }
+    const record: ProjectRecord = { id, ...project, thumbnail: null, deleted_at: null, created_at: now, updated_at: now };
+    saveLocalProjects([record, ...projects]);
+    // saveLocalProjects ignores a full storage: report what is really there
+    return loadProject(userId, id);
+  }
+  const { data, error } = await sb
+    .from("projects")
+    .insert({ id, user_id: userId, name: project.name, data: project.data })
+    .select(SELECT_COLS_BASE)
+    .single();
+  if (error) {
+    console.warn("[projectService] insert error:", error.message);
+    return { ok: false, error: { code: "SUPABASE_ERROR", message: error.message, hint: error.hint } };
+  }
+  return { ok: true, value: { ...(data as Record<string, unknown>), thumbnail: null, deleted_at: null } as unknown as ProjectRecord };
+}
+
 /** Load a single project by ID */
 export async function loadProject(userId: string, projectId: string): Promise<ProjectResult<ProjectRecord>> {
   const sb = getSupabase();
