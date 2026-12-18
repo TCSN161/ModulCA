@@ -1,10 +1,10 @@
-/** 5.35 — P3 sales: flags, placeholder prices, quote (launch per level, Premium, P2 credit), eligibility, sale state. */
+/** 5.35 — P3 sales: flags, prices, quote (one discount per order, signatures, P2 credit), eligibility, sale state. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ModuleConfig } from "@/features/design/store";
 import { normalizeDossier } from "../dossier/types";
 import { SAMPLE_MODULES } from "../sample";
 import {
-  isP3SalesEnabled, isStripeKeyAllowed, LAUNCH_BUYERS, P3_PRICES_EUR, p3Prices,
+  isP3SalesEnabled, isStripeKeyAllowed, LAUNCH_BUYERS, P3_PRICES_EUR, p3Prices, SIGNATURES_ESTIMATE_EUR,
 } from "./config";
 import { quotePackage, quoteP2, quoteP3 } from "./pricing";
 import { packageLevel, p3SaleEligibility, withoutPersonalP3 } from "./eligibilityP3";
@@ -33,8 +33,9 @@ describe("P3 flags", () => {
     expect(isP3SalesEnabled({ PACKAGE_SALES_ENABLED: "1", PACKAGE_SALES_P3_ENABLED: "1" })).toBe(true);
   });
 
-  it("keeps the numbers approved on 12 Dec 2026; a live key still needs PACKAGE_SALES_ALLOW_LIVE", () => {
-    expect(P3_PRICES_EUR).toEqual({ A: { full: 490, launch: 345 }, B: { full: 590, launch: 415 }, C: { full: 690, launch: 485 } });
+  it("keeps the numbers approved on 18 Dec 2026; a live key still needs PACKAGE_SALES_ALLOW_LIVE", () => {
+    expect(P3_PRICES_EUR).toEqual({ A: { full: 290, launch: 203 }, B: { full: 390, launch: 273 }, C: { full: 490, launch: 343 } });
+    expect(SIGNATURES_ESTIMATE_EUR).toBe(400);
     expect(LAUNCH_BUYERS).toBe(20);
     expect(isStripeKeyAllowed("sk_live_x", { PACKAGE_SALES_ENABLED: "1", PACKAGE_SALES_P3_ENABLED: "1" })).toBe(false);
   });
@@ -55,8 +56,32 @@ describe("P3 quote", () => {
     expect(quoteP3({ group: "B", paidOrders: LAUNCH_BUYERS, premium: false }, {})).toMatchObject({ amountCents: ph.B.full * 100, launch: false });
   });
 
-  it("Premium −30 % on the price that applies", () => {
-    expect(quoteP3({ group: "C", paidOrders: 99, premium: true }, {}).amountCents).toBe(Math.round(ph.C.full * 100 * 0.7));
+  // [group, launch or Premium, Complet], cents; signatures never in the amount
+  it.each([["A", 20300, 29000], ["B", 27300, 39000], ["C", 34300, 49000]] as const)(
+    "group %s: launch or Premium, never both; signatures apart", (group, reduced, full) => {
+      for (const premium of [false, true]) {
+        expect(quoteP3({ group, paidOrders: 0, premium }, {})).toMatchObject({ amountCents: reduced, partCents: reduced, launch: true, premiumDiscount: false, signaturesCents: 40000 });
+      }
+      expect(quoteP3({ group, paidOrders: LAUNCH_BUYERS, premium: true }, {})).toMatchObject({ amountCents: reduced, launch: false, premiumDiscount: true, signaturesCents: 40000 });
+      const normal = quoteP3({ group, paidOrders: LAUNCH_BUYERS, premium: false }, {});
+      expect(normal).toMatchObject({ amountCents: full, launch: false, premiumDiscount: false });
+      expect(normal.amountCents + normal.signaturesCents!).toBe({ A: 69000, B: 79000, C: 89000 }[group]); // public total
+    });
+
+  // same group, what was paid for P2 (launch / Premium / Complet) → what is left, P3 launch / P3 Complet
+  it.each([
+    ["A", 9900, 10400, 19100], ["A", 10430, 9870, 18570], ["A", 14900, 5400, 14100],
+    ["B", 13900, 13400, 25100], ["B", 13930, 13370, 25070], ["B", 19900, 7400, 19100],
+    ["C", 16900, 17400, 32100], ["C", 17430, 16870, 31570], ["C", 24900, 9400, 24100],
+  ] as const)("group %s with %i paid for P2", (group, creditCents, launchRest, fullRest) => {
+    const p2Paid = [true, false].flatMap((premium) => [0, LAUNCH_BUYERS].map((paidOrders) => quoteP2({ group, paidOrders, premium }, {}).amountCents));
+    expect(p2Paid).toContain(creditCents);
+    expect(quoteP3({ group, paidOrders: 0, premium: false, creditCents }, {})).toMatchObject({ creditCents, amountCents: launchRest });
+    expect(quoteP3({ group, paidOrders: LAUNCH_BUYERS, premium: false, creditCents }, {})).toMatchObject({ creditCents, amountCents: fullRest });
+  });
+
+  it("a P2 of a higher group can cover the whole P3 part: free, the signatures stay", () => {
+    expect(quoteP3({ group: "A", paidOrders: 0, premium: false, creditCents: 24900 }, {})).toMatchObject({ amountCents: 0, creditCents: 20300, signaturesCents: 40000 });
   });
 
   it("deducts the paid P2 amount once, never below zero", () => {
@@ -64,7 +89,7 @@ describe("P3 quote", () => {
     expect(q).toMatchObject({ creditCents: 13900, amountCents: ph.B.launch * 100 - 13900, fullCents: ph.B.full * 100 });
     const all = quoteP3({ group: "A", paidOrders: 0, premium: true, creditCents: 1_000_000 }, {});
     expect(all.amountCents).toBe(0);
-    expect(all.creditCents).toBe(Math.round(ph.A.launch * 100 * 0.7));
+    expect(all.creditCents).toBe(ph.A.launch * 100);
   });
 
   it("a remainder below €0.50 is free, €0.50 is still charged", () => {
@@ -73,9 +98,9 @@ describe("P3 quote", () => {
     expect(rest(50)).toBe(50);
   });
 
-  it("P2 is unchanged: no credit field, same numbers", () => {
+  it("P2: no credit and no signatures field, same launch numbers", () => {
     const q = quoteP2({ group: "A", paidOrders: 0, premium: false }, {});
-    expect(q).toEqual({ level: "P2", group: "A", currency: "eur", fullCents: 14900, launch: true, launchLeft: 20, premiumDiscount: false, amountCents: 9900 });
+    expect(q).toEqual({ level: "P2", group: "A", currency: "eur", fullCents: 14900, partCents: 9900, launch: true, launchBuyers: 20, launchLeft: 20, premiumDiscount: false, amountCents: 9900 });
     expect(quotePackage("P2", { group: "A", paidOrders: 0, premium: false, creditCents: 5000 }, {}).amountCents).toBe(9900);
   });
 });
