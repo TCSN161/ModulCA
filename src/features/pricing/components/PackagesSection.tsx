@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import StatusChip from "@/features/showcase/components/StatusChip";
-import { PACKAGE_GROUPS, PACKAGE_PRICES_EUR, PERMIT_FROM_EUR } from "../packagePrices";
+import { PROJECT_PRICES_EUR } from "@/features/annex-calculator/projectPrices";
+
+/** Price group of the shared list (annex calculator) → its name on this page. */
+const PACKAGE_GROUPS = [["A", "simple"], ["B", "closed"], ["C", "installations"]] as const;
 
 const ROUTES = [
   { id: "none", status: "first" },
@@ -35,14 +38,14 @@ export default function PackagesSection() {
           <article key={id} className="rounded-[16px] border border-brand-bone-300 bg-white p-5 sm:p-6" data-testid={`package-${id}`}>
             <RouteHead title={t(`${id}.title`)} text={t(`${id}.text`)} status={status} />
             <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-              {PACKAGE_GROUPS.map((g) => (
+              {PACKAGE_GROUPS.map(([group, g]) => (
                 <div key={g} className="flex items-center justify-between gap-3 rounded-[12px] bg-brand-bone-100 px-4 py-3 sm:block sm:p-4">
                   <dt>
                     <span className="block text-sm font-semibold text-brand-charcoal">{t(`group.${g}.title`)}</span>
                     <span className="block text-xs text-brand-gray">{t(`group.${g}.example`)}</span>
                   </dt>
                   <dd className="whitespace-nowrap text-2xl font-extrabold tracking-heading text-brand-charcoal sm:mt-2">
-                    {eur(PACKAGE_PRICES_EUR[id][g])}
+                    {eur(PROJECT_PRICES_EUR[id][group])}
                   </dd>
                 </div>
               ))}
@@ -54,7 +57,7 @@ export default function PackagesSection() {
         <article className="rounded-[16px] border border-brand-bone-300 bg-white p-5 sm:p-6" data-testid="package-permit">
           <RouteHead title={t("permit.title")} text={t("permit.text")} status="request" />
           <p className="mt-4 text-2xl font-extrabold tracking-heading text-brand-charcoal">
-            {t("from", { price: eur(PERMIT_FROM_EUR) })}
+            {t("from", { price: eur(PROJECT_PRICES_EUR.ac.A) })}
             <span className="text-base font-normal tracking-normal text-brand-gray">, {t("permit.priceNote")}</span>
           </p>
         </article>

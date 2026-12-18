@@ -3,13 +3,13 @@
  * concept uses (renders + plans from our modules) and says so. The earlier
  * showcase data (features/portfolio) presented invented projects as built.
  */
-import Link from "next/link";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Footer from "@/features/shared/components/Footer";
 import SiteHeader from "@/features/showcase/components/SiteHeader";
-import UseCard from "@/features/showcase/components/UseCard";
+import UseCard, { USE_GRID } from "@/features/showcase/components/UseCard";
+import { PackageNote } from "@/features/showcase/components/UseGroups";
 import ContactSection from "@/features/showcase/components/Contact";
 import { USE_CASES } from "@/features/showcase/uses";
 
@@ -31,12 +31,12 @@ export default function ConceptsPage() {
           <p className="text-base leading-relaxed text-brand-gray">{t("concepts.subtitle")}</p>
         </section>
         <section className="mx-auto max-w-6xl px-4 pb-8">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={USE_GRID}>
             {USE_CASES.map((u) => (
               <UseCard key={u.slug} use={u} />
             ))}
           </div>
-          <p className="mt-6 text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")} <Link href="/contact" className="underline">{t("route.disclaimerLink")}</Link></p>
+          <PackageNote />
         </section>
         <ContactSection subject={t("contact.subjectGeneral")} />
       </main>

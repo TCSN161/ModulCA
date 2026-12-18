@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import Footer from "@/features/shared/components/Footer";
-import { FEATURED_USES, OTHER_USES, imagePath, sizeOf, type UseCase } from "../uses";
+import { USE_CASES, imagePath, sizeOf, type UseCase } from "../uses";
 import SiteHeader from "./SiteHeader";
 import PlanSvg from "./PlanSvg";
 import RouteChip from "./RouteChip";
-import UseCard from "./UseCard";
+import UseCard, { USE_GRID } from "./UseCard";
+import { PackageNote } from "./UseGroups";
 import ContactSection, { ContactButtons } from "./Contact";
 import Faq from "./Faq";
 import { PriceIncludes, Steps } from "./Sections";
@@ -23,7 +24,10 @@ export default function UsePage({ use }: { use: UseCase }) {
   const fmt = useFormatter(); // 5.36: 5,75 m in RO / NL
   const subject = t("contact.subjectUse", { name });
   const startHref = `/project/new?use=${use.slug}`;
-  const related = [...FEATURED_USES, ...OTHER_USES].filter((u) => u.slug !== use.slug).slice(0, 3);
+  // the same size first
+  const sameSize = (u: UseCase) => u.modules.length === use.modules.length;
+  const others = USE_CASES.filter((u) => u.slug !== use.slug);
+  const related = [...others.filter(sameSize), ...others.filter((u) => !sameSize(u))].slice(0, 3);
 
   const facts = [
     { label: t("detail.modules"), value: String(size.modules) },
@@ -113,7 +117,7 @@ export default function UsePage({ use }: { use: UseCase }) {
               <p className="mt-4 text-sm leading-relaxed text-brand-gray">
                 {annex ? t(`uses.${use.slug}.route`) : t(`route.${use.route}.text`)}
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-brand-gray">{t("route.height")}</p>
+              {use.route !== "over20" && <p className="mt-3 text-sm leading-relaxed text-brand-gray">{t("route.height")}</p>}
               {annex && <p className="mt-3 text-sm leading-relaxed text-brand-gray">{t("annexPage.routeNote")}</p>}
               <p className="mt-3 text-xs leading-relaxed text-brand-gray">{t("route.disclaimer")} <Link href="/contact" className="underline">{t("route.disclaimerLink")}</Link></p>
             </div>
@@ -128,11 +132,12 @@ export default function UsePage({ use }: { use: UseCase }) {
         <section className="px-4 py-16">
           <div className="mx-auto max-w-6xl">
             <h2 className="mb-6 text-2xl font-bold tracking-heading text-brand-charcoal">{t("detail.related")}</h2>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={USE_GRID}>
               {related.map((u) => (
                 <UseCard key={u.slug} use={u} />
               ))}
             </div>
+            <PackageNote />
           </div>
         </section>
         <ContactSection subject={subject} />

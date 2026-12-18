@@ -3,11 +3,11 @@
  *
  * Every picture on those pages is a CONCEPT made from the data below: the plan
  * (PlanSvg) and the Blender render (docs/research/blender-3d/uses/) read the
- * same module list. No prices, lead times or built projects here: ModulCA has
- * none yet. Texts live in src/i18n/messages/*.json → showcase.uses.<slug>.
+ * same module list. No lead times or built projects here: ModulCA has none yet.
+ * The likely package and its price are computed in packageLine.ts. Texts live in src/i18n/messages/*.json → showcase.uses.<slug>.
  */
 import { getPreset, type FurnitureItem } from "@/features/design/layouts";
-import { annexType, type AnnexKind } from "@/features/design/annex/annexTypes";
+import type { AnnexKind } from "@/features/design/annex/annexTypes";
 import type { HeightVariant } from "@/features/design/annex/moduleHeight";
 import { builtAreaM2, rowLength } from "@/features/design/sharedWalls";
 
@@ -15,9 +15,10 @@ import { builtAreaM2, rowLength } from "@/features/design/sharedWalls";
  * Legal route as far as our research goes (R3, docs/research/2026-11-30-R3-annex-permits.md,
  * Romania only, NOT reviewed by an architect):
  * possible = named annex kind, can fit art. 299 (2) c) if all conditions hold;
- * unclear / veryUnclear = F1 ❓ / F1 ❓❓; permit = living use, AC.
+ * unclear / veryUnclear = F1 ❓ / F1 ❓❓; permit = living use, AC;
+ * over20 = three or more modules, above the 20 m² limit of that route.
  */
-export type RouteClass = "possible" | "unclear" | "veryUnclear" | "permit";
+export type RouteClass = "possible" | "unclear" | "veryUnclear" | "permit" | "over20";
 
 export type ShowItem = FurnitureItem & { glb?: string };
 
@@ -32,6 +33,8 @@ export interface ShowModule {
   extra?: ShowItem[];
   /** South side of the module in the picture ("doors" = double doors, shown open). */
   front: "glass" | "open" | "solid" | "doors";
+  /** Wall to the module on its west side, when the two look the same from outside. */
+  wallWest?: boolean;
 }
 
 export interface UseCase {
@@ -39,8 +42,10 @@ export interface UseCase {
   /** Has a concept render in public/images/uses/<slug>.jpg. */
   render: boolean;
   route: RouteClass;
-  /** West → east, 3 × 3 m each. */
+  /** West → east, 3 × 3 m each; with `cols`, row by row from the north (the last row is the entry side). */
   modules: ShowModule[];
+  /** Modules per row. Left out = one row. */
+  cols?: number;
   /**
    * 6.04: E1 annex use (annexTypes.ts). Turns on the marketing sections of the
    * page: benefits, height, route, package, add-ons, FAQ and "Vreau o anexă".
@@ -71,6 +76,13 @@ const TERRACE: ShowItem[] = [
   item("planter", "Planter", 1.8, 0.3, 0.8, 0.4, 0.45, { glb: real("planter-80"), color: "#4F7942" }),
 ];
 
+/** In front of the shed doors: the north side stays free. */
+const TERRACE_SOUTH: ShowItem[] = [
+  item("chair-w", "Outdoor Chair", 0.45, 1.6, 0.55, 0.55, 0.85, { glb: real("outdoor-chair-55"), facing: "east" }),
+  item("side", "Side Table", 1.2, 1.65, 0.45, 0.45, 0.45),
+  item("chair-e", "Outdoor Chair", 1.85, 1.6, 0.55, 0.55, 0.85, { glb: real("outdoor-chair-55"), facing: "west" }),
+];
+
 const ATELIER: ShowItem[] = [
   item("easel", "Easel", 0.45, 1.3, 0.7, 0.6, 1.65),
   item("table", "Work Table", 0.25, 0.25, 1.2, 0.6, 0.75, { glb: real("desk-120"), color: "#C8A165" }),
@@ -89,59 +101,29 @@ const MUSIC: ShowItem[] = [
 
 export const USE_CASES: UseCase[] = [
   {
-    slug: "garden-office", render: true, route: "veryUnclear",
-    annex: "garden-office", height: "medium",
-    modules: [
-      { type: "garden-office", preset: "desk-sofa", front: "glass" },
-      { type: "terrace", items: TERRACE, front: "open" },
-    ],
+    // 6.04: E1 gazebo / covered terrace.
+    slug: "gazebo", render: true, route: "possible",
+    annex: "gazebo", height: "sunk",
+    modules: [{ type: "gazebo", preset: "picnic", front: "open" }],
   },
   {
-    slug: "guest-room", render: true, route: "permit",
-    modules: [
-      { type: "bedroom", preset: "alcove-guest", front: "glass" },
-      { type: "bathroom", preset: "standard", front: "solid" },
-    ],
+    slug: "garden-storage", render: true, route: "possible",
+    annex: "shed-workshop", height: "sunk",
+    modules: [{ type: "workshop", preset: "garden-shed", front: "doors" }],
   },
   {
-    slug: "sauna", render: true, route: "unclear",
-    annex: "sauna", height: "medium",
-    modules: [
-      { type: "sauna", preset: "cabin", front: "glass" },
-      { type: "gazebo", preset: "loungers", front: "open" },
-    ],
-  },
-  {
-    slug: "art-studio", render: true, route: "veryUnclear",
-    annex: "artist-studio", height: "medium",
-    modules: [
-      { type: "workshop", items: ATELIER, front: "glass" },
-      { type: "garden-office", preset: "writer", front: "glass" },
-    ],
-  },
-  {
-    slug: "home-gym", render: true, route: "veryUnclear",
-    modules: [
-      { type: "garden-office", items: GYM, front: "glass" },
-      { type: "garden-office", preset: "yoga", front: "glass" },
-    ],
-  },
-  {
-    slug: "lounge", render: true, route: "possible",
-    annex: "garden-lounge", height: "sunk",
-    modules: [
-      { type: "summer-kitchen", preset: "line", front: "open" },
-      { type: "gazebo", preset: "lounge", front: "open" },
-    ],
-  },
-  {
-    slug: "music-room", render: true, route: "veryUnclear",
-    modules: [{ type: "living", items: MUSIC, front: "glass" }],
+    slug: "summer-kitchen", render: true, route: "possible",
+    annex: "summer-kitchen", height: "sunk",
+    modules: [{ type: "summer-kitchen", preset: "line", front: "open" }],
   },
   {
     slug: "craft-workshop", render: true, route: "unclear",
     annex: "shed-workshop", height: "sunk",
     modules: [{ type: "workshop", preset: "workbench", front: "glass" }],
+  },
+  {
+    slug: "music-room", render: true, route: "veryUnclear",
+    modules: [{ type: "living", items: MUSIC, front: "glass" }],
   },
   {
     slug: "library", render: true, route: "veryUnclear",
@@ -162,44 +144,98 @@ export const USE_CASES: UseCase[] = [
     }],
   },
   {
-    slug: "summer-kitchen", render: true, route: "possible",
-    annex: "summer-kitchen", height: "sunk",
-    modules: [{ type: "summer-kitchen", preset: "line", front: "open" }],
+    slug: "garden-office", render: true, route: "veryUnclear",
+    annex: "garden-office", height: "medium",
+    modules: [
+      { type: "garden-office", preset: "desk-sofa", front: "glass" },
+      { type: "terrace", items: TERRACE, front: "open" },
+    ],
   },
   {
-    slug: "garden-storage", render: true, route: "possible",
-    annex: "shed-workshop", height: "sunk",
-    modules: [{ type: "workshop", preset: "garden-shed", front: "doors" }],
+    slug: "sauna", render: true, route: "unclear",
+    annex: "sauna", height: "medium",
+    modules: [
+      { type: "sauna", preset: "cabin", front: "glass" },
+      { type: "gazebo", preset: "loungers", front: "open" },
+    ],
   },
   {
-    // 6.04: E1 gazebo / covered terrace.
-    slug: "gazebo", render: true, route: "possible",
-    annex: "gazebo", height: "sunk",
-    modules: [{ type: "gazebo", preset: "picnic", front: "open" }],
+    // An open lounge is not named by the law: notification until Costin decides (18 Dec 2026).
+    slug: "lounge", render: true, route: "unclear",
+    annex: "garden-lounge", height: "sunk",
+    modules: [
+      { type: "summer-kitchen", preset: "line", front: "open" },
+      { type: "gazebo", preset: "lounge", front: "open" },
+    ],
+  },
+  {
+    slug: "art-studio", render: true, route: "veryUnclear",
+    annex: "artist-studio", height: "medium",
+    modules: [
+      { type: "workshop", items: ATELIER, front: "glass" },
+      { type: "garden-office", preset: "writer", front: "glass" },
+    ],
+  },
+  {
+    slug: "home-gym", render: true, route: "veryUnclear",
+    modules: [
+      { type: "garden-office", items: GYM, front: "glass" },
+      { type: "garden-office", preset: "yoga", front: "glass" },
+    ],
+  },
+  {
+    slug: "guest-room", render: true, route: "permit",
+    modules: [
+      { type: "bedroom", preset: "alcove-guest", front: "glass" },
+      { type: "bathroom", preset: "standard", front: "solid" },
+    ],
+  },
+  // 18 Dec 2026: three and four modules. All over 20 m², so never "no formalities".
+  {
+    slug: "kitchen-dining-storage", render: true, route: "over20",
+    modules: [
+      { type: "summer-kitchen", preset: "line", front: "open" },
+      { type: "gazebo", preset: "picnic", front: "open" },
+      { type: "workshop", preset: "garden-shed", front: "doors" },
+    ],
+  },
+  {
+    slug: "office-bath-terrace", render: true, route: "over20",
+    modules: [
+      { type: "terrace", items: TERRACE, front: "open" },
+      { type: "garden-office", preset: "desk-sofa", front: "glass" },
+      { type: "bathroom", preset: "standard", front: "solid" },
+    ],
+  },
+  {
+    // 2 × 2: lounge and terrace in front, kitchen and shed behind them.
+    slug: "lounge-kitchen-terrace", render: true, route: "over20", cols: 2,
+    modules: [
+      { type: "summer-kitchen", preset: "line", front: "open" },
+      { type: "workshop", preset: "garden-shed", front: "doors" },
+      { type: "gazebo", preset: "lounge", front: "open" },
+      { type: "terrace", items: TERRACE_SOUTH, front: "open" },
+    ],
+  },
+  {
+    slug: "office-gym-bath", render: true, route: "over20",
+    modules: [
+      { type: "terrace", items: TERRACE, front: "open" },
+      { type: "garden-office", preset: "desk-sofa", front: "glass" },
+      { type: "garden-office", items: GYM, front: "glass", wallWest: true },
+      { type: "bathroom", preset: "standard", front: "solid" },
+    ],
   },
 ];
 
 /** 6.04: the use pages that carry the full marketing copy (E1 annex types). */
 export const ANNEX_USES = USE_CASES.filter((u) => u.annex);
 
-/** 18 Dec 2026: the home page leads with the first package; the rest opens under "see all". */
-const FEATURED = ["gazebo", "garden-storage", "summer-kitchen"];
-export const FEATURED_USES = FEATURED.map((slug) => USE_CASES.find((u) => u.slug === slug)!);
-export const OTHER_USES = USE_CASES.filter((u) => !FEATURED.includes(u.slug));
-
-/** first = we start selling with it; soon = follows; request = we talk first. */
-export type UseStatus = "first" | "soon" | "request";
-
-/**
- * When the file for this use goes on sale, from the likely route (annexTypes.ts):
- * "first" is one of the three we start with, on a likely no-formalities route that the research calls
- * possible. Uses that are not an annex type, and living use, are on request.
- */
-export function saleStatus(u: UseCase): UseStatus {
-  if (!u.annex || u.route === "permit") return "request";
-  const likely = annexType(u.annex)?.likelyRoute?.route;
-  return FEATURED.includes(u.slug) && u.route === "possible" && likely === "F1" ? "first" : "soon";
-}
+/** 18 Dec 2026: the home page shows every example, grouped by the number of modules. */
+export const USE_GROUPS = [1, 2, 3, 4].map((modules) => ({
+  modules,
+  uses: USE_CASES.filter((u) => u.modules.length === modules),
+}));
 
 export function findUse(slug: string | null | undefined): UseCase | undefined {
   return USE_CASES.find((u) => u.slug === slug);
@@ -211,16 +247,21 @@ export function moduleItems(m: ShowModule): ShowItem[] {
   return m.extra ? [...preset, ...m.extra] : preset;
 }
 
+/** Grid cell of every module: row 0 = north, col 0 = west. */
+export function cellsOf(u: UseCase): { row: number; col: number }[] {
+  const cols = u.cols ?? u.modules.length;
+  return u.modules.map((_, i) => ({ row: Math.floor(i / cols), col: i % cols }));
+}
+
 /**
- * Exterior size of the composition: modules side by side, one shared wall
- * between neighbours (5.36: 1 → 3.00, 2 → 5.75 m; 9.00 / 17.25 m²).
+ * Exterior size of the composition, one shared wall between neighbours
+ * (5.36: 1 → 3.00, 2 → 5.75, 3 → 8.50 m; 9.00 / 17.25 / 25.50 m²; 2 × 2 → 33.06 m²).
  */
 export function sizeOf(u: UseCase) {
   const n = u.modules.length;
-  return { modules: n, widthM: rowLength(n), depthM: rowLength(1), areaM2: estimatedRowAreaM2(n) };
+  const cols = u.cols ?? n;
+  return { modules: n, widthM: rowLength(cols), depthM: rowLength(Math.ceil(n / cols)), areaM2: builtAreaM2(cellsOf(u)) };
 }
-
-const estimatedRowAreaM2 = (n: number) => builtAreaM2(Array.from({ length: n }, (_, col) => ({ row: 0, col })));
 
 export const imagePath = (slug: string) => `/images/uses/${slug}.jpg`;
 

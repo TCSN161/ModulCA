@@ -7,7 +7,7 @@ import { useAuthStore } from "@/features/auth/store";
 import { saveProject } from "@/features/auth/projectService";
 import { BUILDING_PRESETS } from "@/shared/types";
 import { applyCells, applyTemplate } from "@/features/design/projectTemplate";
-import { findUse } from "@/features/showcase/uses";
+import { cellsOf, findUse } from "@/features/showcase/uses";
 import { startDraftProject, hasDraftProject, switchProjectScope, copyStoresToProject } from "@/features/design/switchProject";
 import { DRAFT_SCOPE } from "@/shared/lib/projectScope";
 import { isPlanUiActive } from "@/features/plan-limits/client";
@@ -91,7 +91,7 @@ function NewProjectForm() {
         ...(annex
           ? {}
           : use && !preset
-          ? applyCells(use.modules.map((m, col) => ({ row: 0, col, moduleType: m.type })))
+          ? applyCells(cellsOf(use).map((cell, i) => ({ ...cell, moduleType: use.modules[i].type })))
           : applyTemplate(preset)),
       };
       const result = await saveProject(userId ?? "demo", { name: name.trim(), data });
