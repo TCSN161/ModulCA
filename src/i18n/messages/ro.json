@@ -2012,7 +2012,7 @@
   },
   "showcase": {
     "meta": {
-      "title": "ModulCA — O cameră în plus în grădina ta",
+      "title": "ModulCA — Mai mult loc în grădina ta",
       "description": "Anexe din lemn pentru grădină: afli ce acte îți trebuie, cum arată și cam cât costă. Gratuit."
     },
     "nav": {
@@ -2024,7 +2024,8 @@
       "start": "Vreau o anexă"
     },
     "hero": {
-      "title": "O cameră în plus, în grădina ta",
+      "title": "Mai mult loc, în grădina ta",
+      "calculator": "Cât costă anexa mea?",
       "subtitle": "Afli ce acte îți trebuie, cum arată și cam cât costă. Gratuit.",
       "demo": "Vezi un demo, fără cont",
       "cta": "Vreau o anexă"

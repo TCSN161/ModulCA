@@ -28,7 +28,7 @@ import { test, expect } from "@playwright/test";
 
 /** Critical user journey — every route here must work on mobile */
 const ROUTES = [
-  { path: "/", heading: /extra room/i, name: "Landing" },
+  { path: "/", heading: /more space/i, name: "Landing" },
   { path: "/portfolio", heading: /Built with ModulCA/i, name: "Portfolio list" },
   { path: "/portfolio/riverside-cabin", heading: /Riverside Cabin/i, name: "Portfolio detail" },
   { path: "/pricing", heading: /Prices/i, name: "Pricing" },

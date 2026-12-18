@@ -10,13 +10,13 @@ import { ANNEX_START_HREF } from "./links";
 import { FEATURED_USES, OTHER_USES, USE_CASES, findUse, saleStatus } from "./uses";
 
 describe("home page entries", () => {
-  it.each([["ro", ro], ["en", en], ["nl", nl]] as const)("%s: one main button to the annex entry, then the demo", (locale, messages) => {
+  it.each([["ro", ro], ["en", en], ["nl", nl]] as const)("%s: one main button to the annex entry, then the calculator and the demo", (locale, messages) => {
     render(
       <NextIntlClientProvider locale={locale} messages={messages}>
         <Hero />
       </NextIntlClientProvider>,
     );
-    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([ANNEX_START_HREF, "/project/demo/choose"]);
+    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([ANNEX_START_HREF, "/calculator-anexa", "/project/demo/choose"]);
     expect(screen.getByTestId("hero-cta").textContent).toBe(messages.showcase.hero.cta);
     cleanup();
   });
