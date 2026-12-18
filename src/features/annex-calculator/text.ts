@@ -18,9 +18,9 @@ export function fill(s: string, vars: Record<string, string | number>): string {
 
 export const CALC_TEXT = {
   metaTitle: t(
-    "Cât costă anexa mea? Calculator fără cont | ModulCA",
-    "How much does my annex cost? Calculator, no account | ModulCA",
-    "Wat kost mijn bijgebouw? Calculator zonder account | ModulCA",
+    "Cât costă anexa mea? Calculator fără cont",
+    "How much does my annex cost? Calculator, no account",
+    "Wat kost mijn bijgebouw? Calculator zonder account",
   ),
   metaDescription: t(
     "3 întrebări: ce construiești, unde și câte module. Afli prețul orientativ, ce acte îți trebuie după noul Cod (Legea 169/2026) și cât durează.",
